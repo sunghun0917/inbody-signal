@@ -1,0 +1,12 @@
+#!/bin/sh
+# dev·main 브랜치로의 push를 막는다. 두 브랜치는 PR로만 바꾼다.
+# 설치: git config core.hooksPath .githooks
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/dev" ]; then
+    echo "pre-push: ${remote_ref#refs/heads/}에 직접 push할 수 없습니다. 브랜치를 만들어 PR로 올리세요." >&2
+    exit 1
+  fi
+done
+
+exit 0
