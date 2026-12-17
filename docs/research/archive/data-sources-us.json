@@ -1,0 +1,940 @@
+{
+  "version": "0.6",
+  "updated": "2026-12-17",
+  "status": "sam_gov, usaspending, clinicaltrials, nppes_weekly는 실제 응답으로 필드를 확인함. RSS는 응답과 최근 글만 확인함",
+  "env": {},
+  "scope": {
+    "market": "체성분을 측정할 이유가 새로 생긴 미국의 기관: 병원·클리닉(공공·민간), VA, 군",
+    "agencies": [
+      "Department of Veterans Affairs",
+      "Department of Defense",
+      "Department of Health and Human Services"
+    ],
+    "sam_department_values": [
+      "VETERANS AFFAIRS, DEPARTMENT OF",
+      "DEPT OF DEFENSE",
+      "HEALTH AND HUMAN SERVICES, DEPARTMENT OF"
+    ],
+    "note": "agencies와 sam_department_values는 sam_gov에만 적용. 보건복지부는 사람용 장비만 포함"
+  },
+  "sources": [
+    {
+      "id": "sam_gov",
+      "name": "SAM.gov 공개 파일",
+      "priority": "P0",
+      "group": "구매 진행",
+      "research_id": "R-21",
+      "method": "CSV 다운로드",
+      "auth": "없음",
+      "encoding": "cp1252",
+      "urls": {
+        "active": "https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public",
+        "archive": "https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/Archived%20Data/FY{YYYY}_archived_opportunities.csv?privacy=Public"
+      },
+      "size_note": "현재 공고 약 230MB, FY2026 보관분 약 1.08GB, FY2027 보관분 약 87MB. 전체를 저장하지 말고 읽으면서 VA·군과 검색어로 거른 행만 원본으로 보관",
+      "unique_key": [
+        "NoticeId"
+      ],
+      "group_key": "Sol#",
+      "change_key": "NoticeId가 새로 생기면 같은 Sol#의 변경 공고로 처리",
+      "fields": [
+        {
+          "source": "NoticeId",
+          "target": "external_id"
+        },
+        {
+          "source": "Sol#",
+          "target": "solicitation_no"
+        },
+        {
+          "source": "Title",
+          "target": "title"
+        },
+        {
+          "source": "Department/Ind.Agency",
+          "target": "agency"
+        },
+        {
+          "source": "Sub-Tier",
+          "target": "sub_agency"
+        },
+        {
+          "source": "Office",
+          "target": "office"
+        },
+        {
+          "source": "AAC Code",
+          "target": "office_code"
+        },
+        {
+          "source": "PostedDate",
+          "target": "published_at"
+        },
+        {
+          "source": "Type",
+          "target": "notice_type"
+        },
+        {
+          "source": "ResponseDeadLine",
+          "target": "response_deadline"
+        },
+        {
+          "source": "SetASide",
+          "target": "set_aside"
+        },
+        {
+          "source": "PopCity",
+          "target": "city"
+        },
+        {
+          "source": "PopState",
+          "target": "state"
+        },
+        {
+          "source": "Active",
+          "target": "is_active"
+        },
+        {
+          "source": "AwardNumber",
+          "target": "award_no"
+        },
+        {
+          "source": "AwardDate",
+          "target": "award_date"
+        },
+        {
+          "source": "Award$",
+          "target": "award_amount"
+        },
+        {
+          "source": "Awardee",
+          "target": "awardee"
+        },
+        {
+          "source": "Link",
+          "target": "original_url"
+        },
+        {
+          "source": "Description",
+          "target": "body"
+        }
+      ],
+      "excluded_fields": [
+        "PrimaryContactTitle",
+        "PrimaryContactFullname",
+        "PrimaryContactEmail",
+        "PrimaryContactPhone",
+        "PrimaryContactFax",
+        "SecondaryContactTitle",
+        "SecondaryContactFullname",
+        "SecondaryContactEmail",
+        "SecondaryContactPhone",
+        "SecondaryContactFax"
+      ],
+      "stage_map": {
+        "Sources Sought": "사전 조사",
+        "Special Notice": "제목과 본문 확인(단독 구매 예고일 수 있음)",
+        "Presolicitation": "사전 예고",
+        "Combined Synopsis/Solicitation": "정식 공고",
+        "Solicitation": "정식 공고",
+        "Award Notice": "계약",
+        "Justification": "계약(단독 구매 사유)"
+      },
+      "verify": [
+        "본문에 섞인 이메일 가리기",
+        "첨부 문서 확보 방법. 일부 공고는 본문이 첨부 안내뿐임",
+        "ResponseDeadLine 시간대"
+      ]
+    },
+    {
+      "id": "usaspending",
+      "name": "USAspending",
+      "priority": "P0",
+      "group": "구매 이력",
+      "research_id": "R-22",
+      "method": "JSON API",
+      "auth": "없음",
+      "operations": [
+        {
+          "name": "계약 검색",
+          "method": "POST",
+          "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+          "note": "award_type_codes A~D, keywords별 호출, limit 100"
+        },
+        {
+          "name": "계약 상세",
+          "method": "GET",
+          "url": "https://api.usaspending.gov/api/v2/awards/{generated_internal_id}/",
+          "note": "latest_transaction_contract_data.solicitation_identifier, number_of_offers_received"
+        }
+      ],
+      "unique_key": [
+        "generated_internal_id"
+      ],
+      "change_key": "content_hash",
+      "original_url": "https://www.usaspending.gov/award/{generated_internal_id}",
+      "fields": [
+        {
+          "source": "generated_internal_id",
+          "target": "external_id"
+        },
+        {
+          "source": "Award ID",
+          "target": "award_no"
+        },
+        {
+          "source": "Recipient Name",
+          "target": "awardee"
+        },
+        {
+          "source": "Award Amount",
+          "target": "award_amount"
+        },
+        {
+          "source": "Description",
+          "target": "body"
+        },
+        {
+          "source": "Base Obligation Date",
+          "target": "published_at"
+        },
+        {
+          "source": "Awarding Agency",
+          "target": "agency"
+        },
+        {
+          "source": "Awarding Sub Agency",
+          "target": "sub_agency"
+        }
+      ],
+      "verify": [
+        "국방부 계약이 늦게 공개되는지",
+        "설명에 InBody가 없는 계약을 찾는 방법"
+      ]
+    },
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-30",
+      "method": "JSON API v2",
+      "auth": "없음",
+      "url": "https://clinicaltrials.gov/api/v2/studies",
+      "params": {
+        "query.term": "keywords.study.search의 검색어별 호출",
+        "filter.advanced": "AREA[LocationCountry]\"United States\" AND AREA[StudyFirstPostDate]RANGE[2026-06-01,MAX]",
+        "pageSize": 100,
+        "pageToken": "응답의 nextPageToken"
+      },
+      "unique_key": [
+        "protocolSection.identificationModule.nctId"
+      ],
+      "change_key": "content_hash",
+      "original_url": "https://clinicaltrials.gov/study/{nctId}",
+      "fields": [
+        {
+          "source": "protocolSection.identificationModule.nctId",
+          "target": "external_id"
+        },
+        {
+          "source": "protocolSection.identificationModule.briefTitle",
+          "target": "title"
+        },
+        {
+          "source": "protocolSection.statusModule.studyFirstPostDateStruct.date",
+          "target": "published_at"
+        },
+        {
+          "source": "protocolSection.statusModule.startDateStruct.date",
+          "target": "start_date"
+        },
+        {
+          "source": "protocolSection.statusModule.overallStatus",
+          "target": "study_status"
+        },
+        {
+          "source": "protocolSection.sponsorCollaboratorsModule.leadSponsor.name",
+          "target": "agency"
+        },
+        {
+          "source": "protocolSection.contactsLocationsModule.locations[].facility/city/state",
+          "target": "sites"
+        },
+        {
+          "source": "protocolSection.designModule.enrollmentInfo.count",
+          "target": "enrollment"
+        },
+        {
+          "source": "protocolSection.outcomesModule, armsInterventionsModule, descriptionModule",
+          "target": "body"
+        }
+      ],
+      "excluded_fields": [
+        "contactsLocationsModule.centralContacts",
+        "contactsLocationsModule.overallOfficials",
+        "contactsLocationsModule.locations[].contacts",
+        "sponsorCollaboratorsModule.responsibleParty"
+      ],
+      "verify": [
+        "검색이 동의어까지 찾으므로 본문에서 측정 방법을 다시 확인",
+        "등록과 구매의 시간 차이"
+      ]
+    },
+    {
+      "id": "nppes_weekly",
+      "name": "NPPES 신규 기관",
+      "priority": "P1",
+      "group": "수요 가능성",
+      "research_id": "R-31",
+      "method": "ZIP 안의 CSV",
+      "auth": "없음",
+      "index_url": "https://download.cms.gov/nppes/NPI_Files.html",
+      "url_pattern": "https://download.cms.gov/nppes/NPPES_Data_Dissemination_{MMDDYY}_{MMDDYY}_Weekly_V2.zip",
+      "filter": "Entity Type Code = 2, Provider Enumeration Date가 파일 기간 안. 이름에 weight·obes·slim·metabolic·bariatric 또는 분류 207RB0002X·2083B0002X·207QB0002X",
+      "unique_key": [
+        "NPI"
+      ],
+      "change_key": "content_hash",
+      "original_url": "https://npiregistry.cms.hhs.gov/provider-view/{NPI}",
+      "fields": [
+        {
+          "source": "NPI",
+          "target": "external_id"
+        },
+        {
+          "source": "Provider Organization Name (Legal Business Name)",
+          "target": "title"
+        },
+        {
+          "source": "Provider Enumeration Date",
+          "target": "registered_at(개원일 아님)"
+        },
+        {
+          "source": "Provider Business Practice Location Address City Name",
+          "target": "city"
+        },
+        {
+          "source": "Provider Business Practice Location Address State Name",
+          "target": "state"
+        },
+        {
+          "source": "Healthcare Provider Taxonomy Code_1 ~ 15",
+          "target": "taxonomy"
+        }
+      ],
+      "excluded_fields": [
+        "Authorized Official 이름·직함·전화",
+        "모든 전화·팩스"
+      ],
+      "verify": [
+        "최근 1주 파일만 보이므로 매주 받아야 함",
+        "실제 운영과 체성분 측정 여부"
+      ]
+    },
+    {
+      "id": "af_rss",
+      "name": "공군 뉴스",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-27",
+      "method": "RSS",
+      "url": "https://www.af.mil/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1&max=100",
+      "auth": "없음",
+      "unique_key": [
+        "link"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "link",
+          "target": "original_url"
+        },
+        {
+          "source": "pubDate",
+          "target": "published_at"
+        },
+        {
+          "source": "description",
+          "target": "summary"
+        }
+      ],
+      "verify": [
+        "본문 전문 확보 방법(기사 페이지는 자동 접근을 막음)",
+        "2026-12-17 표본 100건에서 체성분 관련 기사 없음"
+      ]
+    },
+    {
+      "id": "navy_rss",
+      "name": "해군 뉴스",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-27",
+      "method": "RSS",
+      "url": "https://www.navy.mil/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1067&max=100",
+      "auth": "없음",
+      "unique_key": [
+        "link"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "link",
+          "target": "original_url"
+        },
+        {
+          "source": "pubDate",
+          "target": "published_at"
+        },
+        {
+          "source": "description",
+          "target": "summary"
+        }
+      ],
+      "verify": [
+        "본문 전문 확보 방법(기사 페이지는 자동 접근을 막음)",
+        "2026-12-17 표본 100건에서 체성분 관련 기사 없음"
+      ]
+    },
+    {
+      "id": "va_rss",
+      "name": "VA 보도자료",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-27",
+      "method": "RSS",
+      "url": "https://news.va.gov/press-room/feed/",
+      "auth": "없음",
+      "unique_key": [
+        "link"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "link",
+          "target": "original_url"
+        },
+        {
+          "source": "pubDate",
+          "target": "published_at"
+        },
+        {
+          "source": "description",
+          "target": "summary"
+        }
+      ],
+      "verify": [
+        "시설 개소·투자 발표만 선별",
+        "지난 글은 ?paged=N으로 받을 수 있음"
+      ]
+    },
+    {
+      "id": "dvids",
+      "name": "DVIDS 군 뉴스",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-39, R-40",
+      "method": "사이트맵 + 본문",
+      "auth": "없음",
+      "sitemap": "https://www.dvidshub.net/sitemap.xml",
+      "path": "/news/{id}/{slug}",
+      "robots_disallow": [
+        "/search/",
+        "/tags/",
+        "/download/",
+        "/ajax/"
+      ],
+      "unique_key": [
+        "url의 기사 번호"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "url",
+          "target": "original_url"
+        },
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "본문의 발표일",
+          "target": "published_at"
+        },
+        {
+          "source": "본문",
+          "target": "body"
+        },
+        {
+          "source": "lastmod",
+          "target": "source_modified_at(발표일 아님)"
+        }
+      ],
+      "verify": [
+        "기사량이 많으므로 주소 단어로 먼저 거르기",
+        "이용 조건"
+      ]
+    },
+    {
+      "id": "hospital_news",
+      "name": "병원 소식",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "research_id": "R-38",
+      "method": "사이트맵 + 본문. 일부는 RSS",
+      "auth": "없음",
+      "feeds": [
+        {
+          "name": "UAB",
+          "url": "https://www.uab.edu/news/health?format=feed&type=rss"
+        },
+        {
+          "name": "Vanderbilt",
+          "url": "https://news.vumc.org/feed/"
+        },
+        {
+          "name": "University of Nebraska Medical Center",
+          "url": "https://www.unmc.edu/newsroom/feed/"
+        },
+        {
+          "name": "Rush",
+          "url": "https://www.rush.edu/rss.xml"
+        },
+        {
+          "name": "OHSU",
+          "url": "https://news.ohsu.edu/rss.xml"
+        },
+        {
+          "name": "Keck",
+          "url": "https://news.keckmedicine.org/feed/",
+          "delay_seconds": 5
+        },
+        {
+          "name": "Cedars-Sinai",
+          "url": "https://www.cedars-sinai.org/newsroom/feed/"
+        },
+        {
+          "name": "Penn State Health",
+          "url": "https://pennstatehealthnews.org/feed/",
+          "delay_seconds": 10
+        }
+      ],
+      "unique_key": [
+        "url"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "url",
+          "target": "original_url"
+        },
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "본문의 발표일",
+          "target": "published_at"
+        },
+        {
+          "source": "본문",
+          "target": "body"
+        },
+        {
+          "source": "lastmod",
+          "target": "source_modified_at(발표일 아님)"
+        }
+      ],
+      "verify": [
+        "기관별 이용 조건"
+      ],
+      "sites": [
+        {
+          "name": "UCLA Health",
+          "sitemap_host": "www.uclahealth.org"
+        },
+        {
+          "name": "UC San Diego",
+          "sitemap_host": "today.ucsd.edu"
+        },
+        {
+          "name": "Duke Health",
+          "sitemap_host": "corporate.dukehealth.org"
+        },
+        {
+          "name": "Mass General Brigham",
+          "sitemap_host": "www.massgeneralbrigham.org"
+        },
+        {
+          "name": "Houston Methodist",
+          "sitemap_host": "www.houstonmethodist.org"
+        },
+        {
+          "name": "Ohio State Wexner",
+          "sitemap_host": "wexnermedical.osu.edu"
+        },
+        {
+          "name": "Utah Health",
+          "sitemap_host": "healthcare.utah.edu"
+        },
+        {
+          "name": "Geisinger",
+          "sitemap_host": "www.geisinger.org"
+        },
+        {
+          "name": "Emory",
+          "sitemap_host": "news.emory.edu"
+        },
+        {
+          "name": "Atrium/Wake Forest",
+          "sitemap_host": "newsroom.wakehealth.edu"
+        },
+        {
+          "name": "Baptist Health SF",
+          "sitemap_host": "baptisthealth.net"
+        },
+        {
+          "name": "UChicago Medicine",
+          "sitemap_host": "www.uchicagomedicine.org"
+        },
+        {
+          "name": "Corewell",
+          "sitemap_host": "corewellhealth.org"
+        },
+        {
+          "name": "Henry Ford",
+          "sitemap_host": "www.henryford.com"
+        },
+        {
+          "name": "Hackensack Meridian",
+          "sitemap_host": "www.hackensackmeridianhealth.org"
+        },
+        {
+          "name": "Ochsner",
+          "sitemap_host": "news.ochsner.org"
+        },
+        {
+          "name": "Banner",
+          "sitemap_host": "www.bannerhealth.com"
+        },
+        {
+          "name": "HonorHealth",
+          "sitemap_host": "www.honorhealth.com"
+        },
+        {
+          "name": "OrthoCarolina",
+          "sitemap_host": "www.orthocarolina.com"
+        },
+        {
+          "name": "UC Davis Health",
+          "sitemap_host": "health.ucdavis.edu"
+        },
+        {
+          "name": "Intermountain",
+          "sitemap_host": "news.intermountainhealth.org",
+          "delay_seconds": 5
+        },
+        {
+          "name": "Sanford",
+          "sitemap_host": "news.sanfordhealth.org"
+        }
+      ]
+    },
+    {
+      "id": "policy_list",
+      "name": "규정·정책 목록",
+      "priority": "P0",
+      "group": "수요 가능성",
+      "method": "사람이 등록",
+      "fields": [
+        "이름",
+        "기관",
+        "시행일",
+        "체성분 관련 조항",
+        "방향(증가/감소)",
+        "적용 대상",
+        "원문 링크",
+        "확인일"
+      ],
+      "candidates": [
+        "메디케어 GLP-1 한시 보장(2026-07 ~ 2027-12, 증가 가능성, 체성분 측정 조건은 확인되지 않음, R-33)",
+        "DAFMAN 36-2905(공군, 증가)",
+        "육군 2026년 7월 체성분 지침(감소)"
+      ],
+      "verify": [
+        "공군·육군 문서의 원문"
+      ]
+    },
+    {
+      "id": "inbody_catalog",
+      "name": "InBody 미국 제품 자료",
+      "priority": "P0",
+      "group": "제품",
+      "method": "사람이 등록",
+      "url": "https://inbodyusa.com/",
+      "verify": [
+        "모델별 사양과 용도"
+      ]
+    },
+    {
+      "id": "clinic_chain",
+      "name": "Medi-Weightloss 신규 지점",
+      "priority": "P1",
+      "group": "수요 가능성",
+      "method": "사이트맵 + 본문",
+      "auth": "없음",
+      "sitemap_host": "mediweightloss.com",
+      "path": "/weight-loss-resources/pressrelease/",
+      "unique_key": [
+        "url"
+      ],
+      "change_key": "content_hash",
+      "fields": [
+        {
+          "source": "url",
+          "target": "original_url"
+        },
+        {
+          "source": "title",
+          "target": "title"
+        },
+        {
+          "source": "본문의 발표일",
+          "target": "published_at"
+        },
+        {
+          "source": "본문",
+          "target": "body"
+        },
+        {
+          "source": "lastmod",
+          "target": "source_modified_at(발표일 아님)"
+        }
+      ],
+      "verify": [
+        "체성분 측정 제공 여부",
+        "이용 조건"
+      ]
+    },
+    {
+      "id": "local_procurement",
+      "name": "지방정부 조달",
+      "priority": "P1",
+      "group": "구매 진행",
+      "research_id": "R-41",
+      "method": "CSV·JSON",
+      "auth": "없음",
+      "urls": {
+        "la_county": "https://camisvr.co.la.ca.us/LACoBids/Download/Rpt_Listing/OpenBidList.csv",
+        "nyc": "https://data.cityofnewyork.us/resource/dg92-zbpx.json",
+        "cook_county_buying_plan": "https://datacatalog.cookcountyil.gov/resource/cbhc-xvrm.json"
+      },
+      "verify": [
+        "기관별 필드",
+        "담당자 정보 제외"
+      ]
+    }
+  ],
+  "keywords": {
+    "direct": [
+      "InBody",
+      "body composition",
+      "body fat assessment",
+      "bioelectrical impedance",
+      "BIA scale"
+    ],
+    "direct_exclude": [
+      "EchoMRI",
+      "mouse",
+      "animal",
+      "DEXA",
+      "DXA",
+      "valve",
+      "phantom"
+    ],
+    "expected": {
+      "policy": {
+        "any": [
+          "body composition",
+          "body fat"
+        ],
+        "with": [
+          "policy",
+          "manual",
+          "standard",
+          "directive",
+          "DAFMAN 36-2905"
+        ]
+      },
+      "program": {
+        "any": [
+          "Human Performance",
+          "H2F",
+          "Holistic Health and Fitness",
+          "POTFF",
+          "wellness center",
+          "MOVE!"
+        ],
+        "with": [
+          "expand",
+          "open",
+          "launch",
+          "new"
+        ]
+      },
+      "facility": {
+        "any": [
+          "CBOC",
+          "fitness center",
+          "wellness center"
+        ],
+        "with": [
+          "activation",
+          "replacement",
+          "relocation",
+          "opening"
+        ]
+      },
+      "related_notice": {
+        "any": [
+          "fitness equipment",
+          "strength and conditioning",
+          "nutrition care services",
+          "physical health assessment"
+        ],
+        "with": []
+      },
+      "decrease": {
+        "any": [
+          "waist-to-height",
+          "body fat",
+          "tape test"
+        ],
+        "with": [
+          "rescind",
+          "replace",
+          "eliminate"
+        ]
+      },
+      "hospital_news": {
+        "any": [
+          "obesity",
+          "weight loss",
+          "weight management",
+          "bariatric",
+          "sports medicine",
+          "sports performance",
+          "nutrition"
+        ],
+        "with": [
+          "open",
+          "launch",
+          "break ground",
+          "expand",
+          "new clinic",
+          "new center"
+        ]
+      }
+    },
+    "study": {
+      "search": [
+        "\"bioelectrical impedance\"",
+        "\"body composition\"",
+        "\"InBody\""
+      ],
+      "bia": [
+        "bioelectrical impedance",
+        "bioimpedance",
+        "BIA"
+      ],
+      "named_inbody": [
+        "InBody"
+      ],
+      "named_competitor": [
+        "seca",
+        "Tanita",
+        "RJL",
+        "ImpediMed",
+        "SOZO"
+      ],
+      "other_method": [
+        "DXA",
+        "DEXA",
+        "dual-energy X-ray"
+      ]
+    },
+    "direct_exclude_note": "direct_exclude는 sam_gov와 usaspending에만 적용. 연구는 study 기준 사용"
+  },
+  "stage_links": [
+    {
+      "from": "sam_gov.Sol#",
+      "to": "sam_gov.Sol#",
+      "meaning": "같은 공고의 변경과 낙찰"
+    },
+    {
+      "from": "sam_gov.Sol#",
+      "to": "usaspending 상세의 solicitation_identifier 또는 Description 속 번호",
+      "meaning": "공고 → 계약"
+    },
+    {
+      "from": "sam_gov.Title 속 내부 번호",
+      "to": "sam_gov.Title 속 내부 번호",
+      "meaning": "사전 조사 → 공고. VA 일부만 확인"
+    },
+    {
+      "from": "sam_gov.AAC Code",
+      "to": "usaspending.Award ID 앞 6자리",
+      "meaning": "같은 계약 사무소. 묶는 단서로는 쓰지 않고 후보 찾기에만 사용"
+    }
+  ],
+  "crawling": {
+    "default": true,
+    "run": "수동 실행 스크립트",
+    "rules": [
+      "robots.txt를 지킨다",
+      "같은 사이트 요청은 2초 이상 간격. robots.txt가 더 길게 요구하면 따른다",
+      "403·429를 받으면 그 사이트는 멈추고 기록한다. 우회하지 않는다",
+      "로그인이 필요한 자료는 받지 않는다",
+      "읽은 원본은 저장해 같은 페이지를 다시 받지 않는다"
+    ],
+    "slug_topic": [
+      "body-comp",
+      "obesity",
+      "weight-loss",
+      "weight-manag",
+      "bariatric",
+      "sports-medicine",
+      "sports-performance",
+      "human-performance",
+      "wellness-center"
+    ],
+    "slug_change": [
+      "open",
+      "launch",
+      "expand",
+      "unveil",
+      "break",
+      "ground",
+      "new-clinic"
+    ]
+  },
+  "privacy": {
+    "rule": "담당자 이름, 이메일, 전화는 저장하지 않음. 본문 속 이메일과 전화도 가림"
+  },
+  "undecided": [
+    "기사에서 사실을 뽑는 데 AI를 쓸지",
+    "공고 첨부 문서를 MVP에 포함할지"
+  ]
+}

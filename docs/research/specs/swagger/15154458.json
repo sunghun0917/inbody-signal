@@ -1,0 +1,1588 @@
+{
+ "swagger": "2.0",
+ "info": {
+  "description": "건강_병원 데이터는 병원, 종합병원, 치과병원 등 의사가 환자를 진찰 및 진료하는데 필요한 설비가 갖춰있으며, 30명 이상의 환자를 수용할 수 있는 시설을 갖춘 의료기관 데이터로 인허가일자, 영업상태, 사업장명, 소재지주소 등의 데이터를 제공합니다.\\n- 공공데이터 제공 표준 기준, 전국 자치단체에서 관리하는 병원 인허가 정보를 일괄 취합하여 전국 데이터로 제공 \\n- 자료는 동일한 서식과 용어로 정리하여 인허가 현황을 일관되게 안내\\n- 해당 데이터에 대한 추가적인 자료 요청시 지자체 및 소관기관 담당자에게 문의 \\n- 해당 데이터 법령 소관기관 및 문의처 : 보건복지부 의료기관정책과 / 044-202-2481\\n * 좌표계 : 보정계수 안들어간 Bessel 중부원점TM(EPSG:5174)",
+  "version": "1.0.0",
+  "title": "행정안전부_건강_병원 조회서비스"
+ },
+ "host": "apis.data.go.kr/1741000/hospitals",
+ "basePath": "",
+ "schemes": [
+  "https",
+  "http"
+ ],
+ "paths": {
+  "/info": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "response": {
+         "type": "object",
+         "description": "response",
+         "properties": {
+          "header": {
+           "type": "object",
+           "description": "응답 데이터의 헤더",
+           "properties": {
+            "resultCode": {
+             "type": "string",
+             "description": "응답의 결과 코드",
+             "properties": {}
+            },
+            "resultMsg": {
+             "type": "string",
+             "description": "응답의 결과 메세지",
+             "properties": {}
+            }
+           }
+          },
+          "body": {
+           "type": "object",
+           "description": "응답 데이터의 바디",
+           "properties": {
+            "dataType": {
+             "type": "string",
+             "description": "응답의 데이터 타입",
+             "properties": {}
+            },
+            "numOfRows": {
+             "type": "integer",
+             "description": "한 페이지 결과 수",
+             "properties": {}
+            },
+            "pageNo": {
+             "type": "integer",
+             "description": "페이지번호",
+             "properties": {}
+            },
+            "totalCount": {
+             "type": "integer",
+             "description": "응답 데이터의 수",
+             "properties": {}
+            },
+            "items": {
+             "type": "object",
+             "description": "items",
+             "properties": {
+              "item": {
+               "type": "array",
+               "description": "item",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "LAST_MDFCN_PNT": {
+                  "type": "string",
+                  "description": "최종수정시점(YYYYMMDDHHMMSS)",
+                  "properties": {}
+                 },
+                 "OPN_ATMY_GRP_CD": {
+                  "type": "string",
+                  "description": "개방자치단체코드",
+                  "properties": {}
+                 },
+                 "MNG_NO": {
+                  "type": "string",
+                  "description": "관리번호",
+                  "properties": {}
+                 },
+                 "MNATH": {
+                  "type": "string",
+                  "description": "관리주체",
+                  "properties": {}
+                 },
+                 "DAT_UPDT_SE": {
+                  "type": "string",
+                  "description": "데이터갱신구분",
+                  "properties": {}
+                 },
+                 "DAT_UPDT_PNT": {
+                  "type": "string",
+                  "description": "데이터갱신시점(YYYYMMDDHHMMSS)",
+                  "properties": {}
+                 },
+                 "ROAD_NM_ZIP": {
+                  "type": "string",
+                  "description": "도로명우편번호",
+                  "properties": {}
+                 },
+                 "ROAD_NM_ADDR": {
+                  "type": "string",
+                  "description": "도로명주소",
+                  "properties": {}
+                 },
+                 "SCKBD_CNT": {
+                  "type": "string",
+                  "description": "병상수",
+                  "properties": {}
+                 },
+                 "BPLC_NM": {
+                  "type": "string",
+                  "description": "사업장명",
+                  "properties": {}
+                 },
+                 "DTL_SALS_STTS_NM": {
+                  "type": "string",
+                  "description": "상세영업상태명",
+                  "properties": {}
+                 },
+                 "DTL_SALS_STTS_CD": {
+                  "type": "string",
+                  "description": "상세영업상태코드",
+                  "properties": {}
+                 },
+                 "LCTN_AREA": {
+                  "type": "string",
+                  "description": "소재지면적",
+                  "properties": {}
+                 },
+                 "BZSTAT_SE_NM": {
+                  "type": "string",
+                  "description": "업태구분명",
+                  "properties": {}
+                 },
+                 "SALS_STTS_NM": {
+                  "type": "string",
+                  "description": "영업상태명",
+                  "properties": {}
+                 },
+                 "SALS_STTS_CD": {
+                  "type": "string",
+                  "description": "영업상태코드",
+                  "properties": {}
+                 },
+                 "MDLCR_INST_BTP_NM": {
+                  "type": "string",
+                  "description": "의료기관종별명",
+                  "properties": {}
+                 },
+                 "HCWKR_CNT": {
+                  "type": "string",
+                  "description": "의료인수",
+                  "properties": {}
+                 },
+                 "LCPMT_YMD": {
+                  "type": "string",
+                  "description": "인허가일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "LCPMT_RTRCN_YMD": {
+                  "type": "string",
+                  "description": "인허가취소일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "HSPTLZRM_CNT": {
+                  "type": "string",
+                  "description": "입원실수",
+                  "properties": {}
+                 },
+                 "TELNO": {
+                  "type": "string",
+                  "description": "전화번호",
+                  "properties": {}
+                 },
+                 "CRD_INFO_X": {
+                  "type": "string",
+                  "description": "좌표정보(X)",
+                  "properties": {}
+                 },
+                 "CRD_INFO_Y": {
+                  "type": "string",
+                  "description": "좌표정보(Y)",
+                  "properties": {}
+                 },
+                 "LOTNO_ADDR": {
+                  "type": "string",
+                  "description": "지번주소",
+                  "properties": {}
+                 },
+                 "MDEXM_SBJCT_CN": {
+                  "type": "string",
+                  "description": "진료과목내용",
+                  "properties": {}
+                 },
+                 "MDEXM_SBJCT_CN_NM": {
+                  "type": "string",
+                  "description": "진료과목내용명",
+                  "properties": {}
+                 },
+                 "GFA": {
+                  "type": "string",
+                  "description": "총면적",
+                  "properties": {}
+                 },
+                 "CLSBIZ_YMD": {
+                  "type": "string",
+                  "description": "폐업일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "TCBIZ_BGNG_YMD": {
+                  "type": "string",
+                  "description": "휴업시작일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "TCBIZ_END_YMD": {
+                  "type": "string",
+                  "description": "휴업종료일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "LCTN_ZIP": {
+                  "type": "string",
+                  "description": "소재지우편번호",
+                  "properties": {}
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "건강_병원 데이터 조회",
+    "description": "건강_병원 데이터를 조회 하기 위한 오퍼레이션 입니다.해당 데이터는 매일 갱신되는 데이터로 2일전 기준으로 현행화 됩니다.",
+    "operationId": "info",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수(max: 100)",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "returnType",
+     "description": "응답의 데이터 타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[LCPMT_YMD::GTE]",
+     "description": "인허가일자 이상의 값(YYYYMMDD)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[LCPMT_YMD::LT]",
+     "description": "인허가일자 미만의 값(YYYYMMDD)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[SALS_STTS_CD::EQ]",
+     "description": "영업상태코드 와 일치하는 값",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[DAT_UPDT_PNT::GTE]",
+     "description": "데이터갱신시점 이상의 값(YYYYMMDDHHMMSS)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[DAT_UPDT_PNT::LT]",
+     "description": "데이터갱신시점 미만의 값(YYYYMMDDHHMMSS)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[MDEXM_SBJCT_CN_NM::LIKE]",
+     "description": "진료과목내용명 을(를) 포함하는 값",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[BPLC_NM::LIKE]",
+     "description": "사업장명 을(를) 포함하는 값",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[OPN_ATMY_GRP_CD::EQ]",
+     "description": "개방자치단체코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/history": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "response": {
+         "type": "object",
+         "description": "response",
+         "properties": {
+          "header": {
+           "type": "object",
+           "description": "응답 데이터의 헤더",
+           "properties": {
+            "resultCode": {
+             "type": "string",
+             "description": "응답의 결과 코드",
+             "properties": {}
+            },
+            "resultMsg": {
+             "type": "string",
+             "description": "응답의 결과 메세지",
+             "properties": {}
+            }
+           }
+          },
+          "body": {
+           "type": "object",
+           "description": "응답 데이터의 바디",
+           "properties": {
+            "items": {
+             "type": "object",
+             "description": "items",
+             "properties": {
+              "item": {
+               "type": "array",
+               "description": "item",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "LAST_MDFCN_PNT": {
+                  "type": "string",
+                  "description": "최종수정시점(YYYYMMDDHHMMSS)",
+                  "properties": {}
+                 },
+                 "OPN_ATMY_GRP_CD": {
+                  "type": "string",
+                  "description": "개방자치단체코드",
+                  "properties": {}
+                 },
+                 "MNG_NO": {
+                  "type": "string",
+                  "description": "관리번호",
+                  "properties": {}
+                 },
+                 "MNATH": {
+                  "type": "string",
+                  "description": "관리주체",
+                  "properties": {}
+                 },
+                 "DAT_UPDT_SE": {
+                  "type": "string",
+                  "description": "데이터갱신구분",
+                  "properties": {}
+                 },
+                 "DAT_UPDT_PNT": {
+                  "type": "string",
+                  "description": "데이터갱신시점(YYYYMMDDHHMMSS)",
+                  "properties": {}
+                 },
+                 "ROAD_NM_ZIP": {
+                  "type": "string",
+                  "description": "도로명우편번호",
+                  "properties": {}
+                 },
+                 "ROAD_NM_ADDR": {
+                  "type": "string",
+                  "description": "도로명주소",
+                  "properties": {}
+                 },
+                 "SCKBD_CNT": {
+                  "type": "string",
+                  "description": "병상수",
+                  "properties": {}
+                 },
+                 "BPLC_NM": {
+                  "type": "string",
+                  "description": "사업장명",
+                  "properties": {}
+                 },
+                 "DTL_SALS_STTS_NM": {
+                  "type": "string",
+                  "description": "상세영업상태명",
+                  "properties": {}
+                 },
+                 "DTL_SALS_STTS_CD": {
+                  "type": "string",
+                  "description": "상세영업상태코드",
+                  "properties": {}
+                 },
+                 "LCTN_AREA": {
+                  "type": "string",
+                  "description": "소재지면적",
+                  "properties": {}
+                 },
+                 "BZSTAT_SE_NM": {
+                  "type": "string",
+                  "description": "업태구분명",
+                  "properties": {}
+                 },
+                 "SALS_STTS_NM": {
+                  "type": "string",
+                  "description": "영업상태명",
+                  "properties": {}
+                 },
+                 "SALS_STTS_CD": {
+                  "type": "string",
+                  "description": "영업상태코드",
+                  "properties": {}
+                 },
+                 "MDLCR_INST_BTP_NM": {
+                  "type": "string",
+                  "description": "의료기관종별명",
+                  "properties": {}
+                 },
+                 "HCWKR_CNT": {
+                  "type": "string",
+                  "description": "의료인수",
+                  "properties": {}
+                 },
+                 "LCPMT_YMD": {
+                  "type": "string",
+                  "description": "인허가일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "LCPMT_RTRCN_YMD": {
+                  "type": "string",
+                  "description": "인허가취소일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "HSPTLZRM_CNT": {
+                  "type": "string",
+                  "description": "입원실수",
+                  "properties": {}
+                 },
+                 "TELNO": {
+                  "type": "string",
+                  "description": "전화번호",
+                  "properties": {}
+                 },
+                 "CRD_INFO_X": {
+                  "type": "string",
+                  "description": "좌표정보(X)",
+                  "properties": {}
+                 },
+                 "CRD_INFO_Y": {
+                  "type": "string",
+                  "description": "좌표정보(Y)",
+                  "properties": {}
+                 },
+                 "LOTNO_ADDR": {
+                  "type": "string",
+                  "description": "지번주소",
+                  "properties": {}
+                 },
+                 "MDEXM_SBJCT_CN": {
+                  "type": "string",
+                  "description": "진료과목내용",
+                  "properties": {}
+                 },
+                 "MDEXM_SBJCT_CN_NM": {
+                  "type": "string",
+                  "description": "진료과목내용명",
+                  "properties": {}
+                 },
+                 "GFA": {
+                  "type": "string",
+                  "description": "총면적",
+                  "properties": {}
+                 },
+                 "CLSBIZ_YMD": {
+                  "type": "string",
+                  "description": "폐업일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "TCBIZ_BGNG_YMD": {
+                  "type": "string",
+                  "description": "휴업시작일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "TCBIZ_END_YMD": {
+                  "type": "string",
+                  "description": "휴업종료일자(YYYYMMDD)",
+                  "properties": {}
+                 },
+                 "LCTN_ZIP": {
+                  "type": "string",
+                  "description": "소재지우편번호",
+                  "properties": {}
+                 }
+                }
+               }
+              }
+             }
+            },
+            "dataType": {
+             "type": "string",
+             "description": "응답의 데이터 타입",
+             "properties": {}
+            },
+            "numOfRows": {
+             "type": "integer",
+             "description": "한 페이지 결과 수",
+             "properties": {}
+            },
+            "pageNo": {
+             "type": "integer",
+             "description": "페이지번호",
+             "properties": {}
+            },
+            "totalCount": {
+             "type": "integer",
+             "description": "응답 데이터의 수",
+             "properties": {}
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "건강_병원 데이터 이력조회",
+    "description": "건강_병원 데이터의 이력을 조회하기 위한 오퍼레이션 입니다.입력한 데이터기준일자를 기준으로 과거시점에 개방되었던 데이터를 조회할 수 있습니다.데이터기준일자는 2026.01.01부터 조회일 전일까지 입력 가능합니다.",
+    "operationId": "history",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수(max: 100)",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "returnType",
+     "description": "응답의 데이터 타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[BASE_DATE::EQ]",
+     "description": "데이터기준일자(YYYYMMDD) 미만의 값(해당 일자기준의 상태값을 확인할 수 있습니다.)",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "cond[LCPMT_YMD::GTE]",
+     "description": "인허가일자 이상의 값(YYYYMMDD)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[LCPMT_YMD::LT]",
+     "description": "인허가일자 미만의 값(YYYYMMDD)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[SALS_STTS_CD::EQ]",
+     "description": "영업상태코드 와 일치하는 값",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[DAT_UPDT_PNT::GTE]",
+     "description": "데이터갱신시점 이상의 값(YYYYMMDDHHMMSS)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[DAT_UPDT_PNT::LT]",
+     "description": "데이터갱신시점 미만의 값(YYYYMMDDHHMMSS)",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cond[OPN_ATMY_GRP_CD::EQ]",
+     "description": "개방자치단체코드",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "cond[BPLC_NM::LIKE]",
+     "description": "사업장명 을(를) 포함하는 값",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  }
+ },
+ "definitions": {
+  "info_response": {
+   "type": "object",
+   "properties": {
+    "response": {
+     "type": "object",
+     "description": "response",
+     "properties": {
+      "header": {
+       "type": "object",
+       "description": "응답 데이터의 헤더",
+       "properties": {
+        "resultCode": {
+         "type": "string",
+         "description": "응답의 결과 코드"
+        },
+        "resultMsg": {
+         "type": "string",
+         "description": "응답의 결과 메세지"
+        }
+       }
+      },
+      "body": {
+       "type": "object",
+       "description": "응답 데이터의 바디",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "description": "응답의 데이터 타입"
+        },
+        "numOfRows": {
+         "type": "integer",
+         "description": "한 페이지 결과 수"
+        },
+        "pageNo": {
+         "type": "integer",
+         "description": "페이지번호"
+        },
+        "totalCount": {
+         "type": "integer",
+         "description": "응답 데이터의 수"
+        },
+        "items": {
+         "type": "object",
+         "description": "items",
+         "properties": {
+          "item": {
+           "type": "array",
+           "description": "item",
+           "items": {
+            "type": "object",
+            "properties": {
+             "LAST_MDFCN_PNT": {
+              "type": "string",
+              "description": "최종수정시점(YYYYMMDDHHMMSS)"
+             },
+             "OPN_ATMY_GRP_CD": {
+              "type": "string",
+              "description": "개방자치단체코드"
+             },
+             "MNG_NO": {
+              "type": "string",
+              "description": "관리번호"
+             },
+             "MNATH": {
+              "type": "string",
+              "description": "관리주체"
+             },
+             "DAT_UPDT_SE": {
+              "type": "string",
+              "description": "데이터갱신구분"
+             },
+             "DAT_UPDT_PNT": {
+              "type": "string",
+              "description": "데이터갱신시점(YYYYMMDDHHMMSS)"
+             },
+             "ROAD_NM_ZIP": {
+              "type": "string",
+              "description": "도로명우편번호"
+             },
+             "ROAD_NM_ADDR": {
+              "type": "string",
+              "description": "도로명주소"
+             },
+             "SCKBD_CNT": {
+              "type": "string",
+              "description": "병상수"
+             },
+             "BPLC_NM": {
+              "type": "string",
+              "description": "사업장명"
+             },
+             "DTL_SALS_STTS_NM": {
+              "type": "string",
+              "description": "상세영업상태명"
+             },
+             "DTL_SALS_STTS_CD": {
+              "type": "string",
+              "description": "상세영업상태코드"
+             },
+             "LCTN_AREA": {
+              "type": "string",
+              "description": "소재지면적"
+             },
+             "BZSTAT_SE_NM": {
+              "type": "string",
+              "description": "업태구분명"
+             },
+             "SALS_STTS_NM": {
+              "type": "string",
+              "description": "영업상태명"
+             },
+             "SALS_STTS_CD": {
+              "type": "string",
+              "description": "영업상태코드"
+             },
+             "MDLCR_INST_BTP_NM": {
+              "type": "string",
+              "description": "의료기관종별명"
+             },
+             "HCWKR_CNT": {
+              "type": "string",
+              "description": "의료인수"
+             },
+             "LCPMT_YMD": {
+              "type": "string",
+              "description": "인허가일자(YYYYMMDD)"
+             },
+             "LCPMT_RTRCN_YMD": {
+              "type": "string",
+              "description": "인허가취소일자(YYYYMMDD)"
+             },
+             "HSPTLZRM_CNT": {
+              "type": "string",
+              "description": "입원실수"
+             },
+             "TELNO": {
+              "type": "string",
+              "description": "전화번호"
+             },
+             "CRD_INFO_X": {
+              "type": "string",
+              "description": "좌표정보(X)"
+             },
+             "CRD_INFO_Y": {
+              "type": "string",
+              "description": "좌표정보(Y)"
+             },
+             "LOTNO_ADDR": {
+              "type": "string",
+              "description": "지번주소"
+             },
+             "MDEXM_SBJCT_CN": {
+              "type": "string",
+              "description": "진료과목내용"
+             },
+             "MDEXM_SBJCT_CN_NM": {
+              "type": "string",
+              "description": "진료과목내용명"
+             },
+             "GFA": {
+              "type": "string",
+              "description": "총면적"
+             },
+             "CLSBIZ_YMD": {
+              "type": "string",
+              "description": "폐업일자(YYYYMMDD)"
+             },
+             "TCBIZ_BGNG_YMD": {
+              "type": "string",
+              "description": "휴업시작일자(YYYYMMDD)"
+             },
+             "TCBIZ_END_YMD": {
+              "type": "string",
+              "description": "휴업종료일자(YYYYMMDD)"
+             },
+             "LCTN_ZIP": {
+              "type": "string",
+              "description": "소재지우편번호"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "history_response": {
+   "type": "object",
+   "properties": {
+    "response": {
+     "type": "object",
+     "description": "response",
+     "properties": {
+      "header": {
+       "type": "object",
+       "description": "응답 데이터의 헤더",
+       "properties": {
+        "resultCode": {
+         "type": "string",
+         "description": "응답의 결과 코드"
+        },
+        "resultMsg": {
+         "type": "string",
+         "description": "응답의 결과 메세지"
+        }
+       }
+      },
+      "body": {
+       "type": "object",
+       "description": "응답 데이터의 바디",
+       "properties": {
+        "items": {
+         "type": "object",
+         "description": "items",
+         "properties": {
+          "item": {
+           "type": "array",
+           "description": "item",
+           "items": {
+            "type": "object",
+            "properties": {
+             "LAST_MDFCN_PNT": {
+              "type": "string",
+              "description": "최종수정시점(YYYYMMDDHHMMSS)"
+             },
+             "OPN_ATMY_GRP_CD": {
+              "type": "string",
+              "description": "개방자치단체코드"
+             },
+             "MNG_NO": {
+              "type": "string",
+              "description": "관리번호"
+             },
+             "MNATH": {
+              "type": "string",
+              "description": "관리주체"
+             },
+             "DAT_UPDT_SE": {
+              "type": "string",
+              "description": "데이터갱신구분"
+             },
+             "DAT_UPDT_PNT": {
+              "type": "string",
+              "description": "데이터갱신시점(YYYYMMDDHHMMSS)"
+             },
+             "ROAD_NM_ZIP": {
+              "type": "string",
+              "description": "도로명우편번호"
+             },
+             "ROAD_NM_ADDR": {
+              "type": "string",
+              "description": "도로명주소"
+             },
+             "SCKBD_CNT": {
+              "type": "string",
+              "description": "병상수"
+             },
+             "BPLC_NM": {
+              "type": "string",
+              "description": "사업장명"
+             },
+             "DTL_SALS_STTS_NM": {
+              "type": "string",
+              "description": "상세영업상태명"
+             },
+             "DTL_SALS_STTS_CD": {
+              "type": "string",
+              "description": "상세영업상태코드"
+             },
+             "LCTN_AREA": {
+              "type": "string",
+              "description": "소재지면적"
+             },
+             "BZSTAT_SE_NM": {
+              "type": "string",
+              "description": "업태구분명"
+             },
+             "SALS_STTS_NM": {
+              "type": "string",
+              "description": "영업상태명"
+             },
+             "SALS_STTS_CD": {
+              "type": "string",
+              "description": "영업상태코드"
+             },
+             "MDLCR_INST_BTP_NM": {
+              "type": "string",
+              "description": "의료기관종별명"
+             },
+             "HCWKR_CNT": {
+              "type": "string",
+              "description": "의료인수"
+             },
+             "LCPMT_YMD": {
+              "type": "string",
+              "description": "인허가일자(YYYYMMDD)"
+             },
+             "LCPMT_RTRCN_YMD": {
+              "type": "string",
+              "description": "인허가취소일자(YYYYMMDD)"
+             },
+             "HSPTLZRM_CNT": {
+              "type": "string",
+              "description": "입원실수"
+             },
+             "TELNO": {
+              "type": "string",
+              "description": "전화번호"
+             },
+             "CRD_INFO_X": {
+              "type": "string",
+              "description": "좌표정보(X)"
+             },
+             "CRD_INFO_Y": {
+              "type": "string",
+              "description": "좌표정보(Y)"
+             },
+             "LOTNO_ADDR": {
+              "type": "string",
+              "description": "지번주소"
+             },
+             "MDEXM_SBJCT_CN": {
+              "type": "string",
+              "description": "진료과목내용"
+             },
+             "MDEXM_SBJCT_CN_NM": {
+              "type": "string",
+              "description": "진료과목내용명"
+             },
+             "GFA": {
+              "type": "string",
+              "description": "총면적"
+             },
+             "CLSBIZ_YMD": {
+              "type": "string",
+              "description": "폐업일자(YYYYMMDD)"
+             },
+             "TCBIZ_BGNG_YMD": {
+              "type": "string",
+              "description": "휴업시작일자(YYYYMMDD)"
+             },
+             "TCBIZ_END_YMD": {
+              "type": "string",
+              "description": "휴업종료일자(YYYYMMDD)"
+             },
+             "LCTN_ZIP": {
+              "type": "string",
+              "description": "소재지우편번호"
+             }
+            }
+           }
+          }
+         }
+        },
+        "dataType": {
+         "type": "string",
+         "description": "응답의 데이터 타입"
+        },
+        "numOfRows": {
+         "type": "integer",
+         "description": "한 페이지 결과 수"
+        },
+        "pageNo": {
+         "type": "integer",
+         "description": "페이지번호"
+        },
+        "totalCount": {
+         "type": "integer",
+         "description": "응답 데이터의 수"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "swaggerOprtinVOs": [
+  {
+   "oprtinUrl": "https://api.localdata.go.kr/api/hospitals/v1/history",
+   "oprtinNm": "건강_병원 데이터 이력조회",
+   "oprtinDc": "건강_병원 데이터의 이력을 조회하기 위한 오퍼레이션 입니다.입력한 데이터기준일자를 기준으로 과거시점에 개방되었던 데이터를 조회할 수 있습니다.데이터기준일자는 2026.01.01부터 조회일 전일까지 입력 가능합니다.",
+   "gwSvcNm": "history",
+   "operationId": "history",
+   "publicDataTyDetailCode": "PRDE02",
+   "reqList": [
+    {
+     "paramtrNm": "serviceKey",
+     "paramtrBassValue": "-",
+     "paramtrDc": "공공데이터포털에서 받은 인증키",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "pageNo",
+     "paramtrBassValue": "1",
+     "paramtrDc": "페이지번호",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "numOfRows",
+     "paramtrBassValue": "10",
+     "paramtrDc": "한 페이지 결과 수(max: 100)",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "returnType",
+     "paramtrBassValue": "json",
+     "paramtrDc": "응답의 데이터 타입",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[BASE_DATE::EQ]",
+     "paramtrBassValue": "20251029",
+     "paramtrDc": "데이터기준일자(YYYYMMDD) 미만의 값(해당 일자기준의 상태값을 확인할 수 있습니다.)",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[LCPMT_YMD::GTE]",
+     "paramtrBassValue": "",
+     "paramtrDc": "인허가일자 이상의 값(YYYYMMDD)",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[LCPMT_YMD::LT]",
+     "paramtrBassValue": "",
+     "paramtrDc": "인허가일자 미만의 값(YYYYMMDD)",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[SALS_STTS_CD::EQ]",
+     "paramtrBassValue": "",
+     "paramtrDc": "영업상태코드 와 일치하는 값",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[DAT_UPDT_PNT::GTE]",
+     "paramtrBassValue": "",
+     "paramtrDc": "데이터갱신시점 이상의 값(YYYYMMDDHHMMSS)",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[DAT_UPDT_PNT::LT]",
+     "paramtrBassValue": "",
+     "paramtrDc": "데이터갱신시점 미만의 값(YYYYMMDDHHMMSS)",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[OPN_ATMY_GRP_CD::EQ]",
+     "paramtrBassValue": "6110000",
+     "paramtrDc": "개방자치단체코드",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "cond[BPLC_NM::LIKE]",
+     "paramtrBassValue": "",
+     "paramtrDc": "사업장명 을(를) 포함하는 값",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    }
+   ],
+   "resList": [
+    {
+     "paramtrNm": "response",
+     "paramtrDc": "response",
+     "arrayYn": "N",
+     "paramtrDefNm": "#/definitions/response-obj",
+     "subDefNm": "response-obj",
+     "paramtrTy": "object",
+     "paramtrDivision": "필수",
+     "ck": true,
+     "subParam": [
+      {
+       "paramtrNm": "header",
+       "paramtrDc": "응답 데이터의 헤더",
+       "arrayYn": "N",
+       "paramtrDefNm": "#/definitions/header-obj",
+       "subDefNm": "header-obj",
+       "paramtrTy": "object",
+       "paramtrDivision": "필수",
+       "ck": true,
+       "subParam": [
+        {
+         "paramtrNm": "resultCode",
+         "paramtrDc": "응답의 결과 코드",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "string",
+         "paramtrDivision": "필수",
+         "ck": true
+        },
+        {
+         "paramtrNm": "resultMsg",
+         "paramtrDc": "응답의 결과 메세지",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "string",
+         "paramtrDivision": "필수",
+         "ck": true
+        }
+       ]
+      },
+      {
+       "paramtrNm": "body",
+       "paramtrDc": "응답 데이터의 바디",
+       "arrayYn": "N",
+       "paramtrDefNm": "#/definitions/body-obj",
+       "subDefNm": "body-obj",
+       "paramtrTy": "object",
+       "paramtrDivision": "필수",
+       "ck": true,
+       "subParam": [
+        {
+         "paramtrNm": "items",
+         "paramtrDc": "items",
+         "arrayYn": "N",
+         "paramtrDefNm": "#/definitions/items-obj",
+         "subDefNm": "items-obj",
+         "paramtrTy": "object",
+         "paramtrDivision": "필수",
+         "ck": true,
+         "subParam": [
+          {
+           "paramtrNm": "item",
+           "paramtrDc": "item",
+           "arrayYn": "Y",
+           "paramtrDefNm": "#/definitions/item-obj",
+           "subDefNm": "item-obj",
+           "paramtrTy": "object",
+           "paramtrDivision": "필수",
+           "ck": true,
+           "subParam": [
+            {
+             "paramtrNm": "LAST_MDFCN_PNT",
+             "paramtrDc": "최종수정시점(YYYYMMDDHHMMSS)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "OPN_ATMY_GRP_CD",
+             "paramtrDc": "개방자치단체코드",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "MNG_NO",
+             "paramtrDc": "관리번호",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "MNATH",
+             "paramtrDc": "관리주체",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "DAT_UPDT_SE",
+             "paramtrDc": "데이터갱신구분",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "DAT_UPDT_PNT",
+             "paramtrDc": "데이터갱신시점(YYYYMMDDHHMMSS)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "ROAD_NM_ZIP",
+             "paramtrDc": "도로명우편번호",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "ROAD_NM_ADDR",
+             "paramtrDc": "도로명주소",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "SCKBD_CNT",
+             "paramtrDc": "병상수",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "BPLC_NM",
+             "paramtrDc": "사업장명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "DTL_SALS_STTS_NM",
+             "paramtrDc": "상세영업상태명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "DTL_SALS_STTS_CD",
+             "paramtrDc": "상세영업상태코드",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "LCTN_AREA",
+             "paramtrDc": "소재지면적",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "BZSTAT_SE_NM",
+             "paramtrDc": "업태구분명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "SALS_STTS_NM",
+             "paramtrDc": "영업상태명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "SALS_STTS_CD",
+             "paramtrDc": "영업상태코드",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "MDLCR_INST_BTP_NM",
+             "paramtrDc": "의료기관종별명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "HCWKR_CNT",
+             "paramtrDc": "의료인수",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "LCPMT_YMD",
+             "paramtrDc": "인허가일자(YYYYMMDD)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "LCPMT_RTRCN_YMD",
+             "paramtrDc": "인허가취소일자(YYYYMMDD)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "HSPTLZRM_CNT",
+             "paramtrDc": "입원실수",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "TELNO",
+             "paramtrDc": "전화번호",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "CRD_INFO_X",
+             "paramtrDc": "좌표정보(X)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "CRD_INFO_Y",
+             "paramtrDc": "좌표정보(Y)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "LOTNO_ADDR",
+             "paramtrDc": "지번주소",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "MDEXM_SBJCT_CN",
+             "paramtrDc": "진료과목내용",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "MDEXM_SBJCT_CN_NM",
+             "paramtrDc": "진료과목내용명",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "GFA",
+             "paramtrDc": "총면적",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "CLSBIZ_YMD",
+             "paramtrDc": "폐업일자(YYYYMMDD)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "TCBIZ_BGNG_YMD",
+             "paramtrDc": "휴업시작일자(YYYYMMDD)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "TCBIZ_END_YMD",
+             "paramtrDc": "휴업종료일자(YYYYMMDD)",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            },
+            {
+             "paramtrNm": "LCTN_ZIP",
+             "paramtrDc": "소재지우편번호",
+             "arrayYn": "N",
+             "paramtrDefNm": "",
+             "paramtrTy": "string",
+             "paramtrDivision": "필수",
+             "ck": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "paramtrNm": "dataType",
+         "paramtrDc": "응답의 데이터 타입",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "string",
+         "paramtrDivision": "필수",
+         "ck": true
+        },
+        {
+         "paramtrNm": "numOfRows",
+         "paramtrDc": "한 페이지 결과 수",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "integer",
+         "paramtrDivision": "필수",
+         "ck": true
+        },
+        {
+         "paramtrNm": "pageNo",
+         "paramtrDc": "페이지번호",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "integer",
+         "paramtrDivision": "필수",
+         "ck": true
+        },
+        {
+         "paramtrNm": "totalCount",
+         "paramtrDc": "응답 데이터의 수",
+         "arrayYn": "N",
+         "paramtrDefNm": "",
+         "paramtrTy": "integer",
+         "paramtrDivision": "필수",
+         "ck": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

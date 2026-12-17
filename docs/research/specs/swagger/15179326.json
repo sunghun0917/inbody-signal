@@ -1,0 +1,1120 @@
+{
+ "swagger": "2.0",
+ "info": {
+  "description": "행정안전부 한국지역정보개발원에서 제공하는 “전국 통합데이터 지방정부 공공문서 통합정보”는 전국 지방자치단체가 발표한 보도자료·홍보자료의 메타데이터와 원문을 일괄 수집·정제한 데이터베이스입니다. 각 문서의 발행기관, 발행일, 주제, 키워드 등 기본 메타정보와 전체 텍스트를 한 번에 조회할 수 있어 지방정부의 정책·사업 현황을 한눈에 파악할 수 있습니다. 이 데이터는 지역별 정책 비교·분석, 행정 동향 연구, 지역 현안 파악 등 학술·연구 목적은 물론, 인공지능 학습용 텍스트 코퍼스 구축, 공공정보 기반 서비스·앱 개발 등 다양한 활용 사례에 적합합니다. 특히 보도·홍보 자료의 구조화된 메타데이터는 검색·필터링이 용이해 정책 트렌드와 이슈를 신속히 추출할 수 있습니다. 데이터는 XML·JSON 등 표준 형식으로 제공되고 있습니다. 이용자는 데이터 활용 가이드와 저작권·개인정보 보호 정책을 확인한 뒤, 공공데이터포털의 오픈 라이선스에 따라 자유롭게 활용할 수 있습니다.",
+  "version": "1.0.0",
+  "title": "행정안전부 한국지역정보개발원_(전국 통합데이터) 지방정부 공공문서 통합정보"
+ },
+ "host": "apis.data.go.kr/B551982/lpd",
+ "basePath": "",
+ "schemes": [
+  "https",
+  "http"
+ ],
+ "paths": {
+  "/doc_info": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드(K0)",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지(NORMAL_SERVICE)",
+           "properties": {}
+          },
+          "context": {
+           "type": "string",
+           "description": "카탈로그URL(https://ido.sharedata.go.kr/dcat/catalog/C0008.jsonld)",
+           "properties": {}
+          },
+          "dataset": {
+           "type": "string",
+           "description": "데이터셋식별자(KLID-DATASET-d0008)",
+           "properties": {}
+          },
+          "service": {
+           "type": "string",
+           "description": "데이터서비스식별자(KLID-d0008-s0001)",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수(5000)",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호(1)",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수(5)",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "공공문서 기본정보",
+             "properties": {
+              "stdgCd": {
+               "type": "string",
+               "description": "법정동코드",
+               "properties": {}
+              },
+              "lclgvNm": {
+               "type": "string",
+               "description": "지방자치단체명",
+               "properties": {}
+              },
+              "docUnqId": {
+               "type": "string",
+               "description": "문서고유아이디",
+               "properties": {}
+              },
+              "tkcgDeptNm": {
+               "type": "string",
+               "description": "담당부서명",
+               "properties": {}
+              },
+              "docId": {
+               "type": "string",
+               "description": "문서아이디",
+               "properties": {}
+              },
+              "docSe": {
+               "type": "string",
+               "description": "문서구분",
+               "properties": {}
+              },
+              "docTtl": {
+               "type": "string",
+               "description": "문서제목",
+               "properties": {}
+              },
+              "mtxtCn": {
+               "type": "string",
+               "description": "본문내용",
+               "properties": {}
+              },
+              "pstgDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orgnlUrl": {
+               "type": "string",
+               "description": "원본URL",
+               "properties": {}
+              },
+              "wrtDt": {
+               "type": "string",
+               "description": "작성일시",
+               "properties": {}
+              },
+              "mdfcnDt": {
+               "type": "string",
+               "description": "수정일시",
+               "properties": {}
+              },
+              "delYn": {
+               "type": "string",
+               "description": "삭제여부",
+               "properties": {}
+              },
+              "totDt": {
+               "type": "string",
+               "description": "집계일시",
+               "properties": {}
+              },
+              "totCrtrYmd": {
+               "type": "string",
+               "description": "집계기준일자",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "K01": {
+      "description": "APPLICATION_ERROR(어플리케이션 에러)"
+     },
+     "K02": {
+      "description": "DB_ERROR(데이터베이스 에러)"
+     },
+     "K03": {
+      "description": "NODATA_ERROR(데이터없음 에러)"
+     },
+     "K04": {
+      "description": "HTTP_ERROR(HTTP 에러)"
+     },
+     "K05": {
+      "description": "SERVICETIMEOUT_ERROR(서비스 연결실패 에러)"
+     },
+     "K10": {
+      "description": "INVALID_REQUEST_PARAMETER_ERROR(잘못된 요청 파라메터 에러)"
+     },
+     "K11": {
+      "description": "NO_MANDATORY_REQUEST_PARAMETERS_ERROR(필수요청 파라메터가 없음)"
+     },
+     "K12": {
+      "description": "NO_OPENAPI_SERVICE_ERROR(해당 오픈API서비스가 없거나 폐기됨)"
+     },
+     "K20": {
+      "description": "SERVICE_ACCESS_DENIED_ERROR(서비스 접근거부)"
+     },
+     "K21": {
+      "description": "TEMPORARILY_DISABLE_THE_SERVICEKEY_ERROR(일시적으로 사용할 수 없는 서비스키)"
+     },
+     "K22": {
+      "description": "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR(서비스 요청제한횟수 초과에러)"
+     },
+     "K30": {
+      "description": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR(등록되지 않은 서비스키)"
+     },
+     "K31": {
+      "description": "DEADLINE_HAS_EXPIRED_ERROR(기한만료된 서비스키)"
+     },
+     "K32": {
+      "description": "UNREGISTERED_IP_ERROR(등록되지 않은 IP)"
+     },
+     "K33": {
+      "description": "UNSIGNED_CALL_ERROR(서명되지 않은 호출)"
+     },
+     "K90": {
+      "description": "RUNTIME_ERROR(런타임에러)"
+     },
+     "K99": {
+      "description": "UNKNOWN_ERROR(기타에러)"
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "공공문서 기본정보",
+    "description": "공공문서 기본정보 지자체별 보도자료·홍보자료의 기본 메타데이터 및 원문 텍스트 정보를 제공합니다.",
+    "operationId": "doc_info",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "요청파일 타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "stdgCd",
+     "description": "지자체코드(법정동코드, 서울특별시 금천구 : 1154500000) ※ https://www.code.go.kr/stdcode/regCodeL.do 참조",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "docTtl",
+     "description": "문서제목",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/doc_file_info": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드(K0)",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지(NORMAL_SERVICE)",
+           "properties": {}
+          },
+          "context": {
+           "type": "string",
+           "description": "카탈로그URL(https://ido.sharedata.go.kr/dcat/catalog/C0008.jsonld)",
+           "properties": {}
+          },
+          "dataset": {
+           "type": "string",
+           "description": "데이터셋식별자(KLID-DATASET-d0008)",
+           "properties": {}
+          },
+          "service": {
+           "type": "string",
+           "description": "데이터서비스식별자(KLID-d0008-s0002)",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수(5000)",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호(1)",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수(5)",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "공공문서 기본정보",
+             "properties": {
+              "stdgCd": {
+               "type": "string",
+               "description": "법정동코드",
+               "properties": {}
+              },
+              "lclgvNm": {
+               "type": "string",
+               "description": "지방자치단체명",
+               "properties": {}
+              },
+              "docUnqId": {
+               "type": "string",
+               "description": "문서고유아이디",
+               "properties": {}
+              },
+              "docTtl": {
+               "type": "string",
+               "description": "문서제목",
+               "properties": {}
+              },
+              "atchFileUnqId": {
+               "type": "string",
+               "description": "첨부파일고유아이디",
+               "properties": {}
+              },
+              "atchFileId": {
+               "type": "string",
+               "description": "첨부파일아이디",
+               "properties": {}
+              },
+              "atchFileSeq": {
+               "type": "string",
+               "description": "첨부파일순서",
+               "properties": {}
+              },
+              "orgnlFileNm": {
+               "type": "string",
+               "description": "원본파일명",
+               "properties": {}
+              },
+              "fileExtnNm": {
+               "type": "string",
+               "description": "파일확장자명",
+               "properties": {}
+              },
+              "fileSz": {
+               "type": "string",
+               "description": "파일크기",
+               "properties": {}
+              },
+              "fileDwnldUrl": {
+               "type": "string",
+               "description": "파일다운로드URL",
+               "properties": {}
+              },
+              "dataCrtrYmd": {
+               "type": "string",
+               "description": "데이터기준일자",
+               "properties": {}
+              },
+              "delYn": {
+               "type": "string",
+               "description": "삭제여부",
+               "properties": {}
+              },
+              "totDt": {
+               "type": "string",
+               "description": "집계일시",
+               "properties": {}
+              },
+              "totCrtrYmd": {
+               "type": "string",
+               "description": "집계기준일자",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "K01": {
+      "description": "APPLICATION_ERROR(어플리케이션 에러)"
+     },
+     "K02": {
+      "description": "DB_ERROR(데이터베이스 에러)"
+     },
+     "K03": {
+      "description": "NODATA_ERROR(데이터없음 에러)"
+     },
+     "K04": {
+      "description": "HTTP_ERROR(HTTP 에러)"
+     },
+     "K05": {
+      "description": "SERVICETIMEOUT_ERROR(서비스 연결실패 에러)"
+     },
+     "K10": {
+      "description": "INVALID_REQUEST_PARAMETER_ERROR(잘못된 요청 파라메터 에러)"
+     },
+     "K11": {
+      "description": "NO_MANDATORY_REQUEST_PARAMETERS_ERROR(필수요청 파라메터가 없음)"
+     },
+     "K12": {
+      "description": "NO_OPENAPI_SERVICE_ERROR(해당 오픈API서비스가 없거나 폐기됨)"
+     },
+     "K20": {
+      "description": "SERVICE_ACCESS_DENIED_ERROR(서비스 접근거부)"
+     },
+     "K21": {
+      "description": "TEMPORARILY_DISABLE_THE_SERVICEKEY_ERROR(일시적으로 사용할 수 없는 서비스키)"
+     },
+     "K22": {
+      "description": "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR(서비스 요청제한횟수 초과에러)"
+     },
+     "K30": {
+      "description": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR(등록되지 않은 서비스키)"
+     },
+     "K31": {
+      "description": "DEADLINE_HAS_EXPIRED_ERROR(기한만료된 서비스키)"
+     },
+     "K32": {
+      "description": "UNREGISTERED_IP_ERROR(등록되지 않은 IP)"
+     },
+     "K33": {
+      "description": "UNSIGNED_CALL_ERROR(서명되지 않은 호출)"
+     },
+     "K90": {
+      "description": "RUNTIME_ERROR(런타임에러)"
+     },
+     "K99": {
+      "description": "UNKNOWN_ERROR(기타에러)"
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "공공문서 첨부파일 정보",
+    "description": "공공문서에 포함된 첨부파일(PDF, HWP, 이미지 등)의 파일명·다운로드 경로 정보를 제공한다.",
+    "operationId": "doc_file_info",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "요청파일 타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "stdgCd",
+     "description": "지자체코드(법정동코드, 서울특별시 서초구 : 1165000000) ※ https://www.code.go.kr/stdcode/regCodeL.do 참조",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "docTtl",
+     "description": "문서제목",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "docUnqId",
+     "description": "문서고유아이디",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  }
+ },
+ "definitions": {
+  "doc_info_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드(K0)"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지(NORMAL_SERVICE)"
+      },
+      "context": {
+       "type": "string",
+       "description": "카탈로그URL(https://ido.sharedata.go.kr/dcat/catalog/C0008.jsonld)"
+      },
+      "dataset": {
+       "type": "string",
+       "description": "데이터셋식별자(KLID-DATASET-d0008)"
+      },
+      "service": {
+       "type": "string",
+       "description": "데이터서비스식별자(KLID-d0008-s0001)"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수(5000)"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호(1)"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수(5)"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "공공문서 기본정보",
+         "properties": {
+          "stdgCd": {
+           "type": "string",
+           "description": "법정동코드"
+          },
+          "lclgvNm": {
+           "type": "string",
+           "description": "지방자치단체명"
+          },
+          "docUnqId": {
+           "type": "string",
+           "description": "문서고유아이디"
+          },
+          "tkcgDeptNm": {
+           "type": "string",
+           "description": "담당부서명"
+          },
+          "docId": {
+           "type": "string",
+           "description": "문서아이디"
+          },
+          "docSe": {
+           "type": "string",
+           "description": "문서구분"
+          },
+          "docTtl": {
+           "type": "string",
+           "description": "문서제목"
+          },
+          "mtxtCn": {
+           "type": "string",
+           "description": "본문내용"
+          },
+          "pstgDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orgnlUrl": {
+           "type": "string",
+           "description": "원본URL"
+          },
+          "wrtDt": {
+           "type": "string",
+           "description": "작성일시"
+          },
+          "mdfcnDt": {
+           "type": "string",
+           "description": "수정일시"
+          },
+          "delYn": {
+           "type": "string",
+           "description": "삭제여부"
+          },
+          "totDt": {
+           "type": "string",
+           "description": "집계일시"
+          },
+          "totCrtrYmd": {
+           "type": "string",
+           "description": "집계기준일자"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "doc_file_info_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드(K0)"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지(NORMAL_SERVICE)"
+      },
+      "context": {
+       "type": "string",
+       "description": "카탈로그URL(https://ido.sharedata.go.kr/dcat/catalog/C0008.jsonld)"
+      },
+      "dataset": {
+       "type": "string",
+       "description": "데이터셋식별자(KLID-DATASET-d0008)"
+      },
+      "service": {
+       "type": "string",
+       "description": "데이터서비스식별자(KLID-d0008-s0002)"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수(5000)"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호(1)"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수(5)"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "공공문서 기본정보",
+         "properties": {
+          "stdgCd": {
+           "type": "string",
+           "description": "법정동코드"
+          },
+          "lclgvNm": {
+           "type": "string",
+           "description": "지방자치단체명"
+          },
+          "docUnqId": {
+           "type": "string",
+           "description": "문서고유아이디"
+          },
+          "docTtl": {
+           "type": "string",
+           "description": "문서제목"
+          },
+          "atchFileUnqId": {
+           "type": "string",
+           "description": "첨부파일고유아이디"
+          },
+          "atchFileId": {
+           "type": "string",
+           "description": "첨부파일아이디"
+          },
+          "atchFileSeq": {
+           "type": "string",
+           "description": "첨부파일순서"
+          },
+          "orgnlFileNm": {
+           "type": "string",
+           "description": "원본파일명"
+          },
+          "fileExtnNm": {
+           "type": "string",
+           "description": "파일확장자명"
+          },
+          "fileSz": {
+           "type": "string",
+           "description": "파일크기"
+          },
+          "fileDwnldUrl": {
+           "type": "string",
+           "description": "파일다운로드URL"
+          },
+          "dataCrtrYmd": {
+           "type": "string",
+           "description": "데이터기준일자"
+          },
+          "delYn": {
+           "type": "string",
+           "description": "삭제여부"
+          },
+          "totDt": {
+           "type": "string",
+           "description": "집계일시"
+          },
+          "totCrtrYmd": {
+           "type": "string",
+           "description": "집계기준일자"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "swaggerOprtinVOs": [
+  {
+   "oprtinUrl": "https://ido.sharedata.go.kr/B551982/lpd/doc_file_info",
+   "oprtinNm": "공공문서 첨부파일 정보",
+   "oprtinDc": "공공문서에 포함된 첨부파일(PDF, HWP, 이미지 등)의 파일명·다운로드 경로 정보를 제공한다.",
+   "gwSvcNm": "doc_file_info",
+   "operationId": "doc_file_info",
+   "publicDataTyDetailCode": "PRDE02",
+   "reqList": [
+    {
+     "paramtrNm": "serviceKey",
+     "paramtrDc": "공공데이터포털에서 받은 인증키",
+     "paramtrBassValue": "-",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "pageNo",
+     "paramtrDc": "페이지번호",
+     "paramtrBassValue": "1",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "numOfRows",
+     "paramtrDc": "한 페이지 결과 수",
+     "paramtrBassValue": "10",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "type",
+     "paramtrDc": "요청파일 타입",
+     "paramtrBassValue": "JSON",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "stdgCd",
+     "paramtrDc": "지자체코드(법정동코드, 서울특별시 서초구 : 1165000000) ※ https://www.code.go.kr/stdcode/regCodeL.do 참조",
+     "paramtrBassValue": "1165000000",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "docTtl",
+     "paramtrDc": "문서제목",
+     "paramtrBassValue": "주민",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "docUnqId",
+     "paramtrDc": "문서고유아이디",
+     "paramtrBassValue": "0f4f4eb5-5bf2-5a81-9e8f-693c6fa7c93c",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    }
+   ],
+   "resList": [
+    {
+     "paramtrNm": "header",
+     "paramtrDc": "header",
+     "arrayYn": "N",
+     "paramtrDefNm": "#/definitions/oper-1-header",
+     "subDefNm": "oper-1-header",
+     "paramtrTy": "object",
+     "paramtrDivision": "필수",
+     "ck": true,
+     "subParam": [
+      {
+       "paramtrNm": "resultCode",
+       "paramtrDc": "결과코드(K0)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "resultMsg",
+       "paramtrDc": "결과메세지(NORMAL_SERVICE)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "context",
+       "paramtrDc": "카탈로그URL(https://ido.sharedata.go.kr/dcat/catalog/C0008.jsonld)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "dataset",
+       "paramtrDc": "데이터셋식별자(KLID-DATASET-d0008)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "service",
+       "paramtrDc": "데이터서비스식별자(KLID-d0008-s0002)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      }
+     ]
+    },
+    {
+     "paramtrNm": "body",
+     "paramtrDc": "body",
+     "arrayYn": "N",
+     "paramtrDefNm": "#/definitions/oper-1-body",
+     "subDefNm": "oper-1-body",
+     "paramtrTy": "object",
+     "paramtrDivision": "필수",
+     "ck": true,
+     "subParam": [
+      {
+       "paramtrNm": "totalCount",
+       "paramtrDc": "전체 결과 수(5000)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "pageNo",
+       "paramtrDc": "페이지번호(1)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "numOfRows",
+       "paramtrDc": "한 페이지 결과 수(5)",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "items",
+       "paramtrDc": "items",
+       "arrayYn": "N",
+       "paramtrDefNm": "#/definitions/oper-1-items",
+       "subDefNm": "oper-1-items",
+       "paramtrTy": "object",
+       "paramtrDivision": "필수",
+       "ck": true,
+       "subParam": [
+        {
+         "paramtrNm": "item",
+         "paramtrDc": "공공문서 기본정보",
+         "arrayYn": "N",
+         "paramtrDefNm": "#/definitions/oper-1-item",
+         "subDefNm": "oper-1-item",
+         "paramtrTy": "object",
+         "paramtrDivision": "필수",
+         "ck": true,
+         "subParam": [
+          {
+           "paramtrNm": "stdgCd",
+           "paramtrDc": "법정동코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "lclgvNm",
+           "paramtrDc": "지방자치단체명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "docUnqId",
+           "paramtrDc": "문서고유아이디",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "docTtl",
+           "paramtrDc": "문서제목",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "atchFileUnqId",
+           "paramtrDc": "첨부파일고유아이디",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "atchFileId",
+           "paramtrDc": "첨부파일아이디",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "atchFileSeq",
+           "paramtrDc": "첨부파일순서",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orgnlFileNm",
+           "paramtrDc": "원본파일명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "fileExtnNm",
+           "paramtrDc": "파일확장자명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "fileSz",
+           "paramtrDc": "파일크기",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "fileDwnldUrl",
+           "paramtrDc": "파일다운로드URL",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "dataCrtrYmd",
+           "paramtrDc": "데이터기준일자",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "delYn",
+           "paramtrDc": "삭제여부",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "totDt",
+           "paramtrDc": "집계일시",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          },
+          {
+           "paramtrNm": "totCrtrYmd",
+           "paramtrDc": "집계기준일자",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "필수",
+           "ck": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

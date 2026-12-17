@@ -1,0 +1,7026 @@
+{
+ "swagger": "2.0",
+ "info": {
+  "description": "※ (26.11.20.) 서비스 사용량 증가로 인한 부하 절감을 위하여 요청파라미터 조회기간이 조정되었음을 알려드립니다. 상세한 사항은 첨부된 API가이드 문서를 참고하여 주시기 바랍니다.\\n\\n발주기관들이 나라장터에 등록한 발주계획정보를 제공하는 서비스로 각 발주기관들이 당해 회계연도에 조달할 공사, 물품, 용역, 외자에 대한 분기별 발주계획(조달대상, 예산액, 발주예정시기, 발주방법, 발주기관 주소, 연락처 등) 공고 내역를 제공하는 나라장터 발주계획현황서비스\\n\\n※ 발주년월범위, 발주기관코드 등의 조건으로 검색하여 응답받으실 수 있습니다.\\n※ 반드시 발주계획정보가 존재하여야만 사전규격공개를 하거나 입찰공고를 등록할 수 있는 것은 아니며, 발주계획정보에 존재하지 않는 규격의 공개나 입찰공고 및 계약정보가 존재할 수 있습니다.",
+  "version": "1.0.0",
+  "title": "조달청_나라장터 발주계획현황서비스"
+ },
+ "host": "apis.data.go.kr/1230000/ao/OrderPlanSttusService",
+ "basePath": "",
+ "schemes": [
+  "https",
+  "http"
+ ],
+ "paths": {
+  "/getOrderPlanSttusListThng": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "발주계획현황에 대한 물품조회",
+    "description": "검색조건을 조회구분, 발주년월범위, 게시일자범위, 발주기관코드, 발주기관명, 발주계획통합번호로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 물품에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListThng",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryDiv",
+     "description": "조회구분",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderPlanUntyNo",
+     "description": "발주계획통합번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListCnstwk": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "발주계획현황에 대한 공사조회",
+    "description": "검색조건을 조회구분, 발주년월범위, 게시일자범위, 발주기관코드, 발주기관명, 발주계획통합번호로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 공사에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListCnstwk",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryDiv",
+     "description": "조회구분",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderPlanUntyNo",
+     "description": "발주계획통합번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListServc": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "발주계획현황에 대한 용역조회",
+    "description": "검색조건을 조회구분, 발주년월범위, 게시일자범위, 발주기관코드, 발주기관명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 용역에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListServc",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryDiv",
+     "description": "조회구분",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderPlanUntyNo",
+     "description": "발주계획통합번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListFrgcpt": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              }
+             }
+            }
+           }
+          },
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "발주계획현황에 대한 외자조회",
+    "description": "검색조건을 조회구분, 발주년월범위, 게시일자범위, 발주기관코드, 발주기관명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 외자에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListFrgcpt",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryDiv",
+     "description": "조회구분",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderPlanUntyNo",
+     "description": "발주계획통합번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListThngPPSSrch": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "나라장터 검색조건에 의한 발주계획현황에 대한 물품조회",
+    "description": "검색조건을 발주시작년월, 발주종료년월, 게시일시, 발주기관코드, 발주기관명, 협정여부, 조달방식, 기관소재지, 세부품명번호, 사업명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 물품에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListThngPPSSrch",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "agrmntYn",
+     "description": "협정여부",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "prcrmntMethd",
+     "description": "조달방식",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "insttLctNm",
+     "description": "기관소재지명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "dtilPrdctClsfcNo",
+     "description": "세부품명번호",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bizNm",
+     "description": "사업명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListCnstwkPPSSrch": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "나라장터 검색조건에 의한 발주계획현황에 대한 공사조회",
+    "description": "검색조건을 발주시작년월, 발주종료년월, 게시일시, 발주기관코드, 발주기관명, 업무유형, 조달방식, 기관소재지, 공종, 사업명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 공사에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListCnstwkPPSSrch",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyCd",
+     "description": "업무유형코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyNm",
+     "description": "업무유형명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "prcrmntMethd",
+     "description": "조달방식",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "insttLctNm",
+     "description": "기관소재지명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cnsttyDivNm",
+     "description": "공종구분명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bizNm",
+     "description": "사업명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListServcPPSSrch": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "나라장터 검색조건에 의한 발주계획현황에 대한 용역조회",
+    "description": "검색조건을 발주시작년월, 발주종료년월, 게시일시, 발주기관코드, 발주기관명, 업무유형, 조달방식, 기관소재지, 공종, 사업명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 용역에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListServcPPSSrch",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyCd",
+     "description": "업무유형코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyNm",
+     "description": "업무유형명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "prcrmntMethd",
+     "description": "조달방식",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "insttLctNm",
+     "description": "기관소재지명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "cnsttyDivNm",
+     "description": "공종구분명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bizNm",
+     "description": "사업명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  },
+  "/getOrderPlanSttusListFrgcptPPSSrch": {
+   "get": {
+    "responses": {
+     "10": {
+      "description": "OpenAPI 요청시 ServiceKey 파라미터가 없음"
+     },
+     "11": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "200": {
+      "description": "성공",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "header": {
+         "type": "object",
+         "description": "header",
+         "properties": {
+          "resultCode": {
+           "type": "string",
+           "description": "결과코드",
+           "properties": {}
+          },
+          "resultMsg": {
+           "type": "string",
+           "description": "결과메세지",
+           "properties": {}
+          }
+         }
+        },
+        "body": {
+         "type": "object",
+         "description": "body",
+         "properties": {
+          "totalCount": {
+           "type": "string",
+           "description": "전체 결과 수",
+           "properties": {}
+          },
+          "numOfRows": {
+           "type": "string",
+           "description": "한 페이지 결과 수",
+           "properties": {}
+          },
+          "pageNo": {
+           "type": "string",
+           "description": "페이지번호",
+           "properties": {}
+          },
+          "items": {
+           "type": "object",
+           "description": "items",
+           "properties": {
+            "item": {
+             "type": "object",
+             "description": "item",
+             "properties": {
+              "orderGovsplyMtrcst": {
+               "type": "string",
+               "description": "발주관급자재비",
+               "properties": {}
+              },
+              "orderContrctAmt": {
+               "type": "string",
+               "description": "발주도급금액",
+               "properties": {}
+              },
+              "prcrmntMethd": {
+               "type": "string",
+               "description": "조달방식",
+               "properties": {}
+              },
+              "bsnsDivCd": {
+               "type": "string",
+               "description": "업무구분코드",
+               "properties": {}
+              },
+              "bsnsDivNm": {
+               "type": "string",
+               "description": "업무구분명",
+               "properties": {}
+              },
+              "bsnsTyCd": {
+               "type": "string",
+               "description": "업무유형코드",
+               "properties": {}
+              },
+              "bsnsTyNm": {
+               "type": "string",
+               "description": "업무유형명",
+               "properties": {}
+              },
+              "orderYear": {
+               "type": "string",
+               "description": "발주년도",
+               "properties": {}
+              },
+              "orderInsttCd": {
+               "type": "string",
+               "description": "발주기관코드",
+               "properties": {}
+              },
+              "totlmngInsttNm": {
+               "type": "string",
+               "description": "총괄기관명",
+               "properties": {}
+              },
+              "jrsdctnDivCd": {
+               "type": "string",
+               "description": "소관구분코드",
+               "properties": {}
+              },
+              "jrsdctnDivNm": {
+               "type": "string",
+               "description": "소관구분명",
+               "properties": {}
+              },
+              "orderInsttNm": {
+               "type": "string",
+               "description": "발주기관명",
+               "properties": {}
+              },
+              "orderPlanSno": {
+               "type": "string",
+               "description": "발주계획순번",
+               "properties": {}
+              },
+              "orderMnth": {
+               "type": "string",
+               "description": "발주월",
+               "properties": {}
+              },
+              "bizNm": {
+               "type": "string",
+               "description": "사업명",
+               "properties": {}
+              },
+              "cnstwkRgnNm": {
+               "type": "string",
+               "description": "공사지역명",
+               "properties": {}
+              },
+              "cnsttyDivNm": {
+               "type": "string",
+               "description": "공종구분명",
+               "properties": {}
+              },
+              "cntrctMthdNm": {
+               "type": "string",
+               "description": "계약방법명",
+               "properties": {}
+              },
+              "orderEtcAmt": {
+               "type": "string",
+               "description": "발주기타금액",
+               "properties": {}
+              },
+              "sumOrderAmt": {
+               "type": "string",
+               "description": "합계발주금액",
+               "properties": {}
+              },
+              "deptNm": {
+               "type": "string",
+               "description": "부서명",
+               "properties": {}
+              },
+              "ofclNm": {
+               "type": "string",
+               "description": "담당자명",
+               "properties": {}
+              },
+              "telNo": {
+               "type": "string",
+               "description": "전화번호",
+               "properties": {}
+              },
+              "agrmntYn": {
+               "type": "string",
+               "description": "협정여부",
+               "properties": {}
+              },
+              "usgCntnts": {
+               "type": "string",
+               "description": "용도내용",
+               "properties": {}
+              },
+              "qtyCntnts": {
+               "type": "string",
+               "description": "수량내용",
+               "properties": {}
+              },
+              "unit": {
+               "type": "string",
+               "description": "단위",
+               "properties": {}
+              },
+              "prdctClsfcNo": {
+               "type": "string",
+               "description": "물품분류번호",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNo": {
+               "type": "string",
+               "description": "세부품명번호",
+               "properties": {}
+              },
+              "prdctClsfcNoNm": {
+               "type": "string",
+               "description": "품명",
+               "properties": {}
+              },
+              "ntceNticeYn": {
+               "type": "string",
+               "description": "공고게시여부",
+               "properties": {}
+              },
+              "cnstwkMngNo": {
+               "type": "string",
+               "description": "공사관리번호",
+               "properties": {}
+              },
+              "orderOrd": {
+               "type": "string",
+               "description": "발주차수",
+               "properties": {}
+              },
+              "sumOrderDolAmt": {
+               "type": "string",
+               "description": "합계발주미화금액",
+               "properties": {}
+              },
+              "rcritRgstNo": {
+               "type": "string",
+               "description": "모집등록번호",
+               "properties": {}
+              },
+              "specItemNm1": {
+               "type": "string",
+               "description": "규격항목명1",
+               "properties": {}
+              },
+              "specItemNm2": {
+               "type": "string",
+               "description": "규격항목명2",
+               "properties": {}
+              },
+              "specItemNm3": {
+               "type": "string",
+               "description": "규격항목명3",
+               "properties": {}
+              },
+              "specItemNm4": {
+               "type": "string",
+               "description": "규격항목명4",
+               "properties": {}
+              },
+              "specItemNm5": {
+               "type": "string",
+               "description": "규격항목명5",
+               "properties": {}
+              },
+              "specItemCntnts1": {
+               "type": "string",
+               "description": "규격항목내용1",
+               "properties": {}
+              },
+              "specItemCntnts2": {
+               "type": "string",
+               "description": "규격항목내용2",
+               "properties": {}
+              },
+              "specItemCntnts3": {
+               "type": "string",
+               "description": "규격항목내용3",
+               "properties": {}
+              },
+              "specItemCntnts4": {
+               "type": "string",
+               "description": "규격항목내용4",
+               "properties": {}
+              },
+              "specItemCntnts5": {
+               "type": "string",
+               "description": "규격항목내용5",
+               "properties": {}
+              },
+              "bdgtDivCd": {
+               "type": "string",
+               "description": "예산구분코드",
+               "properties": {}
+              },
+              "cnstwkPrdCntnts": {
+               "type": "string",
+               "description": "공사기간내용",
+               "properties": {}
+              },
+              "nticeDt": {
+               "type": "string",
+               "description": "게시일시",
+               "properties": {}
+              },
+              "orderThtmContrctAmt": {
+               "type": "string",
+               "description": "발주금차도급금액",
+               "properties": {}
+              },
+              "orderNtntrsAuxAmt": {
+               "type": "string",
+               "description": "발주국고보조금액",
+               "properties": {}
+              },
+              "dtilPrdctClsfcNoNm": {
+               "type": "string",
+               "description": "세부품명",
+               "properties": {}
+              },
+              "specCntnts": {
+               "type": "string",
+               "description": "규격내용",
+               "properties": {}
+              },
+              "dsgnDocRdngPlceNm": {
+               "type": "string",
+               "description": "설계문서열람장소명",
+               "properties": {}
+              },
+              "dsgnDocRdngPrdCntnts": {
+               "type": "string",
+               "description": "설계문서열람기간내용",
+               "properties": {}
+              },
+              "rmrkCntnts": {
+               "type": "string",
+               "description": "비고내용",
+               "properties": {}
+              },
+              "orderPlanUntyNo": {
+               "type": "string",
+               "description": "발주계획통합번호",
+               "properties": {}
+              },
+              "bidNtceNoList": {
+               "type": "string",
+               "description": "입찰공고번호목록",
+               "properties": {}
+              },
+              "chgDt": {
+               "type": "string",
+               "description": "변경일시",
+               "properties": {}
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "xml": {
+        "name": "response"
+       }
+      }
+     },
+     "08": {
+      "description": "요청하신 OpenAPI의 필수 파라미터가 누락되었습니다."
+     },
+     "02": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "03": {
+      "description": "데이터 없음 에러"
+     },
+     "05": {
+      "description": "제공기관 서비스 제공 상태가 원할하지 않습니다."
+     },
+     "06": {
+      "description": "날짜 Default, Format Error"
+     },
+     "07": {
+      "description": "요청하신 OpenAPI의 파라미터 입력값 범위가 초과 되었습니다."
+     }
+    },
+    "tags": [
+     "API 목록"
+    ],
+    "summary": "나라장터 검색조건에 의한 발주계획현황에 대한 외자조회",
+    "description": "검색조건을 발주시작년월, 발주종료년월, 게시일시, 발주기관코드, 발주기관명, 업무유형, 조달방식, 기관소재지, 사업명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 외자에 대한 발주계획현황 조회",
+    "operationId": "getOrderPlanSttusListFrgcptPPSSrch",
+    "consumes": [
+     "application/json"
+    ],
+    "produces": [
+     "application/json",
+     "application/xml"
+    ]
+   },
+   "parameters": [
+    {
+     "name": "serviceKey",
+     "description": "공공데이터포털에서 받은 인증키",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "pageNo",
+     "description": "페이지번호",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "numOfRows",
+     "description": "한 페이지 결과 수",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "type",
+     "description": "타입",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderBgnYm",
+     "description": "발주시작년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderEndYm",
+     "description": "발주종료년월",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryBgnDt",
+     "description": "조회시작일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "inqryEndDt",
+     "description": "조회종료일시",
+     "type": "string",
+     "required": true,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttCd",
+     "description": "발주기관코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "orderInsttNm",
+     "description": "발주기관명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyCd",
+     "description": "업무유형코드",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bsnsTyNm",
+     "description": "업무유형명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "prcrmntMethd",
+     "description": "조달방식",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "insttLctNm",
+     "description": "기관소재지명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    },
+    {
+     "name": "bizNm",
+     "description": "사업명",
+     "type": "string",
+     "required": false,
+     "in": "query"
+    }
+   ]
+  }
+ },
+ "definitions": {
+  "getOrderPlanSttusListThng_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListCnstwk_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListServc_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListFrgcpt_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          }
+         }
+        }
+       }
+      },
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListThngPPSSrch_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListCnstwkPPSSrch_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListServcPPSSrch_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "getOrderPlanSttusListFrgcptPPSSrch_response": {
+   "type": "object",
+   "properties": {
+    "header": {
+     "type": "object",
+     "description": "header",
+     "properties": {
+      "resultCode": {
+       "type": "string",
+       "description": "결과코드"
+      },
+      "resultMsg": {
+       "type": "string",
+       "description": "결과메세지"
+      }
+     }
+    },
+    "body": {
+     "type": "object",
+     "description": "body",
+     "properties": {
+      "totalCount": {
+       "type": "string",
+       "description": "전체 결과 수"
+      },
+      "numOfRows": {
+       "type": "string",
+       "description": "한 페이지 결과 수"
+      },
+      "pageNo": {
+       "type": "string",
+       "description": "페이지번호"
+      },
+      "items": {
+       "type": "object",
+       "description": "items",
+       "properties": {
+        "item": {
+         "type": "object",
+         "description": "item",
+         "properties": {
+          "orderGovsplyMtrcst": {
+           "type": "string",
+           "description": "발주관급자재비"
+          },
+          "orderContrctAmt": {
+           "type": "string",
+           "description": "발주도급금액"
+          },
+          "prcrmntMethd": {
+           "type": "string",
+           "description": "조달방식"
+          },
+          "bsnsDivCd": {
+           "type": "string",
+           "description": "업무구분코드"
+          },
+          "bsnsDivNm": {
+           "type": "string",
+           "description": "업무구분명"
+          },
+          "bsnsTyCd": {
+           "type": "string",
+           "description": "업무유형코드"
+          },
+          "bsnsTyNm": {
+           "type": "string",
+           "description": "업무유형명"
+          },
+          "orderYear": {
+           "type": "string",
+           "description": "발주년도"
+          },
+          "orderInsttCd": {
+           "type": "string",
+           "description": "발주기관코드"
+          },
+          "totlmngInsttNm": {
+           "type": "string",
+           "description": "총괄기관명"
+          },
+          "jrsdctnDivCd": {
+           "type": "string",
+           "description": "소관구분코드"
+          },
+          "jrsdctnDivNm": {
+           "type": "string",
+           "description": "소관구분명"
+          },
+          "orderInsttNm": {
+           "type": "string",
+           "description": "발주기관명"
+          },
+          "orderPlanSno": {
+           "type": "string",
+           "description": "발주계획순번"
+          },
+          "orderMnth": {
+           "type": "string",
+           "description": "발주월"
+          },
+          "bizNm": {
+           "type": "string",
+           "description": "사업명"
+          },
+          "cnstwkRgnNm": {
+           "type": "string",
+           "description": "공사지역명"
+          },
+          "cnsttyDivNm": {
+           "type": "string",
+           "description": "공종구분명"
+          },
+          "cntrctMthdNm": {
+           "type": "string",
+           "description": "계약방법명"
+          },
+          "orderEtcAmt": {
+           "type": "string",
+           "description": "발주기타금액"
+          },
+          "sumOrderAmt": {
+           "type": "string",
+           "description": "합계발주금액"
+          },
+          "deptNm": {
+           "type": "string",
+           "description": "부서명"
+          },
+          "ofclNm": {
+           "type": "string",
+           "description": "담당자명"
+          },
+          "telNo": {
+           "type": "string",
+           "description": "전화번호"
+          },
+          "agrmntYn": {
+           "type": "string",
+           "description": "협정여부"
+          },
+          "usgCntnts": {
+           "type": "string",
+           "description": "용도내용"
+          },
+          "qtyCntnts": {
+           "type": "string",
+           "description": "수량내용"
+          },
+          "unit": {
+           "type": "string",
+           "description": "단위"
+          },
+          "prdctClsfcNo": {
+           "type": "string",
+           "description": "물품분류번호"
+          },
+          "dtilPrdctClsfcNo": {
+           "type": "string",
+           "description": "세부품명번호"
+          },
+          "prdctClsfcNoNm": {
+           "type": "string",
+           "description": "품명"
+          },
+          "ntceNticeYn": {
+           "type": "string",
+           "description": "공고게시여부"
+          },
+          "cnstwkMngNo": {
+           "type": "string",
+           "description": "공사관리번호"
+          },
+          "orderOrd": {
+           "type": "string",
+           "description": "발주차수"
+          },
+          "sumOrderDolAmt": {
+           "type": "string",
+           "description": "합계발주미화금액"
+          },
+          "rcritRgstNo": {
+           "type": "string",
+           "description": "모집등록번호"
+          },
+          "specItemNm1": {
+           "type": "string",
+           "description": "규격항목명1"
+          },
+          "specItemNm2": {
+           "type": "string",
+           "description": "규격항목명2"
+          },
+          "specItemNm3": {
+           "type": "string",
+           "description": "규격항목명3"
+          },
+          "specItemNm4": {
+           "type": "string",
+           "description": "규격항목명4"
+          },
+          "specItemNm5": {
+           "type": "string",
+           "description": "규격항목명5"
+          },
+          "specItemCntnts1": {
+           "type": "string",
+           "description": "규격항목내용1"
+          },
+          "specItemCntnts2": {
+           "type": "string",
+           "description": "규격항목내용2"
+          },
+          "specItemCntnts3": {
+           "type": "string",
+           "description": "규격항목내용3"
+          },
+          "specItemCntnts4": {
+           "type": "string",
+           "description": "규격항목내용4"
+          },
+          "specItemCntnts5": {
+           "type": "string",
+           "description": "규격항목내용5"
+          },
+          "bdgtDivCd": {
+           "type": "string",
+           "description": "예산구분코드"
+          },
+          "cnstwkPrdCntnts": {
+           "type": "string",
+           "description": "공사기간내용"
+          },
+          "nticeDt": {
+           "type": "string",
+           "description": "게시일시"
+          },
+          "orderThtmContrctAmt": {
+           "type": "string",
+           "description": "발주금차도급금액"
+          },
+          "orderNtntrsAuxAmt": {
+           "type": "string",
+           "description": "발주국고보조금액"
+          },
+          "dtilPrdctClsfcNoNm": {
+           "type": "string",
+           "description": "세부품명"
+          },
+          "specCntnts": {
+           "type": "string",
+           "description": "규격내용"
+          },
+          "dsgnDocRdngPlceNm": {
+           "type": "string",
+           "description": "설계문서열람장소명"
+          },
+          "dsgnDocRdngPrdCntnts": {
+           "type": "string",
+           "description": "설계문서열람기간내용"
+          },
+          "rmrkCntnts": {
+           "type": "string",
+           "description": "비고내용"
+          },
+          "orderPlanUntyNo": {
+           "type": "string",
+           "description": "발주계획통합번호"
+          },
+          "bidNtceNoList": {
+           "type": "string",
+           "description": "입찰공고번호목록"
+          },
+          "chgDt": {
+           "type": "string",
+           "description": "변경일시"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "swaggerOprtinVOs": [
+  {
+   "oprtinUrl": "https://nopenapi.g2b.go.kr/ao/OrderPlanSttusService/getOrderPlanSttusListFrgcptPPSSrch",
+   "oprtinNm": "나라장터 검색조건에 의한 발주계획현황에 대한 외자조회",
+   "oprtinDc": "검색조건을 발주시작년월, 발주종료년월, 게시일시, 발주기관코드, 발주기관명, 업무유형, 조달방식, 기관소재지, 사업명으로 하여 발주년도, 발주기관, 소관기관, 계약방법, 발주도급금액, 물품분류 정보, 규격항목정보 등 외자에 대한 발주계획현황 조회",
+   "gwSvcNm": "getOrderPlanSttusListFrgcptPPSSrch",
+   "operationId": "getOrderPlanSttusListFrgcptPPSSrch",
+   "publicDataTyDetailCode": "PRDE02",
+   "reqList": [
+    {
+     "paramtrNm": "serviceKey",
+     "paramtrDc": "공공데이터포털에서 받은 인증키",
+     "paramtrBassValue": "-",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "pageNo",
+     "paramtrDc": "페이지번호",
+     "paramtrBassValue": "1",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "numOfRows",
+     "paramtrDc": "한 페이지 결과 수",
+     "paramtrBassValue": "10",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "type",
+     "paramtrDc": "타입",
+     "paramtrBassValue": "json",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "orderBgnYm",
+     "paramtrDc": "발주시작년월",
+     "paramtrBassValue": "201606",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "orderEndYm",
+     "paramtrDc": "발주종료년월",
+     "paramtrBassValue": "201608",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "inqryBgnDt",
+     "paramtrDc": "조회시작일시",
+     "paramtrBassValue": "201606010000",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "inqryEndDt",
+     "paramtrDc": "조회종료일시",
+     "paramtrBassValue": "201606282359",
+     "paramtrTy": "string",
+     "paramtrDivision": "필수",
+     "ck": true
+    },
+    {
+     "paramtrNm": "orderInsttCd",
+     "paramtrDc": "발주기관코드",
+     "paramtrBassValue": "B350021",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "orderInsttNm",
+     "paramtrDc": "발주기관명",
+     "paramtrBassValue": "한국과학기술원",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "bsnsTyCd",
+     "paramtrDc": "업무유형코드",
+     "paramtrBassValue": "1",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "bsnsTyNm",
+     "paramtrDc": "업무유형명",
+     "paramtrBassValue": "신규",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "prcrmntMethd",
+     "paramtrDc": "조달방식",
+     "paramtrBassValue": "자체조달",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "insttLctNm",
+     "paramtrDc": "기관소재지명",
+     "paramtrBassValue": "서울특별시",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    },
+    {
+     "paramtrNm": "bizNm",
+     "paramtrDc": "사업명",
+     "paramtrBassValue": "고온 고압 증기 멸균기",
+     "paramtrTy": "string",
+     "paramtrDivision": "옵션",
+     "ck": true
+    }
+   ],
+   "resList": [
+    {
+     "paramtrNm": "header",
+     "paramtrDc": "header",
+     "arrayYn": "N",
+     "paramtrDefNm": "#/definitions/header",
+     "subDefNm": "header",
+     "paramtrTy": "object",
+     "paramtrDivision": "필수",
+     "ck": true,
+     "subParam": [
+      {
+       "paramtrNm": "resultCode",
+       "paramtrDc": "결과코드",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "resultMsg",
+       "paramtrDc": "결과메세지",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      }
+     ]
+    },
+    {
+     "paramtrNm": "body",
+     "paramtrDc": "body",
+     "arrayYn": "N",
+     "paramtrDefNm": "#/definitions/body",
+     "subDefNm": "body",
+     "paramtrTy": "object",
+     "paramtrDivision": "필수",
+     "ck": true,
+     "subParam": [
+      {
+       "paramtrNm": "totalCount",
+       "paramtrDc": "전체 결과 수",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "numOfRows",
+       "paramtrDc": "한 페이지 결과 수",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "pageNo",
+       "paramtrDc": "페이지번호",
+       "arrayYn": "N",
+       "paramtrDefNm": "",
+       "paramtrTy": "string",
+       "paramtrDivision": "필수",
+       "ck": true
+      },
+      {
+       "paramtrNm": "items",
+       "paramtrDc": "items",
+       "arrayYn": "N",
+       "paramtrDefNm": "#/definitions/items",
+       "subDefNm": "items",
+       "paramtrTy": "object",
+       "paramtrDivision": "필수",
+       "ck": true,
+       "subParam": [
+        {
+         "paramtrNm": "item",
+         "paramtrDc": "item",
+         "arrayYn": "N",
+         "paramtrDefNm": "#/definitions/item",
+         "subDefNm": "item",
+         "paramtrTy": "object",
+         "paramtrDivision": "옵션",
+         "ck": true,
+         "subParam": [
+          {
+           "paramtrNm": "orderGovsplyMtrcst",
+           "paramtrDc": "발주관급자재비",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderContrctAmt",
+           "paramtrDc": "발주도급금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "prcrmntMethd",
+           "paramtrDc": "조달방식",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bsnsDivCd",
+           "paramtrDc": "업무구분코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bsnsDivNm",
+           "paramtrDc": "업무구분명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bsnsTyCd",
+           "paramtrDc": "업무유형코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bsnsTyNm",
+           "paramtrDc": "업무유형명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderYear",
+           "paramtrDc": "발주년도",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderInsttCd",
+           "paramtrDc": "발주기관코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "totlmngInsttNm",
+           "paramtrDc": "총괄기관명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "jrsdctnDivCd",
+           "paramtrDc": "소관구분코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "jrsdctnDivNm",
+           "paramtrDc": "소관구분명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderInsttNm",
+           "paramtrDc": "발주기관명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderPlanSno",
+           "paramtrDc": "발주계획순번",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderMnth",
+           "paramtrDc": "발주월",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bizNm",
+           "paramtrDc": "사업명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "cnstwkRgnNm",
+           "paramtrDc": "공사지역명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "cnsttyDivNm",
+           "paramtrDc": "공종구분명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "cntrctMthdNm",
+           "paramtrDc": "계약방법명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderEtcAmt",
+           "paramtrDc": "발주기타금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "sumOrderAmt",
+           "paramtrDc": "합계발주금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "deptNm",
+           "paramtrDc": "부서명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "ofclNm",
+           "paramtrDc": "담당자명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "telNo",
+           "paramtrDc": "전화번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "agrmntYn",
+           "paramtrDc": "협정여부",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "usgCntnts",
+           "paramtrDc": "용도내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "qtyCntnts",
+           "paramtrDc": "수량내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "unit",
+           "paramtrDc": "단위",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "prdctClsfcNo",
+           "paramtrDc": "물품분류번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "dtilPrdctClsfcNo",
+           "paramtrDc": "세부품명번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "prdctClsfcNoNm",
+           "paramtrDc": "품명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "ntceNticeYn",
+           "paramtrDc": "공고게시여부",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "cnstwkMngNo",
+           "paramtrDc": "공사관리번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderOrd",
+           "paramtrDc": "발주차수",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "sumOrderDolAmt",
+           "paramtrDc": "합계발주미화금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "rcritRgstNo",
+           "paramtrDc": "모집등록번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemNm1",
+           "paramtrDc": "규격항목명1",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemNm2",
+           "paramtrDc": "규격항목명2",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemNm3",
+           "paramtrDc": "규격항목명3",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemNm4",
+           "paramtrDc": "규격항목명4",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemNm5",
+           "paramtrDc": "규격항목명5",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemCntnts1",
+           "paramtrDc": "규격항목내용1",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemCntnts2",
+           "paramtrDc": "규격항목내용2",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemCntnts3",
+           "paramtrDc": "규격항목내용3",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemCntnts4",
+           "paramtrDc": "규격항목내용4",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specItemCntnts5",
+           "paramtrDc": "규격항목내용5",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bdgtDivCd",
+           "paramtrDc": "예산구분코드",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "cnstwkPrdCntnts",
+           "paramtrDc": "공사기간내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "nticeDt",
+           "paramtrDc": "게시일시",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderThtmContrctAmt",
+           "paramtrDc": "발주금차도급금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderNtntrsAuxAmt",
+           "paramtrDc": "발주국고보조금액",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "dtilPrdctClsfcNoNm",
+           "paramtrDc": "세부품명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "specCntnts",
+           "paramtrDc": "규격내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "dsgnDocRdngPlceNm",
+           "paramtrDc": "설계문서열람장소명",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "dsgnDocRdngPrdCntnts",
+           "paramtrDc": "설계문서열람기간내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "rmrkCntnts",
+           "paramtrDc": "비고내용",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "orderPlanUntyNo",
+           "paramtrDc": "발주계획통합번호",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "bidNtceNoList",
+           "paramtrDc": "입찰공고번호목록",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          },
+          {
+           "paramtrNm": "chgDt",
+           "paramtrDc": "변경일시",
+           "arrayYn": "N",
+           "paramtrDefNm": "",
+           "paramtrTy": "string",
+           "paramtrDivision": "옵션",
+           "ck": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
