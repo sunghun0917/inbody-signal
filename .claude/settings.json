@@ -1,0 +1,30 @@
+{
+  "model": "claude-opus-5-5",
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "superpowers@superpowers-marketplace": true
+  },
+  "effortLevel": "medium",
+  "permissions": {
+    "ask": [
+      "Bash(gh pr merge:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(git push origin dev:*)",
+      "Bash(git push origin HEAD:dev:*)",
+      "Bash(git push --no-verify:*)",
+      "PowerShell(gh pr merge:*)",
+      "PowerShell(git push --force:*)",
+      "PowerShell(git push -f:*)",
+      "PowerShell(git push --force-with-lease:*)",
+      "PowerShell(git push origin main:*)",
+      "PowerShell(git push origin HEAD:main:*)",
+      "PowerShell(git push origin dev:*)",
+      "PowerShell(git push origin HEAD:dev:*)",
+      "PowerShell(git push --no-verify:*)"
+    ]
+  }
+}
