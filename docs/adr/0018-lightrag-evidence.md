@@ -1,6 +1,6 @@
 # ADR-0018: 과거 사례를 LightRAG로 찾아 판단 근거로 제공
 
-- 상태: 승인(과거 사례를 근거로 제공, LightRAG, OpenAI API, 최종 판단은 담당자) · 제안(세부 규칙, 모델, 정렬)
+- 상태: 승인(과거 사례를 근거로 제공, LightRAG, OpenAI API, 최종 판단은 담당자) · 제안(세부 규칙, 정렬). 모델은 ADR-0027에서 정함
 - 날짜: 2026-12-17
 - 관련: ADR-0005, ADR-0006(AI의 역할을 넓힘), ADR-0010, ADR-0011, ADR-0012
 - 근거 자료: [R-56, R-58 ~ R-60](../research/README.md), [설계안](../plans/evidence-judgment.md)
