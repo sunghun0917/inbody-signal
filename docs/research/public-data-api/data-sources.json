@@ -1,7 +1,7 @@
 {
-  "version": "0.7",
-  "updated": "2026-12-17",
-  "status": "나라장터 4종과 지방정부 공공문서의 실제 응답을 2026-12-17에 확인함",
+  "version": "0.8",
+  "updated": "2026-12-19",
+  "status": "나라장터 4종과 지방정부 공공문서의 실제 응답을 2026-12-17에 확인함. 지방의정포털 회의록은 명세만 확인함",
   "env": [
     {
       "name": "DATA_GO_KR_KEY",
@@ -25,6 +25,14 @@
         "perplexity_search"
       ],
       "note": "Perplexity API 콘솔에서 발급. 유료"
+    },
+    {
+      "name": "CLIK_API_KEY",
+      "required": true,
+      "used_by": [
+        "council_minutes"
+      ],
+      "note": "국회도서관 지방의정포털에 로그인해 신청"
     }
   ],
   "auth": {
@@ -38,6 +46,11 @@
       "headers": {
         "Authorization": "Bearer ${PERPLEXITY_API_KEY}"
       }
+    },
+    "clik": {
+      "type": "query",
+      "param": "key",
+      "value": "${CLIK_API_KEY}"
     }
   },
   "daily_limit_note": "공공데이터포털 값은 개발계정 신청 화면에 표시된 일일 트래픽. 운영계정은 활용사례를 등록하면 늘릴 수 있음",
@@ -1386,6 +1399,156 @@
       ]
     },
     {
+      "id": "council_minutes",
+      "name": "지방의회 회의록",
+      "provider": "국회도서관 지방의정포털",
+      "priority": "P0",
+      "stage": "예산 심사",
+      "research_id": "R-71",
+      "page": "https://clik.nanet.go.kr/potal/guide/resourceCenter.do",
+      "auth": "clik",
+      "license": "확인 필요",
+      "daily_limit": 1000,
+      "unique_key": [
+        "DOCID"
+      ],
+      "keyword_filter": "searchType=MINTS_HTML(내용)로 본문을 검색",
+      "operations": [
+        {
+          "name": "회의록 목록",
+          "purpose": "키워드가 나온 회의록 찾기",
+          "method": "GET",
+          "url": "https://clik.nanet.go.kr/openapi/minutes.do",
+          "params": [
+            {
+              "name": "key",
+              "required": true,
+              "description": "인증키",
+              "value": "${CLIK_API_KEY}"
+            },
+            {
+              "name": "type",
+              "required": true,
+              "description": "응답 형식",
+              "value": "json"
+            },
+            {
+              "name": "displayType",
+              "required": true,
+              "description": "요청 구분",
+              "value": "list"
+            },
+            {
+              "name": "startCount",
+              "required": true,
+              "description": "요청 시작 위치",
+              "value": "0부터 증가"
+            },
+            {
+              "name": "listCount",
+              "required": true,
+              "description": "가져올 개수",
+              "value": "100 이하"
+            },
+            {
+              "name": "searchType",
+              "required": true,
+              "description": "검색 대상",
+              "value": "MINTS_HTML"
+            },
+            {
+              "name": "searchKeyword",
+              "required": false,
+              "description": "검색어",
+              "value": "키워드별 호출"
+            },
+            {
+              "name": "sort",
+              "required": false,
+              "description": "정렬",
+              "value": "MTG_DE/DESC"
+            }
+          ],
+          "fields": [
+            {
+              "source": "DOCID",
+              "description": "회의록 ID",
+              "target": "external_id"
+            },
+            {
+              "source": "RASMBLY_NM",
+              "description": "지방의회명",
+              "target": "org_name"
+            },
+            {
+              "source": "MTGNM",
+              "description": "회의명",
+              "target": "title"
+            },
+            {
+              "source": "MTG_DE",
+              "description": "회의일",
+              "target": "published_at"
+            }
+          ]
+        },
+        {
+          "name": "회의록 상세",
+          "purpose": "본문에서 근거 문장 확인",
+          "method": "GET",
+          "url": "https://clik.nanet.go.kr/openapi/minutes.do",
+          "params": [
+            {
+              "name": "key",
+              "required": true,
+              "description": "인증키",
+              "value": "${CLIK_API_KEY}"
+            },
+            {
+              "name": "type",
+              "required": true,
+              "description": "응답 형식",
+              "value": "json"
+            },
+            {
+              "name": "displayType",
+              "required": true,
+              "description": "요청 구분",
+              "value": "detail"
+            },
+            {
+              "name": "docid",
+              "required": true,
+              "description": "회의록 ID",
+              "value": "목록의 DOCID"
+            }
+          ],
+          "fields": [
+            {
+              "source": "MTR_SJ",
+              "description": "안건",
+              "target": "title"
+            },
+            {
+              "source": "MINTS_HTML",
+              "description": "회의록 본문. 관련 문단만 저장",
+              "target": "body"
+            },
+            {
+              "source": "ORGINL_FILE_URL",
+              "description": "원본 파일 주소",
+              "target": "original_url"
+            }
+          ]
+        }
+      ],
+      "unverified": [
+        "실제 응답",
+        "이용약관과 저장 조건",
+        "회의 뒤 올라오기까지 걸리는 시간"
+      ]
+    },
+    {
       "id": "mohw_rss",
       "name": "보건복지부 RSS",
       "provider": "보건복지부",
@@ -2020,6 +2183,7 @@
       "name": "수요 가능성",
       "sources": [
         "local_gov_docs",
+        "council_minutes",
         "policy_news",
         "naver_news",
         "clinic_license",
