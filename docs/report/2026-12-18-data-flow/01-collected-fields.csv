@@ -1,0 +1,49 @@
+출처,API·방법,원본 필드,뜻,채워진 행/전체,예시(공고 A),DB에서 쓰는 곳
+나라장터 발주계획,OrderPlanSttusService,orderPlanUntyNo,발주계획 통합번호,221/221,R26DD20694561,원문.나라장터_번호 / 단계 연결 키
+나라장터 발주계획,OrderPlanSttusService,bizNm,사업명,221/221,충청북도 청주의료원 [의료기기] 체성분 분석기 1SET,단계.내용
+나라장터 발주계획,OrderPlanSttusService,orderInsttNm,발주기관(대행기관일 수 있음),221/221,(주)이지메디컴,기관(발주기관 역할)
+나라장터 발주계획,OrderPlanSttusService,orderYear / orderMnth,발주 예정 연월,221/221,2026 / 03,단계.예정월
+나라장터 발주계획,OrderPlanSttusService,sumOrderAmt,발주 합계금액,221/221,0(공개 안 함),단계.금액(0은 '공개 안 됨'으로 저장)
+나라장터 발주계획,OrderPlanSttusService,dtilPrdctClsfcNo / prdctClsfcNoNm,세부품명번호와 품명,221/221,4218270501 / 체성분분석기,구매건_장비 / 관련성 분류
+나라장터 발주계획,OrderPlanSttusService,usgCntnts / specCntnts / qtyCntnts,용도·규격·수량,221/221,체성분 분석기 / 규격서 참조,단계.내용 / 벡터 설명문
+나라장터 발주계획,OrderPlanSttusService,nticeDt,게시일,221/221,2026-03-18,단계.날짜
+나라장터 발주계획,OrderPlanSttusService,bidNtceNoList,이어진 입찰공고 번호,137/221,"R26BK01448783000,R26BK01427255000",단계 연결(확정)
+나라장터 발주계획,OrderPlanSttusService,orderPlanDtlUrl,나라장터 상세 링크,221/221,,원문.URL
+나라장터 발주계획,OrderPlanSttusService,ofclNm / telNo,담당자 이름·전화,199·215/221,[가림],저장 안 함(가림)
+나라장터 사전규격,HrcspSsstndrdInfoService,bfSpecRgstNo,사전규격 등록번호,284/284,R26BD00199231,원문.나라장터_번호 / 단계 연결 키
+나라장터 사전규격,HrcspSsstndrdInfoService,prdctClsfcNoNm,사업명(품명),284/284,충청북도 청주의료원 [의료기기] 체성분 분석기 1SET,단계.내용
+나라장터 사전규격,HrcspSsstndrdInfoService,rlDminsttNm,실수요기관,284/284,충청북도청주의료원,기관(수요기관 역할)
+나라장터 사전규격,HrcspSsstndrdInfoService,orderInsttNm,발주기관,284/284,(주)이지메디컴,기관(발주기관 역할)
+나라장터 사전규격,HrcspSsstndrdInfoService,asignBdgtAmt,배정예산,284/284,0(공개 안 함),단계.금액
+나라장터 사전규격,HrcspSsstndrdInfoService,rcptDt / opninRgstClseDt,접수일 / 의견 마감일,284/284,2026-03-18 / 2026-03-23,단계.날짜 / 단계.마감일
+나라장터 사전규격,HrcspSsstndrdInfoService,prdctDtlList,품목 목록(번호^품명),274/284,[1^4218270501^체지방측정기],구매건_장비 / 품목 근거
+나라장터 사전규격,HrcspSsstndrdInfoService,bidNtceNoList,이어진 입찰공고 번호,243/284,"R26BK01448783,R26BK01427255",단계 연결(확정)
+나라장터 사전규격,HrcspSsstndrdInfoService,specDocFileUrl1~5,규격서 첨부 링크,259/284,,원문.첨부_URL(본문은 아직 안 받음)
+나라장터 사전규격,HrcspSsstndrdInfoService,ofclNm / ofclTelNo,담당자 이름·전화,267·219/284,[가림],저장 안 함(가림)
+나라장터 입찰공고,BidPublicInfoService02,bidNtceNo / bidNtceOrd,공고번호와 차수,309/309,R26BK01427255 / 000,원문.나라장터_번호 / 단계 연결 키
+나라장터 입찰공고,BidPublicInfoService02,bidNtceNm,공고명,309/309,충청북도 청주의료원 [의료기기] 체성분 분석기 1SET,단계.내용 / 벡터 설명문
+나라장터 입찰공고,BidPublicInfoService02,ntceKindNm / reNtceYn / chgNtceRsn,공고 종류·재공고 여부·변경 사유,309·309·36/309,등록공고 / N,단계.상태
+나라장터 입찰공고,BidPublicInfoService02,ntceInsttNm / dminsttNm (+Cd),공고기관·수요기관과 코드,309/309,충청북도청주의료원,기관(이름·나라장터_기관코드)
+나라장터 입찰공고,BidPublicInfoService02,bidNtceDt / bidClseDt / opengDt,게시일·마감일·개찰일,309·268·309/309,2026-03-27 / 없음 / 2026-04-07 13:00,단계.날짜 / 단계.마감일(마감일이 없으면 개찰일)
+나라장터 입찰공고,BidPublicInfoService02,asignBdgtAmt / presmptPrce,배정예산 / 추정가격,305·307/309,0 / 0,단계.금액
+나라장터 입찰공고,BidPublicInfoService02,purchsObjPrdctList / dtilPrdctClsfcNo / prdctSpecNm / prdctQty,품목 목록·품목번호·규격·수량,301/309,[1^4218270501^체지방측정기] / 규격서 참조,구매건_장비 / 품목 근거 / 관련성 분류
+나라장터 입찰공고,BidPublicInfoService02,cntrctCnclsMthdNm / bidMethdNm,계약 방법·입찰 방법,309/309,제한경쟁,단계.내용(참가 조건 확인용)
+나라장터 입찰공고,BidPublicInfoService02,cmmnSpldmdCorpRgnLmtYn / rgnLmtBidLocplcJdgmBssNm / indstrytyLmtYn,지역·업종 제한,309·96·8/309,N,참가 조건(FR-114)
+나라장터 입찰공고,BidPublicInfoService02,bfSpecRgstNo / orderPlanUntyNo,이어진 사전규격·발주계획 번호,166·240/309,R26BD00199231 / R26DD20694561,단계 연결(확정)
+나라장터 입찰공고,BidPublicInfoService02,ntceSpecDocUrl1~9 / ntceSpecFileNm1~9,공고서·규격서 첨부,281/309,의료장비 공동구매 전자 입찰 공고(2026.03.27).zip,원문.첨부_URL(본문은 아직 안 받음)
+나라장터 입찰공고,BidPublicInfoService02,bidNtceDtlUrl,나라장터 상세 링크,309/309,,원문.URL
+나라장터 입찰공고,BidPublicInfoService02,ntceInsttOfclNm / ntceInsttOfclTelNo / exctvNm,담당자·집행관,309/309,[가림],저장 안 함(가림)
+나라장터 입찰공고,BidPublicInfoService02,그 밖의 절차 필드 약 60개,낙찰하한율·예비가격·보증금 등,필드마다 다름,,원본에만 보관. DB에 넣지 않음
+나라장터 계약과정통합,CntrctProcssIntgOpenService,bidNtceNo / bidNtceOrd,조회한 공고번호와 차수,237/237,R26BK01427255,단계 연결 키
+나라장터 계약과정통합,CntrctProcssIntgOpenService,orderPlanNo / bfSpecRgstNo,이어진 발주계획·사전규격 번호,186·127/237,R26DD20694561 / R26BD00199231,단계 연결(확정)
+나라장터 계약과정통합,CntrctProcssIntgOpenService,bidwinrInfoList,낙찰자(순번^업체^사업자번호^대표자^금액^투찰률^순위^개찰일),130/237,없음,단계(낙찰): 업체·금액·날짜. 대표자는 [가림]
+나라장터 계약과정통합,CntrctProcssIntgOpenService,cntrctInfoList,계약(순번^계약번호^계약명^기관^수요기관^방법^금액^계약일),121/237,없음(계약 미확인),단계(계약): 계약번호·금액·날짜
+지방정부 공공문서,B551982 doc_info,docTtl / lclgvNm / pstgDt,제목·지자체·게시일,50/50,,원문(수요 가능성 후보)
+지방정부 공공문서,B551982 doc_info,orgnlUrl,원문 링크,50/50,,원문.URL
+지방정부 공공문서,B551982 doc_info,관련문장,키워드가 있는 문장만 저장,50/50,,원문.발췌(본문 전체는 안 받음)
+Perplexity 웹 검색 → 원문 확인,Search API로 발견 후 원문을 열어 확인,번호 / 기관 / 기관유형 / 결과 / 제품회사 / 내용,사례 요약(사람이 읽고 정리),66/66,,구매건 / 기관 / 구매건_장비
+Perplexity 웹 검색 → 원문 확인,Search API로 발견 후 원문을 열어 확인,확인한_소식·먼저_나온_소식·이후_소식 (날짜 / 근거 / 원문),원문 날짜·근거 문장·링크,66 / 23 / 15,,단계 / 원문. 근거는 평균 38자 한 문장
+Perplexity 웹 검색 → 원문 확인,Search API로 발견 후 원문을 열어 확인,검색 응답 원본,Perplexity가 돌려준 요약·URL 목록,저장 안 함,,쓰지 않음(약관 미확인)
+인바디 홈페이지,사용자 제공 JSON + 원문 확인,분야별 도입 사례 17 / 질환별 활용 9,기관 표기·도입 목적·장비 목록,26/26,,활용근거 / 활용근거_장비 / 특징
+인바디 홈페이지,사용자 제공 JSON + 원문 확인,근거,원문 문구 그대로,26/26,,활용근거.근거(평균 79자)
+인바디 제품 목록,사용자 제공 JSON,products (id / 이름 / 분류 / 품목명),인바디 제품 35개,35/35,,제품
