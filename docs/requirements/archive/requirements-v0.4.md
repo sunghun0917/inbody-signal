@@ -5,7 +5,7 @@
 | 문서 버전 | v0.4 |
 | 작성일 | 2026-12-17 |
 | 이전 버전 | [v0.3 국내 공공](requirements-v0.3.md), [v0.2](requirements-v0.2.md), [v0.1](requirements-v0.1.md), [사용자가 쓴 미국안 초안](us-draft-by-user.md) |
-| 관련 문서 | [버전 관리](../README.md), [ADR](../../adr/README.md), [PoC 결과](../../research/us-federal-poc.md), [수집 정의](../../research/data-sources.json) |
+| 관련 문서 | [버전 관리](../README.md), [ADR](../../adr/README.md), PoC 결과, [수집 정의](../../research/public-data-api/data-sources.json) |
 | 문서 상태 | MVP 요구사항 초안 |
 | 서비스명 | InBody Signal US (가칭) |
 | 목적 | 공개 데이터를 기반으로 인바디 제품의 영업 기회를 발굴하고 영업 담당자의 대응 판단을 지원한다. |
@@ -43,7 +43,7 @@ v0.3까지의 요구사항은 `FR-01`~`FR-20`(두 자리), 이 문서는 `FR-001
 | 확장 기능 | 자동 수집, 주·지방 공공의료기관, 민간 시장 |
 | 제외 범위 | 자동 영업 연락, 자동 입찰, 완전한 CRM, 결제, 환자 개인정보 수집, 필수 유료 LLM API |
 
-**시장 선정 근거** ([PoC 결과](../../research/us-federal-poc.md))
+**시장 선정 근거** (PoC 결과)
 
 - 2025년 10월 이후 체성분분석기 공고번호가 VA 5개, 군 19개 확인됐다.
 - 최근 4년 InBody 관련 계약은 VA 9건 약 36만 달러, 국방부 108건 약 630만 달러다. 계약 설명이나 판매사 이름으로 찾은 하한값이다.

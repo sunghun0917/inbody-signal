@@ -3,7 +3,7 @@
 - 상태: 제안
 - 날짜: 2026-12-17
 - 관련: ADR-0005, ADR-0010, ADR-0011, ADR-0015
-- 근거 자료: [R-22 ~ R-28](../research/README.md), [PoC 결과](../research/us-federal-poc.md)
+- 근거 자료: [R-22 ~ R-28](../research/README.md), PoC 결과(파일은 지움. Git `3c2afe1`의 `docs/research/us-federal-poc.md`)
 
 ## 배경
 `InBody`나 `body composition analyzer`로 찾은 공고는 이미 구매가 시작된 건이다. 사용자는 이런 확정 키워드로 잡히지 않는 기대 수요를 기사와 공고에서 어떻게 찾을지 물었다.

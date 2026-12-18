@@ -5,7 +5,7 @@
 | 문서 버전 | v0.7 |
 | 작성일 | 2026-12-17 |
 | 이전 버전 | [v0.6 미국](requirements-v0.6.md), [v0.5](requirements-v0.5.md), [v0.4](requirements-v0.4.md), [v0.3 국내](requirements-v0.3.md), [v0.2](requirements-v0.2.md), [v0.1](requirements-v0.1.md), [사용자가 쓴 v0.7 초안](kr-v0.7-draft-by-user.md) |
-| 관련 문서 | [버전 관리](../README.md), [ADR](../../adr/README.md), [근거 확인](../../research/kr-v0.7-source-check.md), [수집 정의](../../research/data-sources.json) |
+| 관련 문서 | [버전 관리](../README.md), [ADR](../../adr/README.md), [근거 확인](../../research/kr-v0.7-source-check.md), [수집 정의](../../research/public-data-api/data-sources.json) |
 | 문서 상태 | MVP 요구사항 초안 |
 | 서비스명 | InBody Signal KR (가칭) |
 | 목적 | 국내 기관에서 발생하는 체성분 측정 신규·추가·교체 수요를 공개 자료로 탐지하고, 영업 담당자의 우선 검토 및 후속 조치를 지원한다. |
