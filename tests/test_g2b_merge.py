@@ -44,6 +44,24 @@ class G2BMergeTest(unittest.TestCase):
             self.assertEqual(stages[number]["연결"], "확정")
         self.assertEqual(purchase["구분"], "직접")
 
+    def test_product_relevance_from_actual_purchases(self):
+        for number, status, category in (
+            ("1453176", "없음", "제외"),
+            ("1430324", "있음", "참고"),
+            ("R25BD00029636", "있음", "참고"),
+            ("R26DD20575879", "있음", "참고"),
+            ("1415474", "없음", "제외"),
+            ("R25BD00033497", "있음", "참고"),
+            ("R26DD20616201", "없음", "제외"),
+            ("R25BD00146966", "확인 필요", "참고"),
+            ("R26BD00172488", "있음", "참고"),
+            ("1506788", "있음", "참고"),
+            ("R25BD00080382", "없음", "제외"),
+        ):
+            with self.subTest(number=number):
+                purchase = self.purchase_for(number)
+                self.assertEqual((purchase["관련_상태"], purchase["구분"]), (status, category))
+
     def test_cheongju_medical_center(self):
         self.assert_linked(("R26DD20694561", "R26BD00199231", "R26BK01427255", "R26BK01448783"))
 
