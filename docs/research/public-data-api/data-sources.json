@@ -1,7 +1,7 @@
 {
   "version": "0.7",
   "updated": "2026-12-17",
-  "status": "나라장터 3종과 지방정부 공공문서는 명세로만 확인함. 인증키가 없어 실제 응답은 미확인. 보건복지부 RSS는 응답 확인",
+  "status": "나라장터 4종과 지방정부 공공문서의 실제 응답을 2026-12-17에 확인함",
   "env": [
     {
       "name": "DATA_GO_KR_KEY",
@@ -19,12 +19,12 @@
       "note": "API마다 활용신청이 필요"
     },
     {
-      "name": "TAVILY_API_KEY",
+      "name": "PERPLEXITY_API_KEY",
       "required": true,
       "used_by": [
-        "tavily_search"
+        "perplexity_search"
       ],
-      "note": "app.tavily.com에서 발급"
+      "note": "Perplexity API 콘솔에서 발급. 유료"
     }
   ],
   "auth": {
@@ -33,10 +33,10 @@
       "param": "serviceKey",
       "value": "${DATA_GO_KR_KEY}"
     },
-    "tavily": {
+    "perplexity": {
       "type": "header",
       "headers": {
-        "Authorization": "Bearer ${TAVILY_API_KEY}"
+        "Authorization": "Bearer ${PERPLEXITY_API_KEY}"
       }
     }
   },
@@ -429,7 +429,8 @@
         "응답에 원문 페이지 주소가 없음. 사용자가 원문을 열 방법을 정해야 함",
         "orderPlanUntyNo가 모든 건에 채워지는지",
         "발주기관코드가 입찰공고의 수요기관코드와 같은 체계인지"
-      ]
+      ],
+      "query_window": "게시일 한 달, 발주년월 2개월"
     },
     {
       "id": "g2b_pre_spec",
@@ -764,7 +765,8 @@
         "응답에 원문 페이지 주소가 없고 규격서 파일 주소만 있음",
         "prdctClsfcNoNm에 사업명이 들어오는지 품명만 들어오는지",
         "inqryDiv 값의 의미"
-      ]
+      ],
+      "query_window": "340일도 조회됨"
     },
     {
       "id": "g2b_bid_notice",
@@ -1164,7 +1166,8 @@
         "취소 공고를 구분하는 ntceKindNm 값",
         "수요기관코드가 기관별로 일정한지",
         "orderPlanUntyNo, bfSpecRgstNo가 실제로 채워지는 비율"
-      ]
+      ],
+      "query_window": "한 번에 7일"
     },
     {
       "id": "g2b_contract_process",
@@ -1176,8 +1179,16 @@
       "page": "https://www.data.go.kr/data/15129459/openapi.do",
       "auth": "data_go_kr",
       "daily_limit": 1000,
-      "unverified": [
-        "명세를 아직 내려받지 않음. 경로와 필드 확인 필요"
+      "unverified": [],
+      "swagger": "specs/swagger/15129459.json",
+      "operations": [
+        {
+          "name": "계약과정통합공개 물품조회",
+          "method": "GET",
+          "path": "/getCntrctProcssIntgOpenThng",
+          "url": "https://apis.data.go.kr/1230000/ao/CntrctProcssIntgOpenService/getCntrctProcssIntgOpenThng",
+          "params": "inqryDiv=1, bidNtceNo, bidNtceOrd"
+        }
       ]
     },
     {
@@ -1392,17 +1403,17 @@
       ]
     },
     {
-      "id": "tavily_search",
-      "name": "Tavily 검색",
-      "provider": "Tavily",
+      "id": "perplexity_search",
+      "name": "Perplexity Search",
+      "provider": "Perplexity",
       "priority": "P0",
       "stage": "발견",
-      "research_id": "R-53",
+      "research_id": "R-61",
       "method": "POST",
-      "url": "https://api.tavily.com/search",
-      "auth": "tavily",
-      "monthly_limit": "무료 1,000크레딧, 기본 검색 1크레딧",
-      "page": "https://docs.tavily.com/documentation/api-reference/endpoint/search.md",
+      "url": "https://api.perplexity.ai/search",
+      "auth": "perplexity",
+      "cost": "1,000건당 5달러. 월 한도 미정",
+      "page": "https://docs.perplexity.ai/docs/search/overview.md",
       "rules": [
         "결과는 발견용. 사실과 발표일은 원문에서 확인",
         "수집이 금지된 사이트는 링크만 저장",
@@ -1421,8 +1432,7 @@
         "체성분분석기 교체 노후"
       ],
       "unverified": [
-        "한국어 검색 품질",
-        "저장 조건 약관 전문"
+        "저장 조건 약관(자동 접근 403)"
       ]
     },
     {
