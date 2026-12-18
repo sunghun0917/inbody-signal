@@ -406,6 +406,43 @@ def purchase_id(stage):
     return "-".join(filter(None, stage_key(stage)))
 
 
+def product_relevance(stages):
+    texts = [("품목명", item["품명"]) for s in stages for item in s["품목"] if item.get("품명")]
+    texts += [("제목", s["제목"]) for s in stages if s["제목"]]
+    texts += [("규격", s["규격"]) for s in stages if s["규격"]]
+    combined = " ".join(value for _, value in texts)
+    material = re.search(r"비디오\s*신장계|신율계|\bDIC\b|extensometer|\bDCPD\b|재료\s*시험|인장\s*시험", combined, re.I)
+    ambiguous_height = re.search(r"공동실험실습관|기초과학연구|디지털측정기기", combined) and "신장계" in combined
+    circular = re.search(r"순환식.*(?:체력|종목)|(?:체력|종목).*순환식", combined)
+    patterns = (
+        ("체성분(InBody·BWA)", DIRECT.pattern),
+        ("자동혈압계(BPBIO·KOROT)", r"자동\s*(?:전자)?\s*혈압|전자\s*혈압|혈압\s*자동\s*측정|BPBIO|KOROT"),
+        ("신장·체중계(BSM·PUSH)", r"신장\s*체중|체중\s*신장|신장계|신장\s*측정"),
+        ("체중계(InBody Dial·H2)", r"(?<!신장)체중계"),
+        ("스마트밴드(InBodyBAND)", r"스마트\s*밴드|손목\s*활동량계|(?<!워치또는)활동량계"),
+        ("악력계(InGrip)", r"악력계|악력기"),
+        ("하체 근력 측정(IB-LS)", r"등척성.{0,15}하체.{0,15}근력|하체.{0,15}등척성"),
+        ("균형 측정(FRA510S)", r"(?<!자율신경 )균형\s*(?:능력|측정|평가|검사|훈련)|밸런스\s*(?:측정|평가)"),
+    )
+    families = []
+    for family, pattern in patterns:
+        if (material or ambiguous_height) and family.startswith("신장"):
+            continue
+        for field, value in texts:
+            if re.search(pattern, value, re.I):
+                families.append({"제품군": family, "근거_필드": field, "근거": value})
+                break
+    uncertain = ambiguous_height or re.search(r"혈압계|스마트\s*워치|종합\s*체력|체력\s*(?:측정|진단)|동맥경화|맥파|운동성\s*시험|근력\s*측정|신체\s*계측|신체검사용", combined)
+    excluded = re.search(r"동물\s*용(?!개별전기자극기)|실험\s*동물|(?:기초\s*연구|개발|설계)\s*용역|(?:시제품|시작품)\s*(?:제작|개발)|동맥경화용제|골밀도|이중\s*X.?선|\bDEXA\b|(?<![A-Za-z])CT(?![A-Za-z])|딥캐치|DeepCatch", combined, re.I)
+    if excluded and not any(stage["구분"] == "직접" for stage in stages):
+        return [], "없음"
+    if families:
+        return families, "있음"
+    if circular or material or re.search(r"아네로이드|수은\s*혈압|혈압\s*측정\s*(?:용)?\s*(?:팔)?\s*모형|지면반력|등속성|혀\s*근력", combined):
+        return [], "없음"
+    return [], "확인 필요" if uncertain else "없음"
+
+
 def grouped_records(records, merged, sources, contract_notices):
     parents = {}
 
@@ -527,6 +564,13 @@ def build_purchases(records, merged, sources, contract_notices, previous, cutoff
             "결과": result, "첫_날짜": dates[0] if dates else None, "마지막_날짜": dates[-1] if dates else None,
             "계약금액": total, "업체": vendors, "후보_연결": [], "주의": notes,
         }
+        families, relevance = product_relevance(stages)
+        purchase["관련_제품군"] = families
+        purchase["관련_상태"] = relevance
+        if purchase["구분"] != "직접":
+            purchase["구분"] = "제외" if relevance == "없음" else "참고"
+            if relevance == "없음":
+                purchase["주의"].append("같은 종류의 인바디 제품에 해당하는 구매 품목을 확인하지 못함")
         if aliases:
             purchase["이전_구매건_id"] = sorted(aliases)
         if bridges:
