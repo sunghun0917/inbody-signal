@@ -1,0 +1,681 @@
+{
+  "출처": "나라장터 발주계획(물품)",
+  "API": "https://apis.data.go.kr/1230000/ao/OrderPlanSttusService/getOrderPlanSttusListThngPPSSrch",
+  "조회일": "2026-12-18",
+  "조회조건": {
+    "게시일": "2026-01-01~12-17",
+    "발주년월": "게시월부터 3개월 뒤까지",
+    "사업명": [
+      "혈압",
+      "악력",
+      "신장",
+      "체력측정",
+      "건강측정",
+      "체지방",
+      "인바디"
+    ],
+    "범위": "2026년 실패 71회"
+  },
+  "건수": 0,
+  "처리": "빈 필드는 뺐고 인증키·담당자·집행관·대표자·채권자 이름·전화번호·이메일은 [가림]으로 바꿈.",
+  "조회_실패": [
+    {
+      "inqryBgnDt": "202608160000",
+      "inqryEndDt": "202608312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202609",
+      "orderEndYm": "202610",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202609010000",
+      "inqryEndDt": "202609302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610010000",
+      "inqryEndDt": "202610152359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202610",
+      "orderEndYm": "202611",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202610160000",
+      "inqryEndDt": "202610312359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202611",
+      "orderEndYm": "202612",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202611010000",
+      "inqryEndDt": "202611302359",
+      "orderBgnYm": "202701",
+      "orderEndYm": "202702",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202612",
+      "orderEndYm": "202701",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "혈압",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "악력",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "신장",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "체력측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "건강측정",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "체지방",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    },
+    {
+      "inqryBgnDt": "202612010000",
+      "inqryEndDt": "202612172359",
+      "orderBgnYm": "202702",
+      "orderEndYm": "202703",
+      "bizNm": "인바디",
+      "pageNo": 1,
+      "사유": "일일 호출 한도 도달"
+    }
+  ],
+  "자료": [],
+  "1월_확인": {
+    "2024": {
+      "조건": {
+        "orderBgnYm": "202401",
+        "orderEndYm": "202402",
+        "inqryBgnDt": "202401010000",
+        "inqryEndDt": "202401312359",
+        "numOfRows": 1
+      },
+      "HTTP": 429,
+      "전체": 0,
+      "표본": [],
+      "오류": "HTTP 429 일일 호출 한도"
+    },
+    "2025": {
+      "상태": "미확인"
+    }
+  }
+}
