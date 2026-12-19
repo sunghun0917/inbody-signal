@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import type { Evidence } from './api'
 
 const scope = { mode: '재생', as_of: '2026-11-10' }
 const query = '?' + new URLSearchParams(scope)
@@ -42,7 +43,7 @@ const click = (label: string) => act(async () => buttons().find(button => button
 const open = (path = '/') => act(async () => {
   root.render(<MemoryRouter initialEntries={[path + query]}><App /></MemoryRouter>)
 })
-const openEvidence = (path = '', evidence = [positive, unknown, negative]) => {
+const openEvidence = (path = '', evidence: Evidence[] = [positive, unknown, negative]) => {
   const normalFetch = fetchMock.getMockImplementation()!
   fetchMock.mockImplementation((url, options) => url.startsWith('/api/signals/4?')
     ? Promise.resolve(json({ ...detail, evidence }))
@@ -83,6 +84,7 @@ describe('시그널', () => {
     expect(rows()[0]).toContain('마감 임박')
     expect(rows()[0]).toContain('시각 미확인')
     expect(rows()[0]).toContain('근거 3개')
+    expect(host.querySelector('.overview-card.priority')?.textContent).toContain(signal.org_name)
     expect(body()).toContain('추가 확인 8')
     await click('추가 확인 8')
     expect(rows()).toHaveLength(1)
@@ -96,15 +98,41 @@ describe('시그널', () => {
     expect(headings.findIndex(h => h.includes('영업 관점의 해석'))).toBeLessThan(headings.findIndex(h => h.includes('원문에서 확인한 근거')))
     expect(body()).toContain('같은 구매일 수 있음')
     expect(body()).toContain('근거 없음')
-    expect(body()).toContain('구매 이력 없음')
+    expect(body()).toContain('수집한 자료에서 찾은 구매 이력이 없습니다')
   })
 
   it('확인 필요 근거는 해석에만 표시하고 원문 목록에서 제외한다', async () => {
     await openEvidence()
     const links = [...host.querySelectorAll<HTMLAnchorElement>('.evidence-list a')]
-    expect(host.querySelector('.sign-grid')?.textContent).toContain(unknown.content)
+    expect(host.querySelector('.sign-grid')?.textContent).toContain(unknown.item)
+    expect(host.querySelector('.sign-grid')?.textContent).not.toContain(unknown.content)
     expect(body()).toContain('원문에서 확인한 근거 2개')
     expect(links.map(link => new URL(link.href).pathname)).toEqual(['/signals/4/evidence/1', '/signals/4/evidence/3'])
+  })
+
+  it('국립암센터 해석에서는 기관을 합치고 원문 근거는 별도로 유지한다', async () => {
+    await openEvidence('', [
+      { ...positive, item: '품목', content: '체지방측정기' },
+      { ...positive, no: 4, item: '수요기관', content: '국립암센터' },
+      { ...positive, no: 5, item: '발주기관', content: '국립암센터' },
+      { ...unknown, no: 8, item: '수량', content: '확인 필요' },
+    ])
+    expect([...host.querySelectorAll('.sign-grid li')].map(item => item.textContent)).toEqual([
+      '품목: 체지방측정기', '수요·발주기관: 국립암센터', '수량',
+    ])
+    const evidence = host.querySelector('.evidence-list')?.textContent
+    expect(evidence).toContain('수요기관 · 국립암센터')
+    expect(evidence).toContain('발주기관 · 국립암센터')
+  })
+
+  it('국립암센터 예산 근거에서 원문 값과 표의 원화 표기를 각각 표시한다', async () => {
+    await openEvidence('/evidence/3', [{
+      ...positive, no: 3, item: '예산', content: '배정예산은 2,396만 원',
+      quote: 'asignBdgtAmt: 23960000', location: '나라장터 응답 · 배정예산',
+      fields: [{ label: '예산', value: 23960000, highlighted: true }],
+    }])
+    expect(host.querySelector('blockquote')?.textContent).toBe('asignBdgtAmt: 23960000')
+    expect(host.querySelector('.field-table td')?.textContent).toBe('23,960,000원')
   })
 
   it.each([

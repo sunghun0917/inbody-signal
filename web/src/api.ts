@@ -7,7 +7,7 @@ export type Items<T> = { items: T[] }
 type Text = string | null
 
 export type Signal = {
-  event_id: number; result: Result; category: Text; direction: Text; title: string
+  event_id: number; result: Result; category: Text; direction: Text; title: Text
   org_name: Text; region: Text; stage: Text; published_at: Text
   deadline: { label: Text; at: Text; time_known: boolean; urgent: boolean } | null
   budget: string | number | null; summary: Text; missing: string[]

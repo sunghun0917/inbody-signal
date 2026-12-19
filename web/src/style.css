@@ -83,7 +83,7 @@ input, select {
 .review { --accent: var(--blue-ink); background: var(--blue); color: #fff; }
 .reference { --accent: #34363e; background: #dcdfe6; color: #34363e; }
 .dark { background: var(--dark); color: #fff; }
-.badge { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-weight: 700; }
+.badge { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-weight: 700; }
 .badge.urgent { background: #fff4ea; color: #963b00; }
 .overview { padding-block: 40px 72px; }
 .overview h1 { margin-bottom: 24px; }
@@ -133,6 +133,7 @@ table tbody tr:last-child > * { border-bottom: 0; }
 @media (width > 760px) {
   .signal-table td:nth-child(2) { width: 25%; }
 }
+.signal-table td:nth-child(6) { white-space: nowrap; }
 .signal-table td:nth-child(1) .badge { margin-bottom: 4px; }
 .signal-table .button { width: max-content; max-width: 100%; padding-inline: 10px; }
 .signal-title { color: #34363e; font-weight: 700; }
@@ -191,7 +192,9 @@ td p { margin-top: 4px; }
 .stages .candidate { border-left: 3px dashed var(--dark); }
 .stages .badge { margin-left: 6px; }
 .products, .case-list { list-style: none; padding: 0; }
-.products li { display: flex; gap: 12px; }
+.products > li { display: flex; gap: 12px; }
+.product-matches { margin: 0; padding-inline-start: 1.15em; }
+.frequency-band { white-space: nowrap; }
 .products img { align-self: flex-start; width: 84px; height: 128px; object-fit: contain; }
 .products img[hidden] { display: none; }
 .case-list li { padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }

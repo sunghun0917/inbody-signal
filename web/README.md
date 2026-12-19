@@ -13,6 +13,8 @@ npm test
 
 Compose는 저장소 루트에서 실행한다. nginx가 `/api/` 요청을 `api:8000`으로 전달한다.
 
+제품 사진은 인바디 홈페이지의 썸네일을 2026-12-19에 내려받은 것이고 저장소에는 없다([ADR-0036](../docs/adr/0036-product-photos-outside-git.md)). `data/local/products/`의 `<제품 id>.png`를 `web/public/products/`로 복사한 뒤 빌드한다. 사진이 없으면 제품 이름과 링크만 나온다.
+
 ```sh
 docker compose up -d --build
 ```
