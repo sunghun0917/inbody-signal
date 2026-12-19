@@ -37,3 +37,4 @@
 | [0025](0025-explicit-links-only.md) | 공식 번호나 원문에 적힌 연결로만 자료를 묶음 | 승인(문서번호 사용은 제안) |
 | [0026](0026-seven-tables-daily-collection.md) | DB를 테이블 7개로 줄이고 하루 한 번 수집함 | 승인(세부 열과 수집 시각은 제안) |
 | [0027](0027-openai-models.md) | 작업마다 다른 OpenAI 모델을 씀 | 승인(문서 내용 추출 모델과 추론 강도는 제안) |
+| [0028](0028-fastapi-and-ec2-demo.md) | 메인 서버는 FastAPI로 유지하고 EC2에 띄워 시연함 | 승인(사양과 접속 제한은 제안) |
