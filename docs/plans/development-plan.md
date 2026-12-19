@@ -3,7 +3,7 @@
 - 상태: 검토 대기
 - 날짜: 2026-12-19
 - 실행 방법: Orca 오케스트레이션. 코디네이터(Claude)가 지시서를 쓰고 Codex 워커가 구현한다
-- 기준 문서: [요구사항 v0.12](../requirements/requirements.md), [DB 설계](db-design.md), [판정 순서](judgment-rules.md), [근거 판정 설계](evidence-judgment.md), [확정 화면 시안](https://claude.ai/artifact/Mr43CQpxb7xdgjXcr6SSTV)
+- 기준 문서: [요구사항 v0.13](../requirements/requirements.md), [DB 설계](db-design.md), [판정 순서](judgment-rules.md), [근거 판정 설계](evidence-judgment.md), [확정 화면 시안](https://claude.ai/artifact/Mr43CQpxb7xdgjXcr6SSTV)
 
 **목표:** 공개 자료를 수집해 시그널로 묶고, 규칙으로 판정한 이유와 근거를 화면에서 확인하는 PoC를 만든다.
 
@@ -126,7 +126,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 | `GET /api/judgment-dates` | 판정이 저장된 모드와 기준일 목록 |
 | `GET /api/collection-runs?limit=20` | 출처별 실행 상태, 시각, 신규·변경·중복·실패 건수, 오류 |
 
-**목록의 한 줄:** `event_id`, `result`, `category`, `direction`, `title`, `org_name`, `region`, `stage`, `published_at`, `deadline {label, at, time_known}`, `budget`, `summary`, `missing[]`, `top_evidence {text, source}`, `evidence_count`, `source_name`, `source_url`
+**목록의 한 줄:** `event_id`, `result`, `category`, `direction`, `title`, `org_name`, `region`, `stage`, `published_at`, `deadline {label, at, time_known, urgent}`, `budget`, `summary`, `missing[]`, `top_evidence {text, source}`, `evidence_count`, `source_name`, `source_url`
 
 **상세:** 목록의 값에 아래를 더한다.
 
@@ -159,6 +159,9 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 - **만들 파일:** `api/app/services/ingest.py`, `api/app/repositories/{documents,events,runs}.py`, `api/tests/test_ingest.py`
 - 묶기는 `scripts/g2b_merge.py`를 쓴다. 첨부 규격의 값은 `g2b-attachments.json`, `g2b-attachments-ai.json`에서 가져온다.
+- 필요 없는 데이터는 넣지 않는다(ADR-0031). 첨부 글과 근거 문장의 NUL 문자는 PostgreSQL에 넣을 수 없어 지운다.
+- 이미 뽑아 둔 548개 값은 `ai_result`에 넣고 `model`은 `기존 추출`로 적는다.
+- 첨부마다 읽기 상태와 체성분 장비 근거를 `document.attachments`에 남긴다.
 - `stage`에는 연결한 번호와 함께, 그 번호가 처음 공개된 때를 알 수 있게 `link_basis`를 남긴다.
 
 완료 조건
@@ -166,7 +169,19 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 국립암센터 구매가 사건 1개, 단계 4개(발주계획, 사전규격, 입찰공고 2개)로 저장된다
 - [ ] 평창 구매의 발주계획, 사전규격, 입찰공고 2개가 한 사건에 있다
 - [ ] 저장된 문서에 전화번호와 이메일 형식이 없다
+- [ ] `제외` 구매와 조건·서약서의 글이 DB에 없고, `직접`·`참고` 구매의 나머지 첨부 글은 `body`에 있다
+- [ ] 나라장터 구매 사건은 315건, 문서는 716건이다
 - [ ] 내용이 바뀐 자료를 넣으면 새 버전이 추가되고 이전 버전은 남는다
+
+### T2a. 참고 공고의 첨부 읽기
+
+- **고칠 파일:** `scripts/g2b_attach.py`, `scripts/g2b_merge.py`, 관련 테스트와 `data/processed/`의 나라장터 결과
+- T1과 파일이 겹치지 않아 T1 병합을 기다리지 않고 시작한다. T2는 이 결과를 쓴다.
+
+완료 조건
+- [ ] 첨부가 있는 `참고` 177건마다 있음, 없음, 확인 불가 중 하나와 근거가 남는다
+- [ ] 유성구 2건, 공주의료원, 국민체력100은 `직접`이 되고 평창과 한라대는 `참고`로 남는다
+- [ ] 다시 실행해도 결과가 같다
 
 ### T3. 판정 규칙
 
@@ -178,7 +193,8 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 국립암센터, 2026-11-27: `우선 대응`. 재공고 마감 12-02 10:00
 - [ ] 국립암센터, 2026-12-19: 구매 이력, 판정 비움
 - [ ] 강원테크노파크 혈압계와 철원군 장비, 2026-11-10: `참고`
-- [ ] 평창, 2026-11-10: 아래 "정해야 할 것" 2번의 결정대로 나온다
+- [ ] 평창, 2026-11-10: `참고`. 규격서에 체성분 장비가 없다
+- [ ] 선행 단계 기한 뒤 5개월째 날은 `추가 확인`, 그다음 날은 `진행 확인 안 됨`
 - [ ] 원본의 취소공고 4건은 `진행 확인 안 됨`이고 판정이 비어 있다
 - [ ] 예산·수량이 없는 원문은 값을 만들지 않고 `missing`에 넣는다
 - [ ] 사례표 208건과 비교해 같은 건수와 다른 건의 목록을 보고한다. 다르다고 사례표를 고치지 않는다
@@ -187,6 +203,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 ### T4. 화면
 
 - **만들 파일:** `web/` 전체, `docker-compose.yml`에 `web` 추가
+- 목록 순서는 서버가 준 순서를 그대로 쓰고, `deadline.urgent`가 참이면 "마감 임박"을 표시한다.
 - 주소: `/`, `/signals/:id`, `/signals/:id/evidence/:no`, `/runs`
 - 시안과 같게 만들되 시안에 빠졌던 것을 함께 넣는다: 모든 시그널의 구매 단계, ＋/－/？ 근거, 발주·수요기관과 사용 시설 구분, 참가 조건 확인 필요, 같은 기관의 구매 이력, 현재와 재생 전환, 수요 감소, 수집 결과
 - 글꼴과 제품 사진은 저장소 파일이나 `product.image_url`로 불러온다.
@@ -203,6 +220,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 완료 조건
 - [ ] 2026-11-10 재생 목록에 국립암센터가 `우선 대응`으로 나오고, 응답 전체에 `R26BK01834287`과 `R26BK01859128`이 없다
+- [ ] `우선 대응`은 마감 7일 이내(빠른 순)가 맨 위이고, 나머지는 발주계획 → 사전규격 → 입찰공고 순이다. 기준 시각에서 정확히 7일 남은 건은 임박이고, 1초라도 더 남으면 아니다. 발주 예정 월만 있는 건은 임박이 아니다
 - [ ] 같은 판정을 다시 실행해도 행이 늘지 않는다
 - [ ] 현재 판정과 재생 판정의 목록과 건수가 섞이지 않는다
 - [ ] 브라우저에서 목록 → 상세 → 근거 → 원문 링크까지 이동한다
@@ -313,9 +331,9 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 | 번호 | 내용 | 추천 | 막히는 작업 |
 |---|---|---|---|
 | 1 | 워커 effort | **결정(2026-12-19): `medium`** | T1 |
-| 2 | 체성분이 들어갈 수 있는 묶음 장비인데 포함 여부를 모를 때의 판정. 평창 건이 해당한다 | `추가 확인`. 단, 첨부 규격서에서 없다고 확인되면 `참고` | T3 |
-| 3 | 후속 공고가 없는 선행 단계를 `추가 확인`에 두는 기간 | 3개월. 후속 공고가 잡힌 42건이 모두 47일 안에 나왔다 | T3 |
-| 4 | 마감 임박 표시 | 7일 이내에 표시만 하고 순서는 바꾸지 않음 | T4 |
+| 2 | 체성분이 들어갈 수 있는 묶음 장비인데 포함 여부를 모를 때의 판정. 평창 건이 해당한다 | **결정(2026-12-19): `참고` 177건의 첨부도 읽음(T2a).** 규격서에 있으면 `직접`, 없으면 `참고`, 읽지 못하면 `추가 확인`(ADR-0029). 평창 규격서에는 체성분 장비가 없어 `참고` | T2, T3 |
+| 3 | 후속 공고가 없는 선행 단계를 `추가 확인`에 두는 기간 | **결정(2026-12-19): 5개월**(ADR-0029) | T3 |
+| 4 | 마감 임박 표시 | **결정(2026-12-19): 7일 이내면 표시하고 `우선 대응` 맨 위로 올림**(ADR-0030) | T4, T5 |
 | 5 | 커밋, push, PR, 병합 | **결정(2026-12-19): 사용자가 코드를 검토하고 지시할 때만 함** | 모든 단계 |
 | 6 | `OPENAI_API_KEY`와 비용 한도 | 키가 없으면 중간 점검 2에 갈 수 없다. 4단계 전까지 `.env`에 넣고, 한도는 T8의 5건 시험 뒤 정함 | T8 |
 | 7 | 제출일 | 중간 점검 2를 제출 가능한 최소 완성본으로 봄 | 전체 일정 |
