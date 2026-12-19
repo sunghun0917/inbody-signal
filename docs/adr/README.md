@@ -38,3 +38,6 @@
 | [0026](0026-seven-tables-daily-collection.md) | DB를 테이블 7개로 줄이고 하루 한 번 수집함 | 승인(세부 열과 수집 시각은 제안) |
 | [0027](0027-openai-models.md) | 작업마다 다른 OpenAI 모델을 씀 | 승인(문서 내용 추출 모델과 추론 강도는 제안) |
 | [0028](0028-fastapi-and-ec2-demo.md) | 메인 서버는 FastAPI로 유지하고 EC2에 띄워 시연함 | 승인(사양과 접속 제한은 제안) |
+| [0029](0029-read-reference-attachments.md) | 참고로 분류한 공고도 첨부를 읽고, 후속 공고는 5개월까지 기다림 | 승인(포함 여부별 처리는 제안) |
+| [0030](0030-urgent-deadline-first.md) | 마감이 7일 이내인 우선 대응 건을 맨 위에 둠 | 승인(세부 순서는 제안) |
+| [0031](0031-store-only-needed-data.md) | 쓰지 않는 원문 데이터는 DB에 저장하지 않음 | 승인(무엇을 빼는지는 제안) |
