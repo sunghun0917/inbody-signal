@@ -1,0 +1,27 @@
+[project]
+name = "inbody-signal-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "psycopg[binary]>=3,<4",
+    "sqlalchemy>=2,<3",
+    "tzdata; sys_platform == 'win32'",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["httpx", "pytest>=8,<9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+dev-mode-dirs = [".", ".."]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
