@@ -73,7 +73,7 @@
 - git 규칙은 `docs/git-convention.md`를 따른다. 커밋, push, PR, 병합은 사용자가 요청했을 때만, 요청한 그 작업에 한해서 한다.
 - 텍스트 파일은 UTF-8(BOM 없음)로 저장한다.
 
-## 워커 (Codex CLI, `gpt-6.2-sol`, effort `low`)
+## 워커 (Codex CLI, `gpt-6.2-sol`, effort `medium`)
 
 Orca 디스패치로 Task ID를 받은 에이전트에만 적용한다.
 
