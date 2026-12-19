@@ -39,9 +39,20 @@ class RawCsvTest(unittest.TestCase):
         features = json.loads((ROOT / "data/processed/features.json").read_text(encoding="utf-8"))["자료"]
         self.assertEqual([f["근거"] for f in features if " ".join(f["근거"].split()) not in text], [])
         self.assertEqual([i["근거"] for a in attached for i in a["정보"] if " ".join(i["근거"].split()) not in text], [])
+        purchases = json.loads((ROOT / "data/processed/g2b-purchases.json").read_bytes())["자료"]
+        integrated = {r["구매건 번호"]: r for r in tables["0"]}
+        for p in purchases:
+            if review := p.get("첨부_확인"):
+                row = integrated[p["구매건_id"]]
+                self.assertEqual(row["첨부 확인"], review["상태"])
+                for evidence in review.get("근거", []):
+                    self.assertIn(evidence["문장"], row["근거 문장"])
+                    self.assertIn(evidence["링크"], row["원문 링크 전체"])
         contract = next(r for r in tables["4"] if r["공고번호"] == "R26BK01454794")
         self.assertEqual((contract["계약금액(원)"], contract["계약일"]), ("24462500", "2026-04-17"))
         self.assertEqual(len(tables["6"]), sum(int(r["첨부 개수"]) for r in tables["2"] + tables["3"]))
+        received = {a["링크"] for a in attached if a.get("바이트") and a.get("형식") != "HTML"}
+        self.assertTrue(all(r["파일 받음"] == "예" for r in tables["6"] if r["첨부 링크"] in received))
 
 
 if __name__ == "__main__":

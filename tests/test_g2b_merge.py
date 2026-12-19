@@ -62,6 +62,39 @@ class G2BMergeTest(unittest.TestCase):
                 purchase = self.purchase_for(number)
                 self.assertEqual((purchase["관련_상태"], purchase["구분"]), (status, category))
 
+    def test_reference_attachment_requires_a_published_source(self):
+        from copy import deepcopy
+        from scripts.g2b_merge import apply_attachment_results
+
+        purchase = deepcopy(self.purchase_for("R25BD00146966"))
+        record = next(r for r in self.records if r["번호"] == "R25BD00146966")
+        document = {key: record[key] for key in ("종류", "번호", "차수")} | {
+            "파일이름": "", "링크": record["첨부"][0]["링크"], "상태": "읽음",
+            "체성분_근거": "1 체성분분석기 InBody970 1 (주) 인바디",
+        }
+        apply_attachment_results([purchase], self.records, [document], date(2026, 12, 18))
+        self.assertEqual((purchase["구분"], purchase["관련_상태"]), ("직접", "있음"))
+        self.assertEqual(purchase["첨부_확인"]["근거"][0]["날짜"], record["날짜"])
+        self.assertEqual(purchase["관련_제품군"][0]["근거_필드"], "첨부")
+        apply_attachment_results([purchase], self.records, [document], date(2024, 12, 31))
+        self.assertEqual((purchase["구분"], purchase["관련_상태"]), ("참고", "확인 필요"))
+        self.assertEqual(purchase["첨부_확인"]["상태"], "확인 불가")
+
+    def test_no_attachments_on_one_stage_does_not_prevent_negative_review(self):
+        from copy import deepcopy
+        from scripts.g2b_merge import ATTACHMENT_KINDS, apply_attachment_results, stage_key
+
+        purchase = deepcopy(self.purchase_for("R26BD00193642"))
+        stages = {stage_key(s) for s in purchase["단계"] if s["종류"] in ATTACHMENT_KINDS}
+        records = [r for r in self.records if stage_key(r) in stages]
+        attachments = [{field: record[field] for field in ("종류", "번호", "차수")} |
+                       {"링크": item["링크"], "상태": "읽음", "체성분_근거": None}
+                       for record in records for item in record["첨부"]]
+        self.assertEqual(len(attachments), 17)
+        self.assertTrue(any(not r["첨부"] for r in records))
+        apply_attachment_results([purchase], records, attachments, date(2026, 12, 18))
+        self.assertEqual(purchase["첨부_확인"]["상태"], "없음")
+
     def test_cheongju_medical_center(self):
         self.assert_linked(("R26DD20694561", "R26BD00199231", "R26BK01427255", "R26BK01448783"))
 
