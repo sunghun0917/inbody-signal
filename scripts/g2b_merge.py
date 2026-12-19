@@ -13,6 +13,9 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = "g2b-records.json"
 PURCHASES = "g2b-purchases.json"
+ATTACHMENTS = "g2b-attachments.json"
+ATTACHMENT_KINDS = {"사전규격", "입찰공고"}
+BODY_COMPOSITION = "체성분(InBody·BWA)"
 APIS = {
     "OrderPlanSttusService": ("발주계획", "orderPlanUntyNo"),
     "HrcspSsstndrdInfoService": ("사전규격", "bfSpecRgstNo"),
@@ -415,7 +418,7 @@ def product_relevance(stages):
     ambiguous_height = re.search(r"공동실험실습관|기초과학연구|디지털측정기기", combined) and "신장계" in combined
     circular = re.search(r"순환식.*(?:체력|종목)|(?:체력|종목).*순환식", combined)
     patterns = (
-        ("체성분(InBody·BWA)", DIRECT.pattern),
+        (BODY_COMPOSITION, DIRECT.pattern),
         ("자동혈압계(BPBIO·KOROT)", r"자동\s*(?:전자)?\s*혈압|전자\s*혈압|혈압\s*자동\s*측정|BPBIO|KOROT"),
         ("신장·체중계(BSM·PUSH)", r"신장\s*체중|체중\s*신장|신장계|신장\s*측정"),
         ("체중계(InBody Dial·H2)", r"(?<!신장)체중계"),
@@ -591,6 +594,65 @@ def build_purchases(records, merged, sources, contract_notices, previous, cutoff
     return purchases
 
 
+def apply_attachment_results(purchases, records, attachments, cutoff):
+    record_index = {stage_key(record): record for record in records}
+    inspected = {(stage_key(row), row["링크"]): row for row in attachments}
+    day = cutoff.isoformat()
+    for purchase in purchases:
+        previous = purchase.pop("첨부_확인", None)
+        if purchase["구분"] == "제외" or (purchase["구분"] == "직접" and previous is None):
+            continue
+        if previous and previous["상태"] == "있음":
+            # build는 이미 승격된 구매도 원본 필드에서 다시 판정한다.
+            stages = [record_index[stage_key(stage)] for stage in purchase["단계"]]
+            purchase["구분"] = "참고"
+            purchase["관련_제품군"], purchase["관련_상태"] = product_relevance(stages)
+        evidence, reasons = [], set()
+        eligible = 0
+        has_published_stage = False
+        for stage in purchase["단계"]:
+            if stage["종류"] not in ATTACHMENT_KINDS:
+                continue
+            identity = stage_key(stage)
+            files = record_index[identity]["첨부"]
+            if not stage["날짜"]:
+                if files:
+                    reasons.add("공개일 확인 불가")
+                continue
+            if stage["날짜"][:10] > day:
+                continue
+            has_published_stage = True
+            eligible += len(files)
+            for item in files:
+                row = inspected.get((identity, item["링크"]))
+                if not row or "체성분_근거" not in row:
+                    reasons.add("첨부 미확인")
+                    continue
+                if row["체성분_근거"]:
+                    evidence.append({field: row[field] for field in
+                                     ("종류", "번호", "차수", "파일이름", "파일이름_출처", "링크") if field in row}
+                                    | {"날짜": stage["날짜"], "문장": row["체성분_근거"]})
+                if row["상태"] != "읽음":
+                    reasons.add(row["상태"])
+                if row.get("일부_읽기_실패"):
+                    reasons.add("압축파일 일부 읽기 실패")
+                if row.get("압축_내부_미확인"):
+                    reasons.add("기존 압축 추출의 내부 파일 읽기 결과 없음")
+        if not eligible:
+            reasons.add("첨부 없음" if has_published_stage else "기준일까지 공개된 사전규격·입찰공고 첨부 없음")
+        if evidence:
+            purchase["첨부_확인"] = {"상태": "있음", "근거": evidence}
+            purchase["구분"] = "직접"
+            purchase["관련_상태"] = "있음"
+            if not any(f["제품군"] == BODY_COMPOSITION for f in purchase["관련_제품군"]):
+                purchase["관련_제품군"].insert(0, {"제품군": BODY_COMPOSITION, "근거_필드": "첨부",
+                                                 "근거": evidence[0]["문장"]})
+        elif reasons:
+            purchase["첨부_확인"] = {"상태": "확인 불가", "이유": sorted(reasons)}
+        else:
+            purchase["첨부_확인"] = {"상태": "없음"}
+
+
 def run(raw, output, cutoff):
     files, merged, sources, conflicts, raw_counts, extracted_counts, contract_notices = collect(raw)
     records = [record(key, merged[key], sources[key], conflicts[key], contract_notices.get(key, ()))
@@ -599,6 +661,9 @@ def run(raw, output, cutoff):
     previous_path = output / PURCHASES
     previous = read_json(previous_path)["자료"] if previous_path.is_file() else []
     purchases = build_purchases(records, merged, sources, contract_notices, previous, cutoff)
+    attachment_path = output / ATTACHMENTS
+    attachments = read_json(attachment_path)["자료"] if attachment_path.is_file() else []
+    apply_attachment_results(purchases, records, attachments, cutoff)
     output.mkdir(parents=True, exist_ok=True)
     for name, description, rows in (
         (RECORDS, "나라장터 4종 API에서 모은 발주계획, 사전규격, 입찰공고, 낙찰, 계약 자료", records),

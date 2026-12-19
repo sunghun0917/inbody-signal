@@ -48,7 +48,7 @@ def entries(value):
 def save(name, rows):
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / name).open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"{name}: {len(rows)}행")
@@ -109,7 +109,8 @@ def integrated(g2b_rows, local_news):
                                  if f["항목"] == name and not f.get("첨부")) for name in FEATURES}
         return row | {"지역": row.get("지역") or places.get(row["기관"]),
                       **{f"특징: {name}": value for name, value in features.items()},
-                      "근거 문장": joined((f"[{f['항목']}] {f['근거']}" for f in found if f["근거"]), " | "),
+                      "근거 문장": joined([row.get("근거 문장"),
+                                         *(f"[{f['항목']}] {f['근거']}" for f in found if f["근거"])], " | "),
                       "원문 링크 전체": joined([*row.get("원문 링크 전체", []), *(s["원문"] for e in events for s in e["단계"]),
                                           *(f["원문"] for f in found)], " | "),
                       "주의": joined([*row.get("주의", []), *(e["주의"] for e in events)], " | ")}
@@ -156,8 +157,10 @@ def main():
     attachments = []
 
     detail = {(r["종류"], r["번호"], r["차수"]): r for r in merged}
-    found = {}
-    for item in json.loads((ROOT / "data/processed/g2b-attachments.json").read_text(encoding="utf-8"))["자료"]:
+    found, received = {}, {}
+    for item in read("g2b-attachments"):
+        if item.get("바이트") and item.get("형식") != "HTML":
+            received[item["링크"]] = item["파일이름"]
         for info in item["정보"]:
             value = info["값"] + (" (해석)" if info["구분"] == "해석" else "")
             found.setdefault((item["구매건_id"], info["항목"]), {})[value] = None
@@ -168,13 +171,18 @@ def main():
                "관련 인바디 제품": ", ".join(f'{f["제품군"]}와 같은 종류' for f in p["관련_제품군"]),
                "관련 상태": p["관련_상태"],
                "결과": p["결과"], "계약금액(원)": p["계약금액"], "업체": ", ".join(p["업체"]), "서류 수": len(stages)}
+        review = p.get("첨부_확인", {})
+        evidence = review.get("근거", [])
+        row["첨부 확인"] = review.get("상태", "")
+        row["첨부 확인 이유"] = joined(review.get("이유", []))
         for name in ("발주계획", "사전규격", "입찰공고", "낙찰", "계약"):
             row[f"{name} 날짜"] = " / ".join(day(s["날짜"]) or "날짜 없음" for s, _ in stages if s["종류"] == name)
         links = [r["원문"] for s, r in stages if s["종류"] in ("입찰공고", "발주계획", "사전규격") and r["원문"]]
         row |= {f"첨부: {name}": " / ".join(found.get((p["구매건_id"], name), ())) for name in FOUND}
         row["진행 단계와 금액"] = steps((s["종류"], s["날짜"], r["금액"], r["금액_종류"], s["연결"]) for s, r in stages)
         rows.append(row | {"링크": links[-1] if links else "", "구매건 번호": p["구매건_id"],
-                           "원문 링크 전체": [r["원문"] for _, r in stages],
+                           "근거 문장": joined((e["문장"] for e in evidence), " | "),
+                           "원문 링크 전체": [r["원문"] for _, r in stages] + [e["링크"] for e in evidence],
                            "주의": [*p["주의"], *(w for _, r in stages for w in r["주의"])]})
     order = list(names.values())
     purchases = sorted(rows, key=lambda r: order.index(r["분류"]))
@@ -193,7 +201,8 @@ def main():
         links = [r[k] for k in (f"specDocFileUrl{i}" for i in range(1, 6)) if r.get(k)]
         label = kind[("사전규격", r["bfSpecRgstNo"], None)]
         attachments += [("사전규격", label, r["rlDminsttNm"], r["prdctClsfcNoNm"], r["bfSpecRgstNo"], "",
-                         "이름 없음(API가 주지 않음)", link, "아니오") for link in links]
+                         received.get(link) or "이름 없음(API가 주지 않음)", link,
+                         "예" if link in received else "아니오") for link in links]
         rows.append({
             "분류": label, "사업명": r["prdctClsfcNoNm"], "수요기관": r["rlDminsttNm"], "발주기관": r["orderInsttNm"],
             "접수일": day(r["rcptDt"]), "의견마감일": day(r["opninRgstClseDt"]), "배정예산(원)": money(r["asignBdgtAmt"]),
@@ -209,7 +218,7 @@ def main():
         for i in range(1, 11):
             if link := r.get(f"ntceSpecDocUrl{i}"):
                 files += 1
-                got = revision == "000" and (LOCAL / number / f"{i}.bin").is_file()
+                got = link in received or (revision == "000" and (LOCAL / number / f"{i}.bin").is_file())
                 attachments.append(("입찰공고", label, r["dminsttNm"], r["bidNtceNm"], number, revision,
                                     r.get(f"ntceSpecFileNm{i}"), link, "예" if got else "아니오"))
         rows.append({
