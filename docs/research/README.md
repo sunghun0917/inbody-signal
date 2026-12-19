@@ -101,6 +101,8 @@
 | R-70 | [인바디 홈페이지 분야별·질환별 활용 자료](inbody-site/usage-evidence.md) | 인바디 | 원문(2026-12-18 확인) | 활용 근거 | 분야별 도입 사례 17건, 질환별 활용 9건. 제조사 자료이며 도입 기관은 대부분 익명이고 발표일·구매 수량·금액이 공개되지 않음 |
 | R-71 | [지방의정포털 Open API 명세](https://clik.nanet.go.kr/potal/guide/resourceCenter.do), [이용 안내](https://clik.nanet.go.kr/potal/guide/openApi.do) | 국회도서관 | 원문(2026-12-19 확인) | 수집 출처 후보 | 광역 17개와 기초 175개 의회의 회의록을 본문 키워드로 검색. 회의일, 회의록 본문, 원본 파일 주소 제공. 인증키당 하루 1,000회, 한 번에 100건. 실제 호출과 이용약관은 확인하지 않음 |
 | R-72 | 지방재정365 세부사업별 세출현황 API([활용 사례](https://github.com/seansble/jeonbuk-budget-dashboard)) | 행정안전부 | 검색(2026-12-19) | 수집 출처 후보 | 세부사업명, 예산현액, 집행일자를 매일 제공한다고 함. 공식 명세를 찾지 못해 근거로 쓰지 않음 |
+| R-73 | [EC2 프리티어 안내](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html) | AWS | 검색 결과 | ADR-0028 | 2025-07-15 이후 만든 계정은 6개월 또는 크레딧(가입 100달러, 추가 최대 100달러)을 다 쓸 때까지. 대상에 `t3.small`, `c7i-flex.large`, `m7i-flex.large` 포함. 그 전에 만든 계정은 `t2.micro`, `t3.micro`만 12개월. 2026-12-19 검색, 원문은 아직 열어 보지 않음 |
+| R-74 | [서울 리전 EC2 요금](https://www.devzero.io/instances/aws/regions/ap-northeast-2) | DevZero | 검색 결과 | ADR-0028 | `m7i-flex.large`(2 vCPU, 8GB) 시간당 약 0.118달러. AWS 공식 요금표가 아니고 2026-12-19에 검색 결과로만 봄 |
 
 ## 수집 데이터 정의
 
