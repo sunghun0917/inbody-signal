@@ -36,7 +36,7 @@
 | T2 | 저장한 나라장터 원본을 DB에 넣고 구매 건으로 묶기 | `api/` | T1 | 없음 |
 | T3 | 판정 규칙과 설명·근거 문장 | `api/` | T1 | 없음 |
 | T4 | 목록, 시그널 상세, 근거 상세, 수집 이력 화면 | `web/` | T1 | 없음 |
-| T5 | 판정 저장, 조회 API, 화면 연결 | `api/`, `web/` | T2~T4 | 없음 |
+| T5 | 판정 저장, 추천 제품, 조회 API, 화면 연결 | `api/`, `web/` | T2~T4 | 없음 |
 | T6 | 나라장터 실제 수집, 하루 한 번 실행 | `api/` | T5 | `DATA_GO_KR_KEY` (있음) |
 | T7 | 웹 검색으로 찾고 원문 확인 | `api/` | T5 | `PERPLEXITY_API_KEY` (있음) |
 | T8 | 문서에서 사실과 근거 문장 뽑기 | `ai/` | T1 | `OPENAI_API_KEY` (**없음**) |
@@ -73,7 +73,7 @@
 ### 명령
 
 ```text
-uv run python -m app.cli ingest --saved <폴더>              저장한 원본을 DB에 넣음 (T2)
+uv run python -m app.cli ingest --saved <폴더> [--until YYYY-MM-DD]  저장한 원본을 DB에 넣음. until은 그날까지 나온 자료만 (T2)
 uv run python -m app.cli judge --mode 재생 --as-of 2026-11-10  기준일로 판정 (T5)
 uv run python -m app.cli judge --mode 현재                    지금 시각으로 판정 (T5)
 uv run python -m app.cli collect --source 나라장터            실제 수집 (T6, T7)
@@ -123,10 +123,13 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 |---|---|
 | `GET /api/signals?mode=재생&as_of=2026-11-10` | `mode`, `as_of`, `counts`, `items` |
 | `GET /api/signals/{event_id}?mode=&as_of=` | 시그널 하나의 전체 내용 |
-| `GET /api/judgment-dates` | 판정이 저장된 모드와 기준일 목록 |
-| `GET /api/collection-runs?limit=20` | 출처별 실행 상태, 시각, 신규·변경·중복·실패 건수, 오류 |
+| `GET /api/judgment-dates` | `items[] {mode, as_of}`. 판정이 저장된 모드와 기준일 |
+| `GET /api/collection-runs?limit=20` | `items[] {id, source, from_saved, status, new_count, changed_count, duplicate_count, failed_count, error, started_at, finished_at}` |
+| `POST /api/collection-runs` | 수집 버튼(ADR-0033). 본문은 `{mode, as_of}`. 재생이면 기준일까지의 저장본을 넣고 그 기준일로 다시 판정한다. 202와 `{run_ids[]}`를 주고, 이미 실행 중이면 409를 준다. 현재 모드의 실제 수집은 T6에서 연결하고 그 전에는 501을 준다 |
 
 **목록의 한 줄:** `event_id`, `result`, `category`, `direction`, `title`, `org_name`, `region`, `stage`, `published_at`, `deadline {label, at, time_known, urgent}`, `budget`, `summary`, `missing[]`, `top_evidence {text, source}`, `evidence_count`, `source_name`, `source_url`
+
+`evidence_count`는 원문에서 확인한 `＋`와 `－`만 센다. `？`는 넣지 않는다.
 
 **상세:** 목록의 값에 아래를 더한다.
 
@@ -159,7 +162,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 - **만들 파일:** `api/app/services/ingest.py`, `api/app/repositories/{documents,events,runs}.py`, `api/tests/test_ingest.py`
 - 묶기는 `scripts/g2b_merge.py`를 쓴다. 첨부 규격의 값은 `g2b-attachments.json`, `g2b-attachments-ai.json`에서 가져온다.
-- 필요 없는 데이터는 넣지 않는다(ADR-0031). 첨부 글과 근거 문장의 NUL 문자는 PostgreSQL에 넣을 수 없어 지운다.
+- 필요 없는 데이터는 넣지 않는다(ADR-0031, ADR-0034). 첨부 글과 근거 문장의 NUL 문자는 PostgreSQL에 넣을 수 없어 지운다.
 - 이미 뽑아 둔 548개 값은 `ai_result`에 넣고 `model`은 `기존 추출`로 적는다.
 - 첨부마다 읽기 상태와 체성분 장비 근거를 `document.attachments`에 남긴다.
 - `stage`에는 연결한 번호와 함께, 그 번호가 처음 공개된 때를 알 수 있게 `link_basis`를 남긴다.
@@ -169,7 +172,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 국립암센터 구매가 사건 1개, 단계 4개(발주계획, 사전규격, 입찰공고 2개)로 저장된다
 - [ ] 평창 구매의 발주계획, 사전규격, 입찰공고 2개가 한 사건에 있다
 - [ ] 저장된 문서에 전화번호와 이메일 형식이 없다
-- [ ] `제외` 구매와 조건·서약서의 글이 DB에 없고, `직접`·`참고` 구매의 나머지 첨부 글은 `body`에 있다
+- [ ] `제외` 구매와 조건·서약서의 글이 DB에 없고, `직접` 구매의 나머지 첨부 글은 `body`에 있다. `참고` 구매는 `body`가 비어 있고 첨부 확인 결과와 근거가 남아 있다
 - [ ] 나라장터 구매 사건은 315건, 문서는 716건이다
 - [ ] 내용이 바뀐 자료를 넣으면 새 버전이 추가되고 이전 버전은 남는다
 
@@ -203,6 +206,8 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 ### T4. 화면
 
 - **만들 파일:** `web/` 전체, `docker-compose.yml`에 `web` 추가
+- 목록 위에 수집 버튼을 둔다. 누르면 막아 두고 2초마다 실행 상태를 확인한 뒤, 끝나면 건수를 보여 주고 목록을 다시 불러온다.
+- 해석 영역의 ＋/－/？ 칸은 근거가 있는 것만 표시한다.
 - 목록 순서는 서버가 준 순서를 그대로 쓰고, `deadline.urgent`가 참이면 "마감 임박"을 표시한다.
 - 주소: `/`, `/signals/:id`, `/signals/:id/evidence/:no`, `/runs`
 - 시안과 같게 만들되 시안에 빠졌던 것을 함께 넣는다: 모든 시그널의 구매 단계, ＋/－/？ 근거, 발주·수요기관과 사용 시설 구분, 참가 조건 확인 필요, 같은 기관의 구매 이력, 현재와 재생 전환, 수요 감소, 수집 결과
@@ -216,12 +221,14 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 ### T5. 판정 저장과 조회 API
 
-- **만들 파일:** `api/app/services/{judging,signals}.py`, `api/app/repositories/judgments.py`, `api/app/routers/{signals,runs}.py`, `api/app/schemas/signals.py`, `api/tests/test_api.py`
+- **만들 파일:** `api/app/services/{judging,signals,products}.py`, `api/app/repositories/judgments.py`, `api/app/routers/{signals,runs}.py`, `api/app/schemas/signals.py`, `api/tests/test_api.py`
 
 완료 조건
 - [ ] 2026-11-10 재생 목록에 국립암센터가 `우선 대응`으로 나오고, 응답 전체에 `R26BK01834287`과 `R26BK01859128`이 없다
 - [ ] `우선 대응`은 마감 7일 이내(빠른 순)가 맨 위이고, 나머지는 발주계획 → 사전규격 → 입찰공고 순이다. 기준 시각에서 정확히 7일 남은 건은 임박이고, 1초라도 더 남으면 아니다. 발주 예정 월만 있는 건은 임박이 아니다
 - [ ] 같은 판정을 다시 실행해도 행이 늘지 않는다
+- [ ] 체성분 장비 구매에 관련 제품이 나오고, 원문 규격과 제품 사양을 비교해 확인한 항목과 확인하지 못한 항목을 나눠 보여 준다(FR-106). 원문에 규격이 없으면 특정 모델이 맞는다고 쓰지 않는다
+- [ ] 2026-11-08까지만 넣은 DB에서 수집 버튼을 누르면 국립암센터가 목록에 나타나고, 다시 누르면 신규가 0건이다
 - [ ] 현재 판정과 재생 판정의 목록과 건수가 섞이지 않는다
 - [ ] 브라우저에서 목록 → 상세 → 근거 → 원문 링크까지 이동한다
 
@@ -259,6 +266,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 완료 조건
 - [ ] 원문에 없는 근거 문장이 든 응답을 넣으면 그 항목이 버려진다
 - [ ] 같은 입력을 다시 넣으면 API를 부르지 않는다
+- [ ] 국립암센터 사전규격 첨부에서 수량 `1 SET`을 뽑는다. 기존 추출은 이 값을 놓쳤다
 - [ ] 정한 비용 한도에 이르면 호출을 멈추고 이유를 남긴다
 - [ ] 실제 문서 5건의 결과, 토큰 수, 비용을 보고한다. **5건 뒤 멈추고 비용 한도를 승인받는다**
 
@@ -281,10 +289,12 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 - **만들 파일:** `ai/inbody_ai/{cases,compare}.py`, `api/app/services/similar.py`, 테스트, `docker-compose.yml`에 `qdrant`와 `neo4j` 추가
 - 과거 사례로 나라장터 구매와 `agreement-cases.json`, `usage-evidence.json`을 쓴다. 웹 사례는 이 작업에서 `기존 자료`로 DB에 넣는다.
+- 모든 자료를 색인하지 않는다. 지역 건강증진 35건과 병원 15건을 짧은 사례 글로 만들어 색인한다(ADR-0032).
 - 로컬 JSON 저장소를 두 프로세스가 열지 않도록 색인도 `api` 프로세스에서 실행한다.
 - **약속:** `search(query: str, limit: int) -> list[int]`는 사건 번호만, `compare(target, cases) -> list[Comparison]`은 공통점과 차이점을 준다.
 
 완료 조건
+- [ ] 색인한 사건이 ADR-0032의 조건과 같고, 다시 실행해도 건수가 같다
 - [ ] 기준일 뒤의 사례, 같은 사건, DB에 없는 번호는 결과에서 빠진다
 - [ ] 건네지 않은 사건 번호가 든 문장은 버려진다
 - [ ] 12개월이 지나지 않은 사례는 `관찰 중`, 계약을 못 찾은 사례는 `확인 안 됨`이고 － 근거가 되지 않는다
@@ -316,8 +326,8 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
    | 작업 | 브랜치 |
    |---|---|
-   | T1 | `feat/api/db-foundation` |
-   | T2 | `feat/api/saved-ingest` |
+   | T1 | `feat/data/db-foundation` |
+   | T2 | `feat/data/saved-ingest` |
    | T3 | `feat/signal/judgment-rules` |
    | T4 | `feat/web/signal-screens` |
 
@@ -343,6 +353,6 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 ## 이번에 만들지 않는 것
 
-로그인, 권한, 배포 자동화, 화면의 수집 버튼, 담당자 메모, 사업과 구매의 연결, 지방의회 회의록 수집, 대시보드. PPT는 중간 점검 2 뒤에 따로 계획한다.
+로그인, 권한, 배포 자동화, 담당자 메모, 사업과 구매의 연결, 지방의회 회의록 수집, 대시보드. PPT는 중간 점검 2 뒤에 따로 계획한다.
 
 지방의회 회의록은 `CLIK_API_KEY`를 신청해 심사 중이다(2026-12-19). 승인되면 중간 점검 2 뒤에 추가할지 사용자가 정한다.
