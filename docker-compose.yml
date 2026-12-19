@@ -36,5 +36,13 @@ services:
       postgres:
         condition: service_healthy
 
+  web:
+    build:
+      context: ./web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:80"
+    depends_on:
+      - api
+
 volumes:
   postgres_data:

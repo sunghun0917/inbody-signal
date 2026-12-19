@@ -1,13 +1,21 @@
-# web
+# InBody Signal KR 웹
 
-영업 담당자가 시그널을 보고 다음 조치를 정하는 화면. React, TypeScript, Vite를 쓴다.
+시그널 목록, 시그널 상세, 근거 상세, 수집 이력을 제공한다. 모드와 기준일은 주소에 유지된다.
 
-**상태: 아직 코드가 없다.** 실행 방법은 코드가 생기고 실제로 실행해 본 뒤 적는다.
+```sh
+npm ci
+npm run dev
+npm run build
+npm test
+```
 
-| 화면 | 내용 |
-|---|---|
-| 시그널 목록 | 판정별 목록, 기준일, 최근 수집 결과 |
-| 시그널 상세 | 사실과 해석, ＋/－ 근거, 과거 유사 사례, 관련 제품과 기관, 다음 조치 |
+`web/`에서 실행한다. 개발 서버는 `http://127.0.0.1:5173`에서 열리고 `/api/` 요청을 로컬 API 포트 8000에 전달한다. 포트를 바꾸려면 `WEB_PORT`와 `API_PORT`를 사용한다.
 
-- 작업 규칙: [AGENTS.md](AGENTS.md)
-- 화면 요구사항: [요구사항](../docs/requirements/requirements.md) 6장
+Compose는 저장소 루트에서 실행한다. nginx가 `/api/` 요청을 `api:8000`으로 전달한다.
+
+```sh
+docker compose up -d --build
+```
+
+- [작업 규칙](AGENTS.md)
+- [화면 요구사항 6장](../docs/requirements/requirements.md)
