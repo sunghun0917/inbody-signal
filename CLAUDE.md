@@ -23,7 +23,9 @@ orca orchestration worker-start --environment local --agent codex --model gpt-6.
 
 ## git
 
-커밋, push, PR은 코디네이터만 하며, 사용자가 요청했을 때만 한다.
+커밋, push, PR, 병합은 코디네이터만 하며, 사용자가 요청했을 때만 한다.
+
+워커 작업이 끝나면 커밋하지 않은 상태로 두고 멈춘다. 코디네이터가 검토한 결과와 바뀐 파일을 보고하고, 사용자가 코드를 검토한 뒤 다시 지시하면 그때 지시한 단계까지만 한다. 커밋하라는 말을 push나 병합까지 허락한 것으로 보지 않는다.
 
 - 브랜치·worktree 만들기: `git-branch-naming`
 - 커밋: `git-commit`
