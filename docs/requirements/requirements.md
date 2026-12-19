@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.14 |
+| 문서 버전 | v0.15 |
 | 작성일 | 2026-12-19 |
-| 이전 버전 | [v0.13](archive/requirements-v0.13.md), [v0.12](archive/requirements-v0.12.md), [v0.11](archive/requirements-v0.11.md), [v0.10](archive/requirements-v0.10.md), [v0.9](archive/requirements-v0.9.md), [v0.8](archive/requirements-v0.8.md), [v0.7](archive/requirements-v0.7.md), [v0.6 미국](archive/requirements-v0.6.md), [v0.5](archive/requirements-v0.5.md), [v0.4](archive/requirements-v0.4.md), [v0.3 국내](archive/requirements-v0.3.md), [v0.2](archive/requirements-v0.2.md), [v0.1](archive/requirements-v0.1.md), [사용자가 쓴 v0.7 초안](archive/kr-v0.7-draft-by-user.md) |
+| 이전 버전 | [v0.14](archive/requirements-v0.14.md), [v0.13](archive/requirements-v0.13.md), [v0.12](archive/requirements-v0.12.md), [v0.11](archive/requirements-v0.11.md), [v0.10](archive/requirements-v0.10.md), [v0.9](archive/requirements-v0.9.md), [v0.8](archive/requirements-v0.8.md), [v0.7](archive/requirements-v0.7.md), [v0.6 미국](archive/requirements-v0.6.md), [v0.5](archive/requirements-v0.5.md), [v0.4](archive/requirements-v0.4.md), [v0.3 국내](archive/requirements-v0.3.md), [v0.2](archive/requirements-v0.2.md), [v0.1](archive/requirements-v0.1.md), [사용자가 쓴 v0.7 초안](archive/kr-v0.7-draft-by-user.md) |
 | 관련 문서 | [버전 관리](README.md), [ADR](../adr/README.md), [근거 확인](../research/kr-v0.7-source-check.md), [수집 정의](../research/public-data-api/data-sources.json), [근거 판정 설계안](../plans/evidence-judgment.md) |
 | 문서 상태 | MVP 요구사항 초안 |
 | 서비스명 | InBody Signal KR (가칭) |
@@ -16,6 +16,7 @@
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.15 | 2026-12-19 | 마감이 지난 `참고`도 5개월까지만 목록에 둠([ADR-0035](../adr/0035-reference-five-month-limit.md)) |
 | v0.14 | 2026-12-19 | 화면에 수집 버튼 추가([ADR-0033](../adr/0033-collect-button.md)). 과거 사례 색인을 시연 사례와 맞는 것으로 좁힘([ADR-0032](../adr/0032-poc-fit-index.md)) |
 | v0.13 | 2026-12-19 | `우선 대응`에서 마감 7일 이내인 건을 맨 위로 올림([ADR-0030](../adr/0030-urgent-deadline-first.md)). `참고` 공고의 첨부도 읽고, 후속 공고는 5개월까지 기다림([ADR-0029](../adr/0029-read-reference-attachments.md)) |
 | v0.12 | 2026-12-19 | DB를 테이블 7개로 줄이고 하루 한 번 자동 수집([ADR-0026](../adr/0026-seven-tables-daily-collection.md)). 자동 수집을 P0으로 올리고, 담당자 검토 기록과 사업-구매 연결은 나중으로 미룸. 같은 건은 공식 번호나 원문에 적힌 연결로만 묶음([ADR-0025](../adr/0025-explicit-links-only.md)) |
@@ -29,7 +30,7 @@
 | v0.4 | 2026-12-17 | 미국 공공의료기관 및 군 중심으로 변경 |
 | v0.1~v0.3 | 2026-12-16~17 | 국내 공공시장 기준 |
 
-표기: **[확정]** 사용자가 정함 · **[제안]** 검토 필요 · **[확인 필요]** 원문이나 실행으로 확인하지 못함 · **[수정]** 사용자 초안에서 바꾼 항목 · **[v0.8]** ~ **[v0.14]** 그 버전에서 바꾼 항목. FR 세 자리 번호는 이어 쓰고, DS와 BR은 v0.7 기준으로 해석한다. `R-00`은 [자료 목록](../research/README.md)의 번호다. 미국 PoC 결과는 국내 데이터의 검증으로 쓰지 않는다.
+표기: **[확정]** 사용자가 정함 · **[제안]** 검토 필요 · **[확인 필요]** 원문이나 실행으로 확인하지 못함 · **[수정]** 사용자 초안에서 바꾼 항목 · **[v0.8]** ~ **[v0.15]** 그 버전에서 바꾼 항목. FR 세 자리 번호는 이어 쓰고, DS와 BR은 v0.7 기준으로 해석한다. `R-00`은 [자료 목록](../research/README.md)의 번호다. 미국 PoC 결과는 국내 데이터의 검증으로 쓰지 않는다.
 
 ## 1. 서비스 범위
 
@@ -300,7 +301,7 @@ P0은 첫 버전, P1은 그다음, P2는 후속 확장이다. 나라장터 4종�
 - 우선순위와 구매 단계, 공고 상태, 담당자 검토 상태는 서로 다른 값이다.
 - `우선 대응` 안의 정렬: 마감이 7일 이내인 건을 "마감 임박"으로 표시하고 맨 위에 둔다. [확정, v0.13] 임박한 건끼리는 마감이 빠른 순, 나머지는 `발주계획 → 사전규격 → 입찰공고` 순이다(ADR-0005, ADR-0030). 임박은 입찰 마감과 사전규격 의견 마감에만 쓴다. 발주 예정 월은 마감이 아니다. 판정은 바뀌지 않는다. [제안, v0.13]
 - `추가 확인` 안의 정렬: 5.3의 근거 수준이 `활동 확인 → 간접 → 시장`인 순, 같으면 최신순. [제안, v0.8]
-- 발주 예정 월 말일이나 의견 마감에서 5개월이 지나도 후속 단계가 없으면 판정하지 않고 "진행 확인 안 됨"으로 둔다(ADR-0029). [확정, v0.13]
+- 발주 예정 월 말일이나 의견 마감에서 5개월이 지나도 후속 단계가 없으면 판정하지 않고 "진행 확인 안 됨"으로 둔다(ADR-0029). [확정, v0.13] 체성분 장비가 아닌 `참고`에도 같은 기간을 쓴다(ADR-0035). [확정, v0.15]
 - 기한이 없는 자료는 무조건 활성 처리하지 않는다. 마감 경과는 KST 기준으로 계산하고, 날짜만 확인되는 경우 시각 미확인을 표시한다.
 - 정정·재공고·취소·낙찰 정보가 확인되면 관련 원본의 버전과 시점을 비교해 다시 판단한다. 다른 기관이나 다른 회계연도의 신규 구매 건에는 종료 상태를 전파하지 않는다.
 

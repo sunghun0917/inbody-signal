@@ -44,3 +44,5 @@
 | [0032](0032-poc-fit-index.md) | LightRAG에는 시연 사례와 맞는 과거 사례만 색인함 | 승인(고르는 기준은 제안) |
 | [0033](0033-collect-button.md) | 화면에 수집 버튼을 넣음 | 승인(버튼의 동작은 제안) |
 | [0034](0034-reference-attachment-values-only.md) | 참고 구매의 첨부는 글 전체 대신 필요한 값만 저장함 | 승인(남기는 값의 목록은 제안) |
+| [0035](0035-reference-five-month-limit.md) | 마감이 지난 참고도 5개월까지만 보여줌 | 승인 |
+| [0036](0036-product-photos-outside-git.md) | 제품 사진은 git에 올리지 않음 | 승인(보관 위치와 옮기는 방법은 제안) |

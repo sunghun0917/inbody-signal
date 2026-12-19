@@ -3,7 +3,7 @@
 - 상태: 검토 대기
 - 날짜: 2026-12-19
 - 실행 방법: Orca 오케스트레이션. 코디네이터(Claude)가 지시서를 쓰고 Codex 워커가 구현한다
-- 기준 문서: [요구사항 v0.13](../requirements/requirements.md), [DB 설계](db-design.md), [판정 순서](judgment-rules.md), [근거 판정 설계](evidence-judgment.md), [확정 화면 시안](https://claude.ai/artifact/Mr43CQpxb7xdgjXcr6SSTV)
+- 기준 문서: [요구사항 v0.15](../requirements/requirements.md), [DB 설계](db-design.md), [판정 순서](judgment-rules.md), [근거 판정 설계](evidence-judgment.md), [확정 화면 시안](https://claude.ai/artifact/Mr43CQpxb7xdgjXcr6SSTV)
 
 **목표:** 공개 자료를 수집해 시그널로 묶고, 규칙으로 판정한 이유와 근거를 화면에서 확인하는 PoC를 만든다.
 
@@ -197,7 +197,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 국립암센터, 2026-12-19: 구매 이력, 판정 비움
 - [ ] 강원테크노파크 혈압계와 철원군 장비, 2026-11-10: `참고`
 - [ ] 평창, 2026-11-10: `참고`. 규격서에 체성분 장비가 없다
-- [ ] 선행 단계 기한 뒤 5개월째 날은 `추가 확인`, 그다음 날은 `진행 확인 안 됨`
+- [ ] 선행 단계 기한 뒤 5개월째 날은 `추가 확인`, 그다음 날은 `진행 확인 안 됨`. `참고`도 5개월째 날까지만 `참고`로 둔다(ADR-0035)
 - [ ] 원본의 취소공고 4건은 `진행 확인 안 됨`이고 판정이 비어 있다
 - [ ] 예산·수량이 없는 원문은 값을 만들지 않고 `missing`에 넣는다
 - [ ] 사례표 208건과 비교해 같은 건수와 다른 건의 목록을 보고한다. 다르다고 사례표를 고치지 않는다
@@ -211,7 +211,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - 목록 순서는 서버가 준 순서를 그대로 쓰고, `deadline.urgent`가 참이면 "마감 임박"을 표시한다.
 - 주소: `/`, `/signals/:id`, `/signals/:id/evidence/:no`, `/runs`
 - 시안과 같게 만들되 시안에 빠졌던 것을 함께 넣는다: 모든 시그널의 구매 단계, ＋/－/？ 근거, 발주·수요기관과 사용 시설 구분, 참가 조건 확인 필요, 같은 기관의 구매 이력, 현재와 재생 전환, 수요 감소, 수집 결과
-- 글꼴과 제품 사진은 저장소 파일이나 `product.image_url`로 불러온다.
+- 글꼴은 저장소 파일로, 제품 사진은 `web/public/products/`에서 불러온다. 사진은 git에 올리지 않는다(ADR-0036).
 
 완료 조건
 - [ ] `npm run build`와 `npm test`가 통과한다
@@ -316,6 +316,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] EC2에서 웹 포트만 열려 있다
 - [ ] 로컬에서 만든 DB와 LightRAG 색인을 옮겨, 서버에서 다시 색인하지 않고 실행된다
 - [ ] 도메인으로 접속된다
+- [ ] 제품 사진을 서버에 따로 복사해 화면에 나온다(ADR-0036)
 - [ ] 약 2일 운영한 뒤 서버, 디스크, 고정 IP를 지우는 순서가 안내서에 있다(ADR-0028)
 - [ ] 7분 시연 순서를 실제로 해 보고 걸린 시간을 적는다
 
