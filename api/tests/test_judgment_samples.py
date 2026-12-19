@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.judge import Case, Fact, StageDoc, judge
+from app.services.judge import Case, Fact, StageDoc, _last_waiting_day, judge
 from test_judge import KST, at
 
 
@@ -160,6 +160,22 @@ def test_real_closed_bid_includes_confirmed_contract(procurement):
     result = judge(case, at("2026-12-19"))
     assert (result.category, result.result) == ("구매 이력", None)
     assert any(item["항목"] == "종료 단계" and item["문서"] == contract.document_id for item in result.evidence)
+
+
+@pytest.mark.parametrize(("key", "deadline_day", "last_day", "next_day"), [
+    ("사전규격-1490793", "2024-09-23", "2025-02-23 23:59:59", "2025-02-24"),
+    ("발주계획-R26DD20528598", "2026-03-31", "2026-08-31 23:59:59", "2026-09-01"),
+])
+def test_real_reference_stages_expire_after_five_calendar_months(procurement, key, deadline_day, last_day, next_day):
+    case = procurement_case(procurement, key)
+    doc, = case.docs
+    assert case.scope == "참고" and doc.deadline.date().isoformat() == deadline_day
+    assert judge(case, doc.visible_at).result == "참고"
+    assert judge(case, at(last_day)).result == "참고"
+    result = judge(case, at(next_day))
+    assert (result.category, result.result) == ("진행 확인 안 됨", None)
+    assert "5개월" in result.reason
+    assert judge(replace(case, docs=(replace(doc, deadline=None),)), at(next_day)).result == "참고"
 
 
 @pytest.mark.parametrize("number", ["R26BK01309057", "R26BK01831368", "R26BK01833725", "R26BK01904448"])
@@ -349,12 +365,23 @@ def test_sample_table_comparison(procurement, web):
     for key, difference in different.items():
         print(*key, *difference, sep=" | ")
     print("제외 자료", ", ".join(f"{key} ({day})" for key, day in unavailable) or "없음")
-    # 5개월 경계 1건과 보관된 웹 근거 차이 6건을 기록한다.
+    expired_references = {
+        "사전규격-1385085", "사전규격-1389217", "사전규격-1392142",
+        "사전규격-1393626", "사전규격-1396559", "사전규격-1402593",
+    }
+    # 기존 경계 1건과 웹 근거 6건에 ADR-0035 적용 사례 6건이 더해진다.
     assert {key for key, _ in different} == {
         "발주계획-R26DD20603489",
         "C-03", "C-05", "C-07", "C-19", "C-63", "C-66",
-    }
-    assert (matches, len(different), len(unavailable)) == (194, 7, 7)
+    } | expired_references
+    assert (matches, len(different), len(unavailable)) == (188, 13, 7)
     assert different[("발주계획-R26DD20603489", "2026-12-18")][:2] == (
         "추가 확인", "판정하지 않음(진행 확인 안 됨)",
     )
+    for key in expired_references:
+        assert different[(key, "2026-12-18")][:2] == ("참고", "판정하지 않음(진행 확인 안 됨)")
+        case = procurement_case(procurement, key)
+        as_of = at("2026-12-18 23:59:59")
+        result = judge(case, as_of)
+        doc = next(doc for doc in case.docs if doc.document_id == result.document_id)
+        assert doc.kind == "사전규격" and doc.deadline and _last_waiting_day(doc.deadline) < as_of.date()

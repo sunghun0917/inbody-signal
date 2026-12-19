@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from .judgment_text import describe
 
 
-RULE_VERSION = "2026-12-19"
+RULE_VERSION = "2026-12-19.2"
 KST = ZoneInfo("Asia/Seoul")
 STAGE_ORDER = ("소식", "협약", "예산", "발주계획", "사전규격", "입찰공고", "낙찰", "계약", "설치")
 PURCHASE_STAGES = {"발주계획", "사전규격", "입찰공고"}
@@ -72,6 +72,7 @@ class Judgment:
     rule_version: str
     stages: list[dict]
     missing: list[str]
+    document_id: int
 
 
 def _chronology(doc):
@@ -211,14 +212,14 @@ def _decide(case, doc, facts, conflict, completion, deadline, elapsed, opening, 
         if deadline is None and opening is not None and opening <= as_of:
             return "구매 이력", None, "opened"
     if doc.kind in PURCHASE_STAGES:
+        if doc.kind != "입찰공고" and elapsed and as_of.date() > _last_waiting_day(deadline):
+            return "진행 확인 안 됨", None, "expired"
         if case.scope == "참고" or (case.scope == "직접" and NON_COMPOSITION.search(item) and not direct):
             return "구매 진행", "참고", "related"
         if deadline is None:
             return "구매 진행", "추가 확인", "deadline"
         if doc.kind != "입찰공고" and elapsed:
-            if as_of.date() <= _last_waiting_day(deadline):
-                return "구매 진행", "추가 확인", "waiting"
-            return "진행 확인 안 됨", None, "expired"
+            return "구매 진행", "추가 확인", "waiting"
         if case.scope != "직접" or not direct or not institution:
             return "구매 진행", "추가 확인", "incomplete"
         if PROPOSAL.search(doc.title + " " + change):
@@ -293,4 +294,4 @@ def judge(case: Case, as_of: datetime) -> Judgment | None:
         completion if reason_code == "complete" else None,
     )
     return Judgment(category, result, direction, summary, reason, evidence, [], [],
-                    next_actions, RULE_VERSION, stages, missing)
+                    next_actions, RULE_VERSION, stages, missing, doc.document_id)
