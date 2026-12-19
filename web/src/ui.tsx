@@ -29,6 +29,7 @@ export function Loading() {
 
 export function Deadline({ value }: { value: Signal['deadline'] }) {
   if (!value) return <>확인 필요</>
+  if (value.label === '발주 예정' && value.at) return <>발주 예정 {showDate(value.at).slice(0, 7)}</>
   return <>
     {value.label && <>{value.label} </>}{showDate(value.at, value.time_known)}
     {!value.time_known && <> · 시각 미확인</>}

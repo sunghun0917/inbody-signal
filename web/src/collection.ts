@@ -35,7 +35,7 @@ export function useCollection() {
       const label = error instanceof ApiError
         ? ({ 409: '이미 수집 중입니다.', 501: '실제 수집이 아직 연결되지 않았습니다.' } as Record<number, string>)[error.status]
         : undefined
-      setCollection({ ...pending, error: [label, errorText(error)].filter(Boolean).join(' ') })
+      setCollection({ ...pending, error: [...new Set([label, errorText(error)].filter(Boolean))].join(' ') })
     }
   }
 

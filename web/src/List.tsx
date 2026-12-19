@@ -49,9 +49,10 @@ export default function List({ scope, query, collector }: {
           return <article key={result} className={'overview-card ' + tone(result)}>
             <span className="badge">{result} {count(result)}건</span>
             {result === '우선 대응' ? <>
-              <h2>{first?.title ?? '우선 대응 시그널 없음'}</h2>
+              <h2>{first ? showValue(first.title, '제목 확인 필요') : '우선 대응 시그널 없음'}</h2>
               {first && <>
-                <p>{first.stage && <>{first.stage}<br /></>}
+                <p>{first.org_name && <>{first.org_name}<br /></>}
+                  {first.stage && <>{first.stage}<br /></>}
                   {first.budget != null && <>예산 {money(first.budget)}<br /></>}
                   {first.deadline && <Deadline value={first.deadline} />}
                 </p>
@@ -61,7 +62,7 @@ export default function List({ scope, query, collector }: {
               <h2>{cardTitles[result]}</h2>
               <button className="button white" type="button" onClick={() => choose(result)}>{count(result)}건 보기 ↓</button>
               {!!signals.length && <ul>{signals.slice(0, 3).map(signal => <li key={signal.event_id}>
-                <PageLink to={'/signals/' + signal.event_id}>{signal.title}</PageLink>
+                <PageLink to={'/signals/' + signal.event_id}>{showValue(signal.title, '제목 확인 필요')}</PageLink>
               </li>)}</ul>}
             </>}
           </article>
@@ -113,7 +114,7 @@ export default function List({ scope, query, collector }: {
                   {signal.direction === '감소' && <span className="badge reference">수요 감소</span>}
                   {selected?.runs && selected.baseline && !selected.baseline.has(signal.event_id) && <span className="badge review">새로 수집</span>}
                 </td>
-                <td data-label="시그널"><PageLink className="signal-title" to={'/signals/' + signal.event_id}>{signal.title}</PageLink>
+                <td data-label="시그널"><PageLink className="signal-title" to={'/signals/' + signal.event_id}>{showValue(signal.title, '제목 확인 필요')}</PageLink>
                   <small>{showValue(signal.category)}{signal.budget != null ? ' · ' + money(signal.budget) : ''}</small>
                   <p>{showValue(signal.summary)}</p>
                 </td>

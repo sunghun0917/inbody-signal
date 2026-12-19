@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useParams } from 'react-router'
 import { httpUrl, money, showDate, showValue, useRequest, type Evidence, type SignalDetail } from './api'
 import { Breadcrumb, Deadline, Facts, Loading, Notice, Original, PageLink, TextList, tone } from './ui'
@@ -11,6 +12,16 @@ const signs = [
 function signOf(evidence: Evidence) {
   const sign = evidence.sign?.normalize('NFKC')
   return sign === '+' ? '＋' : sign === '-' || sign === '−' ? '－' : '？'
+}
+
+function interpretationLines(sign: string, evidence: Evidence[]) {
+  if (sign === '？') return evidence.map(item => showValue(item.item))
+  const demand = evidence.find(item => item.item === '수요기관' && item.content)
+  const buyer = demand && evidence.find(item => item.item === '발주기관' && item.content === demand.content)
+  return evidence.filter(item => item !== buyer).map(item => {
+    const label = buyer && item === demand ? '수요·발주기관' : showValue(item.item)
+    return item.content ? label + ': ' + item.content : label
+  })
 }
 
 const signalPath = (id: number) => '/signals/' + id
@@ -49,7 +60,7 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
           <div>
             <div className="badges"><span className="badge">{signal.result}</span>
               {signal.direction === '감소' && <span className="badge">수요 감소</span>}</div>
-            <h1>{signal.title}</h1>
+            <h1>{showValue(signal.title, '제목 확인 필요')}</h1>
             <p>{[signal.category, signal.stage, signal.org_name, signal.region].filter(Boolean).join(' · ')}</p>
           </div>
           <Original url={signal.source_url} className="button white" />
@@ -74,7 +85,7 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
             {reasons.length > 0 && <div className="sign-grid">
               {reasons.map(({ sign, label, evidence }) => <div key={sign} data-sign={sign}>
                 <h3>{sign} {label}</h3>
-                <ul>{evidence.map(item => <li key={item.no}>{showValue(item.content ?? item.item)}</li>)}</ul>
+                <ul>{interpretationLines(sign, evidence).map((line, index) => <li key={index}>{line}</li>)}</ul>
               </div>)}
             </div>}
           </div>
@@ -98,7 +109,7 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
               <td data-label="제목">{showValue(entry.title)}</td><td data-label="날짜">{showDate(entry.date)}</td>
               <td data-label="금액">{money(entry.amount)}</td><td data-label="출처"><Original url={entry.url} /></td>
             </tr>)}</tbody>
-          </table></div> : <p>구매 이력 없음</p>}
+          </table></div> : <p>수집한 자료에서 찾은 구매 이력이 없습니다</p>}
         </section>
         <section>
           <h2>비슷한 사례</h2>
@@ -136,16 +147,28 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
         <section className="panel">
           <h2>관련 제품</h2>
           {signal.products.length ? <ul className="products">{signal.products.map(product => {
-            const image = httpUrl(product.image_url)
+            const image = product.image_url && /^\/products\/\d+\.png$/.test(product.image_url) ? product.image_url : null
+            const matched = [product.matched].flat().filter((item): item is string => Boolean(item))
+            const unknown = [product.unknown].flat().filter(Boolean)
             return <li key={product.id}>
               {image && <img src={image} alt="" onError={event => { event.currentTarget.hidden = true }} />}
               <div><h3>{product.name}</h3>
                 {product.category && <p>{product.category}</p>}
-                <p>일치 항목 {showValue(product.matched)}<br />확인 필요 {showValue(product.unknown)}</p>
+                {matched.length > 0 && <>
+                  <p>일치 항목</p>
+                  <ul className="product-matches">{matched.map(item => {
+                    const bands = item.startsWith('주파수 ') ? item.split('·') : []
+                    return <li key={item}>{bands.length > 1 ? bands.map((band, index) => <Fragment key={index}>
+                      <span className="frequency-band">{band}{index < bands.length - 1 && '·'}</span>
+                      {index < bands.length - 1 && <wbr />}
+                    </Fragment>) : item}</li>
+                  })}</ul>
+                </>}
+                {unknown.length > 0 && <p>확인 필요 {showValue(product.unknown)}</p>}
                 {httpUrl(product.url) && <Original url={product.url}>제품 정보</Original>}
               </div>
             </li>
-          })}</ul> : <p>확인된 관련 제품 없음</p>}
+          })}</ul> : <p>추천 제품 확인 필요</p>}
         </section>
       </aside>
     </div>
@@ -161,7 +184,7 @@ function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; conf
     <section className={'hero ' + tone(signal.result)}>
       <div className="wrap hero-inner evidence-hero">
         <Breadcrumb eventId={signal.event_id} current={'근거 ' + (index + 1)} />
-        <p>{signal.title} · 근거 {index + 1}/{confirmed.length}</p>
+        <p>{showValue(signal.title, '제목 확인 필요')} · 근거 {index + 1}/{confirmed.length}</p>
         <h1>{showValue(evidence.item)}{evidence.content && ' · ' + evidence.content}</h1>
       </div>
     </section>
@@ -178,7 +201,8 @@ function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; conf
         </div>
         {evidence.fields.length ? <table className="field-table" aria-label="원문 항목"><tbody>
           {evidence.fields.map((field, index) => <tr key={index} className={field.highlighted ? 'highlighted' : undefined}>
-            <th scope="row">{field.label}</th><td>{showValue(field.value)}</td>
+            <th scope="row">{field.label}</th>
+            <td>{field.label === '예산' && typeof field.value !== 'boolean' ? money(field.value) : showValue(field.value)}</td>
           </tr>)}
         </tbody></table> : <p className="quotation">표시할 원문 항목 없음</p>}
       </section>
