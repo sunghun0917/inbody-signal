@@ -9,7 +9,7 @@
 
 ## 결정
 - 코디네이터: Claude Opus 5.5, effort `medium`. 요구사항, 설계, 작업 분할, 검토를 맡는다.
-- 워커: Codex CLI `gpt-6.2-sol`, effort `high`. 구현만 맡는다.
+- 워커: Codex CLI `gpt-6.2-sol`, effort `medium`(2026-12-19 사용자가 정함. 처음에는 `high`, 이유 확인 필요). 구현만 맡는다.
 - ponytail은 양쪽에서, superpowers는 Claude에서만 쓴다.
 - 공통 규칙은 `AGENTS.md`, 코디네이터 규칙은 `CLAUDE.md`에 둔다.
 

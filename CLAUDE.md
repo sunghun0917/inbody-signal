@@ -15,7 +15,7 @@
 세션마다 처음 한 번 `orca skills get orchestration`으로 지침을 읽고 그 절차를 따른다. 모델과 effort는 항상 명시한다.
 
 ```text
-orca orchestration worker-start --environment local --agent codex --model gpt-6.2-sol --effort low --worktree current --spec-file <지시서 경로>
+orca orchestration worker-start --environment local --agent codex --model gpt-6.2-sol --effort medium --worktree current --spec-file <지시서 경로>
 ```
 
 - 서로 독립된 작업만 동시에 맡긴다. 같은 파일을 고치는 작업은 순서대로 진행한다.
