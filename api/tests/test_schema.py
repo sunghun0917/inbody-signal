@@ -73,7 +73,8 @@ def test_init_db_updates_products_without_duplicates(test_engine):
     source = catalog["products"]
     first = source[0]
     with test_engine.begin() as conn:
-        conn.execute(Product.__table__.update().where(Product.id == first["id"]).values(name="이전 제품명"))
+        conn.execute(Product.__table__.update().where(Product.id == first["id"])
+                     .values(name="이전 제품명", spec=first["specifications"]))
 
     init_db(test_engine)
     init_db(test_engine)
@@ -82,7 +83,9 @@ def test_init_db_updates_products_without_duplicates(test_engine):
         assert set(conn.scalars(select(Product.id))) == {row["id"] for row in source}
         row = conn.execute(select(Product.__table__).where(Product.id == first["id"])).one()
         assert row.name == first["name"]
-        assert row.spec == first["specifications"]
+        assert row.spec == first["specifications"] | {
+            "features": first["features"], "result_reports": first["result_reports"],
+        }
         assert row.image_url == first["images"]["thumbnail_large"]
 
 

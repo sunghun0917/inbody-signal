@@ -1,16 +1,18 @@
 import argparse
-from datetime import date
+from datetime import date, datetime
 import json
 from pathlib import Path
 
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
-from app.core.config import ROOT
+from app.core.config import KST, ROOT
 from app.core.db import engine
 from app.models.tables import Base, Product
 from app.services.ingest import ingest_saved
+from app.services.judging import judgment_time, save_judgments
 
 
 def init_db(bind: Engine):
@@ -22,7 +24,10 @@ def init_db(bind: Engine):
             "name": row["name"],
             "category": categories[row["category_code"]],
             "summary": row["summary"],
-            "spec": row["specifications"],
+            "spec": (row["specifications"] or {}) | {
+                "features": row.get("features") or [],
+                "result_reports": row.get("result_reports") or [],
+            },
             "url": row["links"]["product_detail"],
             "image_url": row["images"]["thumbnail_large"],
         }
@@ -53,6 +58,13 @@ def _ingest(args):
     return int(any(run["failed_count"] for run in result.values()))
 
 
+def _judge(args):
+    as_of = judgment_time(args.as_of)
+    with Session(engine) as session, session.begin():
+        counts = save_judgments(session, args.mode, as_of)
+    print(json.dumps({"mode": args.mode, "as_of": as_of.isoformat(), "counts": counts}, ensure_ascii=False, indent=2))
+
+
 def _ingest_date(value):
     try:
         parsed = date.fromisoformat(value)
@@ -71,7 +83,16 @@ def main():
     ingest.add_argument("--saved", type=Path, required=True, help="저장한 data 구조의 폴더")
     ingest.add_argument("--until", type=_ingest_date, help="이 날짜까지 공개된 자료만 적재 (한국 시각)")
     ingest.set_defaults(run=_ingest)
+    judge = commands.add_parser("judge", help="기준 시각의 판정을 저장")
+    judge.add_argument("--mode", choices=("재생", "현재"), required=True)
+    judge.add_argument("--as-of", type=_ingest_date)
+    judge.set_defaults(run=_judge)
     args = parser.parse_args()
+    if args.run is _judge:
+        if args.mode == "재생" and (args.as_of is None or args.as_of > datetime.now(KST).date()):
+            judge.error("재생은 오늘까지의 기준일을 --as-of로 지정하세요.")
+        if args.mode == "현재" and args.as_of is not None:
+            judge.error("현재 판정은 명령을 실행한 시각을 사용합니다.")
     try:
         exit_code = args.run(args)
         if exit_code:

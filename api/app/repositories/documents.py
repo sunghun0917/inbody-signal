@@ -4,6 +4,13 @@ from sqlalchemy.dialects.postgresql import insert
 from app.models.tables import AiResult, Document
 
 
+def document_extractions(session, document_ids):
+    rows = session.scalars(select(AiResult).where(
+        AiResult.document_id.in_(document_ids), AiResult.task == "내용 추출", AiResult.status == "성공",
+    ).order_by(AiResult.created_at, AiResult.id))
+    return {row.document_id: row.result.get("뽑은 내용", []) for row in rows}
+
+
 def save_document(session, key, content_hash, fields, run, corrected_at):
     versions = session.scalars(select(Document).where(Document.key == key)).all()
     for version in versions:

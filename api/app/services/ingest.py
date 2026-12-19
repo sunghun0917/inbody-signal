@@ -389,7 +389,8 @@ def start_run(until: date | None = None, *, bind: Engine = engine) -> int:
         return runs.start_saved_run(session, SOURCE, until)
 
 
-def ingest_saved(saved: Path, until: date | None = None, *, run_id: int | None = None, bind: Engine = engine) -> dict:
+def ingest_saved(saved: Path, until: date | None = None, *, run_id: int | None = None, bind: Engine = engine,
+                 before_finish=None) -> dict:
     """저장한 나라장터 자료를 넣고 출처별 실행 번호와 건수를 반환한다."""
     if run_id is None:
         run_id = start_run(until, bind=bind)
@@ -405,6 +406,8 @@ def ingest_saved(saved: Path, until: date | None = None, *, run_id: int | None =
             if until is not None and until.isoformat() != cutoff:
                 raise ValueError("미리 만든 실행의 기준일과 다릅니다.")
             _ingest(session, Path(saved), date.fromisoformat(cutoff) if cutoff else None, run, counts, errors, warnings)
+            if before_finish is not None:
+                before_finish(session)
             result = runs.finish_run(run, counts, errors)
     except BaseException as exc:
         # 문서 트랜잭션이 롤백된 뒤 별도 트랜잭션으로 실행을 닫는다.
