@@ -121,11 +121,12 @@ erDiagram
         judgment_category category "구분"
         judgment_result result "판정"
         demand_direction direction "수요 방향"
+        text summary "시그널 설명"
         text reason "판정 이유"
         jsonb evidence "판정 근거"
         jsonb products "추천 제품"
         jsonb similar_cases "비슷한 과거 사례"
-        text next_action "다음 할 일"
+        jsonb next_actions "다음 할 일 목록"
         timestamptz created_at "저장 시각"
     }
     product["product (인바디 제품)"] {
@@ -262,11 +263,12 @@ AI에 보낸 요청과 받은 결과를 저장한다. 문서에서 뽑은 내용
 | `category` | judgment_category |  | 예 | 자료 구분: `구매 진행`, `구매 이력`, `수요 가능성`, `진행 확인 안 됨`, `걸러냄` |
 | `result` | judgment_result |  |  | `구매 진행`과 `수요 가능성`에만 있음: `우선 대응`, `추가 확인`, `참고` |
 | `direction` | demand_direction |  | 예 | 수요 방향: `증가`, `감소`, `모름` |
+| `summary` | text |  | 예 | 어떤 시그널인지 원문에서 확인한 사실로만 쓴 설명. 기준일마다 달라질 수 있어 `event`가 아니라 여기에 둠 |
 | `reason` | text |  | 예 | 판정 이유 |
-| `evidence` | jsonb |  | 예 | ＋, －, ？ 근거와 문서 번호 |
+| `evidence` | jsonb |  | 예 | 근거 목록. 하나마다 `부호`(＋, －, ？), `항목`, `내용`, `문서`, `근거 문장`, `위치`, `영향`(판정에 준 영향)을 넣음. `？`는 원문에 없는 내용이라 `문서`, `근거 문장`, `위치`를 비움 |
 | `products` | jsonb |  | 예 | 제품 번호와 추천 이유 |
 | `similar_cases` | jsonb |  | 예 | 과거 사건 번호, 공통점, 차이점 |
-| `next_action` | text |  |  | 담당자가 할 일 |
+| `next_actions` | jsonb |  | 예 | 담당자가 할 일을 순서대로 담은 목록 |
 | `created_at` | timestamptz |  | 예 | 저장 시각 |
 
 ### 7. `product`: 인바디 제품
@@ -318,6 +320,8 @@ AI에 보낸 요청과 받은 결과를 저장한다. 문서에서 뽑은 내용
 - 추천 제품은 규칙이 문서의 규격과 `product.spec`을 비교해 고른다. 확인한 규격과 확인하지 못한 규격을 나눠 적는다.
 - 과거 사례는 LightRAG로 찾고 날짜, 금액, 구매 결과는 DB에서 확인한다. 기준일보다 뒤의 사례와 같은 사건은 뺀다. 비슷한 사례가 있어도 판정은 바뀌지 않는다.
 - JSON에 넣는 문서, 사건, 제품 번호가 실제로 있는지는 저장하는 코드가 확인한다.
+- `summary`와 근거의 `영향`은 AI가 새로 쓰지 않는다. 규칙이 뽑은 값을 정해진 문장 틀에 채워 만든다. [제안]
+- `＋`와 `－` 근거에는 `문서`와 `근거 문장`이 모두 있어야 한다. 저장하는 코드가 확인한다.
 - 현재 판정은 결과나 이유가 바뀌었을 때만 새 행을 추가한다.
 
 ### 날짜와 개인정보
@@ -552,30 +556,41 @@ AI에 보낸 요청과 받은 결과를 저장한다. 문서에서 뽑은 내용
 | `category` | 구매 진행 | 구매 이력 | 예시 |
 | `result` | 우선 대응 | 비움 | 예시 |
 | `direction` | 증가 | 모름 | 예시 |
+| `summary` | 충청남도 계룡시 보건소가 체성분분석기 1대를 사는 입찰을 공고했다. 배정예산은 2,600만 원이고 입찰은 2026-04-15 10:00에 마감한다. | 충청남도 계룡시 보건소가 체성분분석기를 샀다. 2026-04-17에 24,462,500원으로 계약했다. | 예시 |
 | `reason` | 체성분분석기 구매, 수요기관, 입찰 마감이 확인되고 기준일에 입찰이 열려 있음 | 2026-04-17 계약이 확인돼 이미 끝난 구매임 | 예시 |
 | `evidence` | 아래 JSON | 아래 JSON | 예시 |
 | `products` | 아래 JSON | [] | 예시 |
 | `similar_cases` | 아래 JSON | [] | 예시 |
-| `next_action` | 나머지 규격과 충남 지역 제한 등 참가 자격 확인 | 납품된 제조사와 모델, 사용 현황 확인 | 예시 |
+| `next_actions` | ["나머지 규격 확인", "충남 지역 제한 등 참가 자격 확인"] | ["납품된 제조사와 모델 확인", "사용 현황 확인"] | 예시 |
 | `created_at` | 2026-12-17 09:10:00 | 2026-12-17 09:10:00 | 예시 |
 
-1행의 `evidence`
+1행의 `evidence`. `근거 문장`은 실제 원문이고 나머지는 예시다.
 
 ```json
 [
   {
     "부호": "＋",
+    "항목": "품목",
     "내용": "체성분분석기 1대 구매 공고",
-    "문서": 2
+    "문서": 2,
+    "근거 문장": "체성분분석기 1대 ※ 세부내역 규격서 참조",
+    "위치": "본문",
+    "영향": "품목에 체성분분석기가 적혀 있어 우선 대응의 품목 조건을 채움"
   },
   {
     "부호": "＋",
+    "항목": "배정예산",
     "내용": "배정예산 2,600만 원",
-    "문서": 2
+    "문서": 2,
+    "근거 문장": "asignBdgtAmt: 26000000",
+    "위치": "API 응답의 asignBdgtAmt 항목",
+    "영향": "예산이 정해져 있어 구매가 진행될 가능성을 높임"
   },
   {
     "부호": "？",
-    "내용": "지금 쓰는 장비는 원문에 없음"
+    "항목": "지금 쓰는 장비",
+    "내용": "지금 쓰는 장비는 원문에 없음",
+    "영향": "신규인지 교체인지 확인해야 함"
   }
 ]
 ```
@@ -616,7 +631,9 @@ AI에 보낸 요청과 받은 결과를 저장한다. 문서에서 뽑은 내용
 [
   {
     "부호": "？",
-    "내용": "납품된 제조사와 모델은 원문에 없음"
+    "항목": "납품 제품",
+    "내용": "납품된 제조사와 모델은 원문에 없음",
+    "영향": "어느 회사 제품인지 단정할 수 없음"
   }
 ]
 ```
@@ -746,11 +763,12 @@ CREATE TABLE judgment (
   category judgment_category NOT NULL,
   result judgment_result,
   direction demand_direction NOT NULL,
+  summary text NOT NULL,
   reason text NOT NULL,
   evidence jsonb NOT NULL DEFAULT '[]',
   products jsonb NOT NULL DEFAULT '[]',
   similar_cases jsonb NOT NULL DEFAULT '[]',
-  next_action text,
+  next_actions jsonb NOT NULL DEFAULT '[]',
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (event_id, mode, as_of, rule_version),
   CHECK ((result IS NOT NULL) = (category IN ('구매 진행', '수요 가능성')))
