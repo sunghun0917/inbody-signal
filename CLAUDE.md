@@ -46,3 +46,23 @@ orca orchestration worker-start --environment local --agent codex --model gpt-6.
 - 시그널 데이터는 표본을 골라 원문과 직접 대조한다.
 - 수정이 필요하면 같은 워커에게 구체적인 근거와 함께 돌려보낸다.
 - 에이전트의 결과를 사용자가 검토해 고친 사례는 `docs/ai-review-log.md`에 남긴다. 발표에서 설명해야 하는 항목이다.
+
+## task-observer
+
+(task-observer activation block — template of v3.15.0)
+원문을 이 프로젝트에 맞게 줄여 옮겼다.
+
+코디네이터만 쓴다. Codex 워커와 서브에이전트는 이 스킬을 실행하거나 기록하지 않고, 발견한 점은 완료 보고에 적는다.
+
+- 세션의 첫 도구 호출 전, 대화가 압축된 직후, 계획을 쓰기 전에 `task-observer` 스킬을 부르고 그 안의 Session Start Protocol을 실행한다. 첫 호출에 아래 명령을 함께 넣는다.
+
+  ```bash
+  ls "$HOME/.task-observer/inbody-signal/skill-observations"
+  bash "$CLAUDE_CONFIG_DIR/skills/task-observer/scripts/skill-load.sh" "$HOME/.task-observer/inbody-signal" task-observer
+  ```
+
+- 기록 폴더는 `$HOME/.task-observer/inbody-signal`이다. 저장소나 worktree 안에 만들지 않는다.
+- 작업 하나를 마칠 때마다 이번 세션의 기록을 확인해 `skill-observations/checkpoints.log`에 한 줄로 남기고, 답변에도 무엇을 기록했는지 한 줄로 알린다.
+- 인증키, 개인정보, 수집한 원문은 기록하지 않는다.
+- 스킬과 규칙 파일은 제안만 하고, 사용자가 승인한 뒤에 고친다.
+- 스킬을 찾을 수 없으면 첫 답변에서 알린다.
