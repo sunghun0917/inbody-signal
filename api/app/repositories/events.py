@@ -1,10 +1,29 @@
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.models.tables import Document, Event, Stage
 
 
 UNDATED_OFFICIAL_PREFIX = "후보: 공식 번호 "
+
+
+def visible_stages(session, as_of, event_ids=None):
+    versions = select(
+        Document.id,
+        func.row_number().over(
+            partition_by=Document.key, order_by=(Document.visible_at.desc(), Document.id.desc()),
+        ).label("version"),
+    ).where(Document.visible_at <= as_of, or_(Document.published_at.is_(None), Document.published_at <= as_of)).subquery()
+    statement = (
+        select(Event, Stage, Document).join(Stage, Stage.event_id == Event.id)
+        .join(Document, Stage.document_id == Document.id)
+        .join(versions, versions.c.id == Document.id)
+        .where(versions.c.version == 1, or_(Stage.occurred_at.is_(None), Stage.occurred_at <= as_of))
+        .order_by(Event.id, Stage.id)
+    )
+    if event_ids is not None:
+        statement = statement.where(Event.id.in_(event_ids))
+    return session.execute(statement).all()
 
 
 def purchase_stages(session):
