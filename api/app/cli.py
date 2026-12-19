@@ -1,5 +1,7 @@
 import argparse
+from datetime import date
 import json
+from pathlib import Path
 
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.dialects.postgresql import insert
@@ -8,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import ROOT
 from app.core.db import engine
 from app.models.tables import Base, Product
+from app.services.ingest import ingest_saved
 
 
 def init_db(bind: Engine):
@@ -44,13 +47,35 @@ def init_db(bind: Engine):
             ))
 
 
+def _ingest(args):
+    result = ingest_saved(args.saved, args.until)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return int(any(run["failed_count"] for run in result.values()))
+
+
+def _ingest_date(value):
+    try:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("날짜를 YYYY-MM-DD 형식으로 입력하세요.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="InBody Signal KR 관리 명령")
     commands = parser.add_subparsers(required=True)
     commands.add_parser("init-db", help="DB 초기화 및 제품 자료 갱신").set_defaults(run=lambda args: init_db(engine))
+    ingest = commands.add_parser("ingest", help="저장한 나라장터 자료 적재")
+    ingest.add_argument("--saved", type=Path, required=True, help="저장한 data 구조의 폴더")
+    ingest.add_argument("--until", type=_ingest_date, help="이 날짜까지 공개된 자료만 적재 (한국 시각)")
+    ingest.set_defaults(run=_ingest)
     args = parser.parse_args()
     try:
-        args.run(args)
+        exit_code = args.run(args)
+        if exit_code:
+            parser.exit(exit_code)
     except SQLAlchemyError as exc:
         sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", None)
         detail = type(exc).__name__
