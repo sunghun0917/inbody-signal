@@ -1,41 +1,32 @@
-import { Fragment } from 'react'
+import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
-import { httpUrl, money, showDate, showValue, useRequest, type Evidence, type SignalDetail } from './api'
-import { Breadcrumb, Deadline, Facts, Loading, Notice, Original, PageLink, TextList, tone } from './ui'
+import { budgetLabel, isNews, money, showDate, showValue, useRequest, type Evidence, type Scope, type SignalDetail } from './api'
+import { Breadcrumb, Deadline, Facts, Loading, Notice, Original, PageLink, purchaseValue, TextList, tone } from './ui'
 
-const signs = [
-  ['＋', '가능성을 높이는 근거'],
-  ['－', '가능성을 낮추는 근거'],
-  ['？', '확인이 필요한 근거'],
-] as const
+const signs = {
+  '＋': { label: '긍정 요인', className: 'plus' },
+  '－': { label: '제약 요인', className: 'minus' },
+  '？': { label: '확인 필요', className: 'ask' },
+}
 
 function signOf(evidence: Evidence) {
   const sign = evidence.sign?.normalize('NFKC')
   return sign === '+' ? '＋' : sign === '-' || sign === '−' ? '－' : '？'
 }
 
-function interpretationLines(sign: string, evidence: Evidence[]) {
-  if (sign === '？') return evidence.map(item => showValue(item.item))
-  const demand = evidence.find(item => item.item === '수요기관' && item.content)
-  const buyer = demand && evidence.find(item => item.item === '발주기관' && item.content === demand.content)
-  return evidence.filter(item => item !== buyer).map(item => {
-    const label = buyer && item === demand ? '수요·발주기관' : showValue(item.item)
-    return item.content ? label + ': ' + item.content : label
-  })
-}
-
 const signalPath = (id: number) => '/signals/' + id
 const evidencePath = (id: number, no: number) => signalPath(id) + '/evidence/' + no
 
-export default function SignalPage({ query, revision }: { query: string; revision: number }) {
+export default function SignalPage({ scope, query, revision }: { scope: Scope; query: string; revision: number }) {
   const { id, no } = useParams()
   const { data, error, retry } = useRequest<SignalDetail>('/api/signals/' + encodeURIComponent(id ?? '') + query, revision)
   if (error || !data) return <div className="wrap page">
     <Breadcrumb current={no ? '근거 상세' : '시그널 상세'} />
     {error ? <Notice message={error.message} retry={retry} /> : <Loading />}
   </div>
-  const confirmed = data.evidence.filter(item => signOf(item) !== '？')
-  if (no === undefined) return <Detail signal={data} confirmed={confirmed} />
+  const evidence = Object.keys(signs).flatMap(sign => data.evidence.filter(item => signOf(item) === sign))
+  const confirmed = evidence.filter(item => signOf(item) !== '？')
+  if (no === undefined) return <Detail signal={data} evidence={evidence} confirmed={confirmed} asOf={scope.as_of} />
   const index = confirmed.findIndex(item => String(item.no) === no)
   if (index >= 0) return <EvidencePage signal={data} confirmed={confirmed} index={index} />
   const exists = data.evidence.some(item => String(item.no) === no)
@@ -45,75 +36,106 @@ export default function SignalPage({ query, revision }: { query: string; revisio
   </div>
 }
 
-function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Evidence[] }) {
+function Detail({ signal, evidence, confirmed, asOf }: {
+  signal: SignalDetail; evidence: Evidence[]; confirmed: Evidence[]; asOf: string
+}) {
   const org = signal.organizations
-  const reasons = signs.map(([sign, label]) => ({
-    sign,
-    label,
-    evidence: signal.evidence.filter(item => signOf(item) === sign),
-  })).filter(group => group.evidence.length > 0)
-  const news = signal.kind === '사업' || signal.kind === '정책'
+  const news = isNews(signal)
+  const reference = signal.result === '참고'
+  const facts: [string, ReactNode][] = news ? [
+    [signal.kind === '정책' ? '발표 기관' : '시행 기관', showValue(signal.org_name)],
+    ...(['대상', '일정', '설치장소·사용부서'].flatMap((item): [string, ReactNode][] => {
+      const value = confirmed.find(entry => entry.item === item)?.content
+      return value ? [[item === '설치장소·사용부서' ? '장소' : item, value]] : []
+    })),
+  ] : [
+    ...(org?.buyer && org.buyer === org.demand
+      ? [['발주·수요기관', org.buyer] as [string, ReactNode]]
+      : [['발주기관', purchaseValue(showValue(org?.buyer))], ['수요기관', purchaseValue(showValue(org?.demand))]] as [string, ReactNode][]),
+    ['사용 시설', purchaseValue(showValue(org?.facility))],
+    [budgetLabel(signal.evidence), <>{purchaseValue(money(signal.budget))}{signal.budget_bundle && <small>묶음 전체</small>}</>],
+    [signal.deadline?.label || '마감', <Deadline value={signal.deadline} asOf={asOf} labeled={false} />],
+  ]
+
   return <>
-    <section className={'hero ' + tone(signal.result)}>
+    <section className="hero">
       <div className="wrap hero-inner">
         <Breadcrumb current="시그널 상세" />
         <div className="hero-lead">
           <div>
-            <div className="badges"><span className="badge">{signal.result}</span>
-              {signal.direction === '감소' && <span className="badge">수요 감소</span>}
-              {signal.ai_failed && <span className="badge">AI 분석 실패</span>}</div>
+            <div className="badges">
+              <span className={'badge ' + tone(signal.result)}>{signal.result}</span>
+              {signal.category && <span className="badge line">{signal.category}</span>}
+              {signal.stage && <span className="badge line">{signal.stage}</span>}
+              {signal.direction === '감소' && <span className="badge reference">수요 감소</span>}
+              {signal.ai_failed && <span className="badge reference">AI 분석 실패</span>}
+            </div>
             <h1>{showValue(signal.title, '제목 확인 필요')}</h1>
-            <p>{[signal.category, signal.stage, signal.org_name, signal.region].filter(Boolean).join(' · ')}</p>
+            <p className="org">{[signal.org_name, signal.region].filter(Boolean).join(' · ')}</p>
           </div>
-          <Original url={signal.source_url} className="button white" />
+          <Original url={signal.source_url} className="button outline" />
         </div>
-        <Facts items={[
-          ['발주기관', showValue(org?.buyer)], ['수요기관', showValue(org?.demand)], ['사용 시설', showValue(org?.facility)],
-          ['마감', <Deadline value={signal.deadline} />], ['예산', money(signal.budget)],
-          ['발표일', showDate(signal.published_at)], ['출처', showValue(signal.source_name)],
-        ]} />
+        <Facts items={[...facts, ['발표일', showDate(signal.published_at)], ['출처', showValue(signal.source_name)]]} />
       </div>
     </section>
-    <div className="wrap detail-layout">
-      <div className="detail-main">
-        <section>
-          <h2>어떤 시그널인가요?</h2>
+    <div className="wrap detail">
+      <div className="lead-grid">
+        <section className="card">
+          <h2>사업 개요</h2>
           <p className="summary">{showValue(signal.summary)}</p>
-        </section>
-        <section>
-          <h2 className="marked blue-mark">영업 관점의 해석</h2>
-          <div className="interpretation">
-            <p>{showValue(signal.reason)}</p>
-            {reasons.length > 0 && <div className="sign-grid">
-              {reasons.map(({ sign, label, evidence }) => <div key={sign} data-sign={sign}>
-                <h3>{sign} {label}</h3>
-                <ul>{interpretationLines(sign, evidence).map((line, index) => <li key={index}>{line}</li>)}</ul>
-              </div>)}
-            </div>}
+          <div className="reading">
+            <h2>영업 해석</h2>
+            <p className="summary">{showValue(signal.reason)}</p>
           </div>
         </section>
-        <section>
-          <h2 className="marked">원문에서 확인한 근거 {confirmed.length}개</h2>
-          {confirmed.length ? <ol className="evidence-list">{confirmed.map((item, index) => <li key={item.no}>
-            <PageLink to={evidencePath(signal.event_id, item.no)}>
-              <span className="evidence-number">{index + 1}</span>
-              <span><strong>{signOf(item)} {showValue(item.item)}{item.content && ' · ' + item.content}</strong>
-                <small>{showValue(item.source?.title)} · {showDate(item.source?.published_at)}</small></span>
-              <span className="arrow" aria-hidden="true">→</span>
-            </PageLink>
-          </li>)}</ol> : <p>근거 없음</p>}
+        <section className={'card next ' + tone(signal.result) + '-next'}>
+          <h2>다음 조치</h2>
+          <TextList items={signal.next_actions} empty="다음 조치 확인 필요" ordered />
         </section>
-        <section>
-          <h2>같은 기관의 구매 이력</h2>
+      </div>
+
+      {!news && <Stages signal={signal} news={false} />}
+
+      <section className="card">
+        <h2>{reference ? (news ? '원문에서 확인한 사실' : '공고에서 확인한 사실') : '판단 근거: 원문에서 확인한 사실'} {confirmed.length}개</h2>
+        {reference && !news && <p className="muted">체성분 장비 구매 근거가 확인되지 않은 공고입니다.</p>}
+        {evidence.length ? <table className="responsive-table reasons">
+          <thead><tr>{!reference && <th scope="col">구분</th>}<th scope="col">항목</th><th scope="col">내용</th><th scope="col">근거</th></tr></thead>
+          <tbody>{evidence.map(item => {
+            const sign = signOf(item)
+            const unknown = sign === '？'
+            const names = item.item === '품목' ? item.content?.split(', ') ?? [] : []
+            const content = names.length >= 5
+              ? (names.find(name => /체지방측정기|체성분분석기/.test(name)) ?? names[0]) + ' 외 ' + (names.length - 1) + '종'
+              : showValue(item.content)
+            return <tr key={item.no} className={unknown ? undefined : 'go'}>
+              {!reference && <td data-label="구분"><span className={'sign ' + signs[sign].className}>{sign} {signs[sign].label}</span></td>}
+              <td data-label="항목">{showValue(item.item)}</td>
+              <td data-label="내용" className={unknown ? 'unknown' : undefined}>{unknown ? '원문에서 확인되지 않음' : content}</td>
+              <td data-label="근거">{!unknown && <PageLink to={evidencePath(signal.event_id, item.no)}>
+                근거 보기<span className="sr-only"> · {showValue(item.item)}</span> <span aria-hidden="true">→</span>
+              </PageLink>}</td>
+            </tr>
+          })}</tbody>
+        </table> : <p>근거 없음</p>}
+      </section>
+
+      {news && <Stages signal={signal} news />}
+
+      <Products signal={signal} confirmed={confirmed} news={news} />
+
+      <div className="half-grid">
+        <section className="card">
+          <h2>기관별 구매 이력</h2>
           {signal.purchase_history.length ? <div className="table-region"><table className="responsive-table">
             <thead><tr><th scope="col">제목</th><th scope="col">날짜</th><th scope="col">금액</th><th scope="col">출처</th></tr></thead>
             <tbody>{signal.purchase_history.map((entry, index) => <tr key={index}>
               <td data-label="제목">{showValue(entry.title)}</td><td data-label="날짜">{showDate(entry.date)}</td>
               <td data-label="금액">{money(entry.amount)}</td><td data-label="출처"><Original url={entry.url} /></td>
             </tr>)}</tbody>
-          </table></div> : <p>수집한 자료에서 찾은 구매 이력이 없습니다</p>}
+          </table></div> : <p className="muted">수집한 자료에서 찾은 구매 이력이 없습니다</p>}
         </section>
-        <section>
+        <section className="card">
           <h2>비슷한 사례</h2>
           {signal.similar_cases.length ? <ul className="case-list">{signal.similar_cases.map(entry => <li key={entry.event_id}>
             <h3>{showValue(entry.org)} · {showDate(entry.date)}</h3>
@@ -121,64 +143,96 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
               ['구분', showValue(entry.kind)], ['금액', money(entry.amount)], ['결과', showValue(entry.outcome)],
               ['공통점', showValue(entry.common)], ['차이점', showValue(entry.difference)], ['출처', <Original url={entry.url} />],
             ]} />
-          </li>)}</ul> : <p>비슷한 사례 없음</p>}
+          </li>)}</ul> : <p className="muted">비슷한 사례 없음</p>}
         </section>
       </div>
-      <aside className="detail-side">
-        <section className="panel next">
-          <h2>다음 조치</h2>
-          <TextList items={signal.next_actions} empty="다음 조치 확인 필요" ordered />
-        </section>
-        <section className="panel needs">
-          <h2>확인 필요</h2>
-          <TextList items={signal.missing} empty="서버가 제공한 확인 항목 없음" />
-        </section>
-        <section className="panel">
-          <h2>{news ? '관련 소식' : '구매 단계'}</h2>
-          {signal.stages.length ? <ol className="stages">
-            {signal.stages.map((stage, index) => <li key={index} className={stage.link_status === '후보' ? 'candidate' : undefined}>
-              <strong>{news ? stage.title || stage.kind : stage.kind}</strong>
-              {stage.link_status === '후보' && <span className="badge reference">
-                {news ? '같은 건일 수 있는 자료' : '같은 구매일 수 있음'}
-              </span>}
-              <small>{showDate(stage.occurred_at, stage.time_known)}{!stage.time_known && ' · 시각 미확인'}</small>
-              {stage.number && <small>{stage.number}</small>}
-              {stage.link_basis && <p>{stage.link_basis}</p>}
-              <Original url={stage.url} />
-            </li>)}
-          </ol> : <p>{news ? '확인된 관련 소식 없음' : '확인된 구매 단계 없음'}</p>}
-        </section>
-        <section className="panel">
-          <h2>관련 제품</h2>
-          {signal.products.length ? <ul className="products">{signal.products.map(product => {
-            const image = product.image_url && /^\/products\/\d+\.png$/.test(product.image_url) ? product.image_url : null
-            const matched = [product.matched].flat().filter((item): item is string => Boolean(item))
-            const unknown = [product.unknown].flat().filter(Boolean)
-            return <li key={product.id}>
-              {image && <img src={image} alt="" onError={event => { event.currentTarget.hidden = true }} />}
-              <div><h3>{product.name}</h3>
-                {product.category && <p>{product.category}</p>}
-                {matched.length > 0 && <>
-                  <p>일치 항목</p>
-                  <ul className="product-matches">{matched.map(item => {
-                    const bands = item.startsWith('주파수 ') ? item.split('·') : []
-                    return <li key={item}>{bands.length > 1 ? bands.map((band, index) => <Fragment key={index}>
-                      <span className="frequency-band">{band}{index < bands.length - 1 && '·'}</span>
-                      {index < bands.length - 1 && <wbr />}
-                    </Fragment>) : item}</li>
-                  })}</ul>
-                </>}
-                {unknown.length > 0 && <p>확인 필요 {showValue(product.unknown)}</p>}
-                {httpUrl(product.url) && <Original url={product.url}>제품 정보</Original>}
-              </div>
-            </li>
-          })}</ul> : <p>{confirmed.some(item => ['측정방식', '측정부위', '주파수', '요구기능', '규격', '특정제품명'].includes(item.item || ''))
-            ? '원문의 규격으로 추천할 제품을 찾지 못했습니다. 필수 사양에 맞는 모델을 확인하세요.'
-            : '원문에 장비 규격이 없어 제품을 추천하기 어렵습니다. 필요한 측정 항목과 장비의 필수 기능을 확인하세요.'}</p>}
-        </section>
-      </aside>
     </div>
   </>
+}
+
+const standardStages = ['발주계획', '사전규격', '입찰공고', '계약']
+
+function Stages({ signal, news }: { signal: SignalDetail; news: boolean }) {
+  const { stages } = signal
+  const latest = stages.map(stage => stage.link_status).lastIndexOf('확정')
+  const latestKind = stages[latest]?.kind
+  const order = latestKind === '낙찰' ? 2 : standardStages.indexOf(latestKind)
+  const missing = news || order < 0 ? [] : standardStages.slice(order + 1)
+    .filter(kind => !stages.some(stage => stage.kind === kind))
+
+  return <section className="card">
+    <h2>{news ? '관련 소식' : '구매 진행 단계'}</h2>
+    {stages.length ? <ol className={news ? 'related-news' : 'steps'}>
+      {stages.map((stage, index) => {
+        const candidate = stage.link_status === '후보'
+        const current = !news && index === latest
+        const dashed = !news && (candidate || stages[index + 1]?.link_status === '후보' || (index === stages.length - 1 && missing.length > 0))
+        const basis = news ? stage.link_basis : stage.link_basis?.replace(
+          /\(공개 (\d{4}-\d{2}-\d{2}T[^)]+)\)/g, (_, value: string) => '(공개 ' + showDate(value, true) + ')',
+        )
+        return <li key={index} className={[!news && candidate && 'maybe', current && 'now', dashed && 'dash'].filter(Boolean).join(' ') || undefined}>
+          <strong>{news ? stage.title || stage.kind : stage.kind}</strong>
+          {candidate && <span className="badge line">{news ? '같은 건일 수 있는 자료' : '같은 구매일 수 있음'}</span>}
+          {current && <span className="badge dark">확인된 최신 단계</span>}
+          <small>{showDate(stage.occurred_at, !news && stage.time_known)}{!news && !stage.time_known && ' · 시각 미확인'}</small>
+          {!news && stage.number && <small>{stage.number}</small>}
+          {basis && <p>{basis}</p>}
+          <Original url={stage.url}>원문</Original>
+        </li>
+      })}
+      {missing.map(kind => <li key={kind} className="none dash"><strong>{kind}</strong><small>확인된 자료 없음</small></li>)}
+    </ol> : <p className="muted">{news ? '확인된 관련 소식 없음' : '확인된 구매 단계 없음'}</p>}
+  </section>
+}
+
+const referenceModel = '규격서에 적힌 기준 모델'
+
+function specifications(values: SignalDetail['products'][number]['matched']) {
+  return [values].flat().filter((value): value is string => Boolean(value)).map(value =>
+    value.replace(/ 지원$/, '').replace(/^(체수분|위상각) 측정$/, '$1')
+      .replace(/^내장지방(?: 단면적)?(?: 확인)?$/, '내장지방'),
+  )
+}
+
+function Products({ signal, confirmed, news }: { signal: SignalDetail; confirmed: Evidence[]; news: boolean }) {
+  const products = signal.products.map(product => ({
+    ...product, matched: specifications(product.matched), unknown: specifications(product.unknown),
+  }))
+  const requirements = [...new Set(products.flatMap(product => [...product.matched, ...product.unknown]))]
+  const hasVisceralFatArea = signal.products.some(product => [product.matched, product.unknown].flat()
+    .some(value => value?.startsWith('내장지방 단면적')))
+  const hasSpecs = confirmed.some(item => ['측정방식', '측정부위', '주파수', '요구기능', '규격', '특정제품명'].includes(item.item || ''))
+  const empty = signal.result === '참고' && !news
+    ? '체성분 장비 구매가 확인되지 않아 제품을 추천하지 않습니다.'
+    : hasSpecs ? '원문의 규격으로 추천할 제품을 찾지 못했습니다. 필수 사양에 맞는 모델을 확인하세요.'
+      : '원문에 장비 규격이 없어 제품을 추천하기 어렵습니다. 필요한 측정 항목과 장비의 필수 기능을 확인하세요.'
+
+  return <section className="card" aria-labelledby="products-title">
+    <h2 id="products-title">{products.length ? '관련 제품과 요구 사양 비교' : '관련 제품'}</h2>
+    {products.length ? <div className="scroll" role="region" aria-labelledby="products-title" tabIndex={0}>
+      <table className="compare">
+        <thead><tr><th scope="col">규격서의 요구 사양</th>{products.map(product => <th key={product.id} scope="col">
+          <div className="product">
+            {product.image_url && /^\/products\/\d+\.png$/.test(product.image_url) &&
+              <img src={product.image_url} alt="" onError={event => { event.currentTarget.hidden = true }} />}
+            <div>{product.name}{product.category && <small>{product.category}</small>}</div>
+          </div>
+        </th>)}</tr></thead>
+        <tbody>
+          {requirements.map(requirement => <tr key={requirement}>
+            <th scope="row">{requirement === '내장지방' && hasVisceralFatArea ? '내장지방 단면적' : requirement}</th>
+            {products.map(product => <td key={product.id}>{product.matched.includes(requirement)
+              ? <span className="ok">{requirement === referenceModel ? '✓ 기준 모델' : '✓ 지원'}</span>
+              : requirement === referenceModel ? '다른 모델'
+                : product.unknown.includes(requirement) ? <span className="unknown">확인 필요</span>
+                  : <span className="muted" role="img" aria-label="비교 정보 없음">-</span>}</td>)}
+          </tr>)}
+          <tr><th scope="row">제품 정보</th>{products.map(product =>
+            <td key={product.id}><Original url={product.url}>{product.name} 보기</Original></td>)}</tr>
+        </tbody>
+      </table>
+    </div> : <p className="muted">{empty}</p>}
+  </section>
 }
 
 function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; confirmed: Evidence[]; index: number }) {
@@ -186,25 +240,30 @@ function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; conf
   const previous = confirmed[index - 1]
   const next = confirmed[index + 1]
   const source = evidence.source
+  const response = evidence.location?.startsWith('나라장터 응답')
+  const label = evidence.item === '예산' ? budgetLabel([evidence]) : showValue(evidence.item)
+  const budget = evidence.fields.find(field => field.highlighted)?.value
+  const value = evidence.item === '예산' && (typeof budget === 'number' || typeof budget === 'string')
+    ? money(budget) : showValue(evidence.content)
+
   return <>
-    <section className={'hero ' + tone(signal.result)}>
-      <div className="wrap hero-inner evidence-hero">
+    <section className="hero">
+      <div className="wrap hero-inner">
         <Breadcrumb eventId={signal.event_id} current={'근거 ' + (index + 1)} />
-        <p>{showValue(signal.title, '제목 확인 필요')} · 근거 {index + 1}/{confirmed.length}</p>
+        <div className="badges">
+          <span className={'badge ' + tone(signal.result)}>{signal.result}</span>
+          <span className="badge line">근거 {index + 1}/{confirmed.length}</span>
+        </div>
         <h1>{showValue(evidence.item)}{evidence.content && ' · ' + evidence.content}</h1>
+        <p className="org">{showValue(signal.title, '제목 확인 필요')}</p>
       </div>
     </section>
     <div className="wrap evidence-layout">
-      <section className="transcript">
-        <div className="transcript-head">
-          <span className="badge dark">원문</span>
-          <h2>{showValue(source?.title)}</h2>
-        </div>
-        <div className="quotation">
-          <h3>근거 문장</h3>
-          <blockquote>{showValue(evidence.quote)}</blockquote>
-          {evidence.location && <small>원문 위치 {evidence.location}</small>}
-        </div>
+      <section className="card transcript">
+        <h2>{response ? label : '근거 문장'}</h2>
+        {response ? <p className="found">{value}</p> : <blockquote>{showValue(evidence.quote)}</blockquote>}
+        {evidence.location && <small>원문 위치 {evidence.location}</small>}
+        <h3>원문에서 확인한 항목</h3>
         {evidence.fields.length ? <table className="field-table" aria-label="원문 항목"><tbody>
           {evidence.fields.map((field, index) => <tr key={index} className={field.highlighted ? 'highlighted' : undefined}>
             <th scope="row">{field.label}</th>
@@ -212,18 +271,23 @@ function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; conf
               : typeof field.value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(field.value)
                 ? showDate(field.value, true) : showValue(field.value)}</td>
           </tr>)}
-        </tbody></table> : <p className="quotation">표시할 원문 항목 없음</p>}
+        </tbody></table> : <p className="muted">표시할 원문 항목 없음</p>}
+        {response && <details key={evidence.no}>
+          <summary>원본 데이터 보기</summary>
+          <code>{showValue(evidence.quote)}</code>
+        </details>}
       </section>
       <aside className="evidence-side">
-        <section className="panel impact">
-          <h2>판정에 준 영향</h2><p>{showValue(evidence.impact)}</p>
+        <section className="card">
+          <h2>{signal.result === '참고' ? '이 항목으로 확인한 것' : '판정에 준 영향'}</h2><p>{showValue(evidence.impact)}</p>
         </section>
-        <section className="panel">
+        <section className="card">
           <h2>출처</h2>
           <Facts items={[
-            ['기관', showValue(source?.org)], ['발표일', showDate(source?.published_at)], ['번호', showValue(source?.number)],
+            ['문서', showValue(source?.title)], ['기관', showValue(source?.org)],
+            ['발표일', showDate(source?.published_at)], ['번호', showValue(source?.number)],
           ]} />
-          <Original url={source?.url} className="button primary" />
+          <Original url={source?.url} className="button outline" />
         </section>
       </aside>
       <nav className="evidence-nav" aria-label="근거 이동">

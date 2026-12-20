@@ -11,9 +11,8 @@ export type Signal = {
   kind?: Text; ai_failed?: boolean
   org_name: Text; region: Text; stage: Text; published_at: Text
   deadline: { label: Text; at: Text; time_known: boolean; urgent: boolean } | null
-  budget: string | number | null; summary: Text; missing: string[]
-  top_evidence: { text: Text; source: Text } | null
-  evidence_count: number; source_name: Text; source_url: Text
+  budget: string | number | null; budget_bundle: boolean; summary: Text
+  source_name: Text; source_url: Text
 }
 export type SignalList = Scope & Items<Signal> & {
   counts: Partial<Record<Result | '전체' | 'total', number>>
@@ -63,11 +62,12 @@ export async function request<T>(url: string, options?: RequestInit): Promise<T>
   return body as T
 }
 
-export function useRequest<T>(url: string, revision = 0) {
+export function useRequest<T>(url: string | null, revision = 0) {
   const [attempt, setAttempt] = useState(0)
   const key = JSON.stringify([url, revision, attempt])
   const [state, setState] = useState<{ key: string; data?: T; error?: ApiError }>()
   useEffect(() => {
+    if (url === null) return
     const controller = new AbortController()
     request<T>(url, { signal: controller.signal }).then(
       data => { if (!controller.signal.aborted) setState({ key, data }) },
@@ -79,6 +79,13 @@ export function useRequest<T>(url: string, revision = 0) {
     ...(state?.key === key ? state : undefined),
     retry: () => setAttempt(value => value + 1),
   }
+}
+
+export const isNews = (signal: Signal) => signal.kind === '사업' || signal.kind === '정책'
+
+export function budgetLabel(evidence?: Evidence[]) {
+  const content = evidence?.find(item => item.item === '예산')?.content
+  return content?.match(/^(배정예산|발주금액|추정가격)은/)?.[1] ?? '예산'
 }
 
 const kst = 'Asia/Seoul'

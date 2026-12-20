@@ -75,8 +75,8 @@ export default function App() {
     <main tabIndex={-1} ref={main}>
       <Routes>
         <Route path="/" element={<List scope={scope} query={query} collector={collector} />} />
-        <Route path="/signals/:id" element={<SignalPage query={query} revision={collector.revision} />} />
-        <Route path="/signals/:id/evidence/:no" element={<SignalPage query={query} revision={collector.revision} />} />
+        <Route path="/signals/:id" element={<SignalPage scope={scope} query={query} revision={collector.revision} />} />
+        <Route path="/signals/:id/evidence/:no" element={<SignalPage scope={scope} query={query} revision={collector.revision} />} />
         <Route path="/runs" element={<Runs revision={collector.revision} />} />
         <Route path="*" element={<div className="wrap page"><Notice message="이 페이지를 찾을 수 없습니다." /></div>} />
       </Routes>

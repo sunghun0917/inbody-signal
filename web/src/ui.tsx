@@ -27,14 +27,35 @@ export function Loading() {
   return <p role="status">불러오는 중입니다.</p>
 }
 
-export function Deadline({ value }: { value: Signal['deadline'] }) {
-  if (!value) return <>확인 필요</>
-  if (value.label === '발주 예정' && value.at) return <>발주 예정 {showDate(value.at).slice(0, 7)}</>
-  return <>
-    {value.label && <>{value.label} </>}{showDate(value.at, value.time_known)}
-    {!value.time_known && <> · 시각 미확인</>}
-    {value.urgent && <> <span className="badge urgent">마감 임박</span></>}
-  </>
+export function purchaseValue(value: string) {
+  return value === '확인 필요' ? <span className="unknown">{value}</span> : value
+}
+
+export function Deadline({ value, asOf, compact = false, labeled = true }: {
+  value: Signal['deadline']; asOf: string; compact?: boolean; labeled?: boolean
+}) {
+  if (!value) return purchaseValue('확인 필요')
+  const day = showDate(value.at)
+  const month = day.slice(0, 7)
+  const planned = value.label === '발주 예정'
+  const [year, monthNumber] = month.split('-').map(Number)
+  const end = planned ? Date.UTC(year, monthNumber, 0) : Date.parse(day)
+  const days = (end - Date.parse(showDate(asOf))) / 86_400_000
+  const date = showDate(value.at, value.time_known)
+  const displayDate = planned && value.at ? month
+    : compact && /^\d{4}-\d{2}-\d{2}/.test(date) && date.slice(0, 4) === asOf.slice(0, 4) ? date.slice(5) : date
+  const status = planned ? (days < 0 ? '예정 월 지남' : '')
+    : days < 0 ? '마감 지남' : days === 0 ? 'D-DAY' : days > 0 ? 'D-' + days : ''
+  return <span className={compact ? 'deadline compact' : 'deadline'}>
+    <span className="deadline-date">{labeled && value.label && value.label + ' '}
+      {purchaseValue(displayDate)}
+      {!planned && !value.time_known && ' · 시각 미확인'}
+    </span>
+    {(status || value.urgent) && <span className="deadline-status">
+      {status && <span className={days < 0 ? 'muted' : days <= 7 ? 'dday soon' : 'dday'}>{status}</span>}
+      {value.urgent && <span className="badge urgent">마감 임박</span>}
+    </span>}
+  </span>
 }
 
 export function Facts({ items }: { items: [string, ReactNode][] }) {
