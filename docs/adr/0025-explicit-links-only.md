@@ -2,7 +2,7 @@
 
 - 상태: 승인(묶는 기준) · 제안(나라장터 문서번호 사용)
 - 날짜: 2026-12-19
-- 관련: ADR-0012, ADR-0020, ADR-0024, [DB 설계](../plans/db-design.md), [요구사항 5.2](../requirements/requirements.md)
+- 관련: ADR-0012, ADR-0020, ADR-0024, ADR-0040(사업·정책 소식의 묶는 기준을 바꿈), [DB 설계](../plans/db-design.md), [요구사항 5.2](../requirements/requirements.md)
 - 근거 자료: [R-69](../research/README.md)
 
 ## 배경
