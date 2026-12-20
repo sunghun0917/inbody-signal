@@ -233,6 +233,28 @@ describe('수집', () => {
     },
   )
 
+  it('현재 수집이 끝나면 최신 기준일의 목록과 실행 건수를 보여 준다', async () => {
+    vi.useFakeTimers()
+    const previous = { mode: '현재', as_of: '2026-11-09' }
+    fetchMock.mockImplementation(async (url, options) => {
+      if (url === '/api/judgment-dates') return json({ items: [previous] })
+      if (options?.method === 'POST') {
+        expect(JSON.parse(String(options.body))).toEqual(previous)
+        return json({ run_ids: [1] }, 202)
+      }
+      if (url.startsWith('/api/collection-runs')) return json({ items: [{ ...run, from_saved: false }] })
+      return json(list(url.includes('as_of=2026-11-10') ? [signal] : []))
+    })
+    await act(async () => {
+      root.render(<MemoryRouter initialEntries={['/?' + new URLSearchParams(previous)]}><App /></MemoryRouter>)
+    })
+    await click('수집 실행')
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+    expect(host.querySelector('input[type=date]')).toHaveProperty('value', '2026-11-10')
+    expect(body()).toContain(signal.title)
+    expect(body()).toContain('신규 2건')
+  })
+
   it('일부 실패 사유를 보이면서 수집 전 목록에 없던 자료에만 새 표시를 붙인다', async () => {
     vi.useFakeTimers()
     const normalFetch = fetchMock.getMockImplementation()!
