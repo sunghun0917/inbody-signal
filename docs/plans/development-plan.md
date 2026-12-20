@@ -22,7 +22,7 @@
                        │
 4단계 동시 진행     T6 나라장터 수집 ─ T7 웹 자료 수집 ─ T8 AI 내용 추출
                        ▼
-                 T9 웹 시그널 연결
+                 T9 웹 시그널과 나라장터 추출 연결
                  ★ 중간 점검 2: 춘천시 '추가 확인'과 수집 시연이 됨 (과제 필수 조건 충족)
                        │
 5단계               T10 과거 사례 검색·비교 → T11 검색 성능 평가
@@ -39,8 +39,8 @@
 | T5 | 판정 저장, 추천 제품, 조회 API, 화면 연결 | `api/`, `web/` | T2~T4 | 없음 |
 | T6 | 나라장터 실제 수집, 하루 한 번 실행 | `api/` | T5 | `DATA_GO_KR_KEY` (있음) |
 | T7 | 웹 검색으로 찾고 원문 확인 | `api/` | T5 | `PERPLEXITY_API_KEY` (있음) |
-| T8 | 문서에서 사실과 근거 문장 뽑기 | `ai/` | T1 | `OPENAI_API_KEY` (**없음**) |
-| T9 | 춘천시·정책 시그널 판정까지 연결 | `api/` | T7, T8 | 위와 같음 |
+| T8 | 문서에서 사실과 근거 문장 뽑기 | `ai/` | T1 | `OPENAI_API_KEY` (있음) |
+| T9 | 춘천시·정책 시그널 판정까지 연결, 새 나라장터 공고의 AI 추출 연결 | `api/` | T6, T7, T8 | 위와 같음 |
 | T10 | LightRAG 색인, 유사 사례 검색과 비교 | `ai/`, `api/` | T9 | `OPENAI_API_KEY` |
 | T11 | LightRAG와 조건 검색 비교 평가 | `ai/` | T10 | `OPENAI_API_KEY` |
 | T12 | EC2 배포, 실행 안내서, 시연 점검 | 루트 | T9 | AWS |
@@ -76,7 +76,7 @@
 uv run python -m app.cli ingest --saved <폴더> [--until YYYY-MM-DD]  저장한 원본을 DB에 넣음. until은 그날까지 나온 자료만 (T2)
 uv run python -m app.cli judge --mode 재생 --as-of 2026-11-10  기준일로 판정 (T5)
 uv run python -m app.cli judge --mode 현재                    지금 시각으로 판정 (T5)
-uv run python -m app.cli collect --source 나라장터            실제 수집 (T6, T7)
+uv run python -m app.cli collect --source 나라장터            실제 수집 (T6)
 ```
 
 날짜만 주면 한국 시각 그날 23:59:59로 본다.
@@ -239,6 +239,8 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - **만들 파일:** `api/app/clients/g2b.py`, `api/app/services/collect.py`, `api/app/services/schedule.py`, `api/tests/test_collect.py`
 - 조회 조건은 `data/local/g2b-collect/historical.py`와 원본의 `조회조건`을 따른다. 받은 응답은 개인정보를 가린 뒤 저장본과 같은 형식으로 남기고, T2의 함수로 넣는다.
 - 매일 오전 6시에 실행하고 마지막 성공 시점부터 가져온다.
+- 4단계에서 수집 명령, 수집 버튼, `runs.py`, `api/pyproject.toml`, `docker-compose.yml`은 T6만 고친다.
+- API 컨테이너는 `data/`를 읽기만 하므로, 수집한 원본을 쓸 폴더를 따로 연결한다.
 
 완료 조건
 - [ ] 실제로 한 번 수집한 뒤 바로 다시 실행하면 두 번째의 신규가 0건이다
@@ -251,6 +253,8 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 
 - **만들 파일:** `api/app/clients/{perplexity,local_gov}.py`, `api/app/services/discover.py`, `data/reference/search-queries.json`, `api/tests/test_discover.py`
 - 원문 확인은 `scripts/web_fetch.py`의 robots 확인, 본문 추출, 개인정보 가리기를 쓴다.
+- 함수까지만 만든다. 수집 명령과 버튼에는 T9에서 연결한다.
+- 개발 중 검색은 모두 합쳐 200회까지만 한다.
 
 완료 조건
 - [ ] 춘천시 보도자료와 복지부 자료를 검색어로 찾아 `원문 확인`으로 저장한다. 찾지 못하면 URL을 손으로 넣지 말고 보고한다
@@ -270,9 +274,10 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 정한 비용 한도에 이르면 호출을 멈추고 이유를 남긴다
 - [ ] 실제 문서 5건의 결과, 토큰 수, 비용을 보고한다. **5건 뒤 멈추고 비용 한도를 승인받는다**
 
-### T9. 웹 시그널 연결
+### T9. 웹 시그널과 나라장터 추출 연결
 
-- **만들 파일:** `api/app/services/projects.py`, `api/tests/test_projects.py`. T3과 T5의 파일을 필요한 만큼 고친다.
+- **만들 파일:** `api/app/services/projects.py`, `api/tests/test_projects.py`. T3, T5, T6의 파일을 필요한 만큼 고친다.
+- T6이 새로 수집한 나라장터 문서도 T8의 `extract`로 내용을 뽑는다(ADR-0026). 본문을 저장하는 `직접` 구매만 대상이다(ADR-0034). 이미 뽑아 둔 `기존 추출` 값은 그대로 쓰고 다시 뽑지 않는다.
 
 완료 조건
 - [ ] 춘천시, 2026-11-10: `추가 확인`. `체성분` 문장이 ＋ 근거이고 장비 구매는 확인 필요
@@ -281,6 +286,9 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 - [ ] 키를 빼고 실행해도 저장한 AI 결과로 같은 화면이 나온다
 - [ ] BMI나 악력만 있는 자료, DXA만 있는 자료가 `우선 대응`이 되지 않는다
 - [ ] 수요 가능성 표본을 사용자가 검토하고, 맞은 비율과 틀린 유형을 `docs/report/`에 남긴다
+- [ ] 새로 수집한 `직접` 공고에서 뽑은 값과 근거 문장이 `ai_result`에 저장되고, 그 시그널의 판정과 화면 근거에 쓰인다
+- [ ] 나라장터 API 값과 AI가 뽑은 값이 다르면 API 값을 쓴다
+- [ ] `기존 추출`이 있는 문서와 `참고`·`제외` 구매는 AI를 부르지 않는다
 - [ ] AI 호출이 실패하면 자료는 남고 "AI 분석 실패"로 표시된다
 
 **★ 중간 점검 2.** 춘천시의 사실 추출에 AI를 쓰므로 여기까지 오려면 `OPENAI_API_KEY`가 필요하다. 인터넷을 끊고 저장본으로 우선 대응과 추가 확인 시연을 처음부터 끝까지 해 본다.
@@ -349,7 +357,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None: ...
 | 3 | 후속 공고가 없는 선행 단계를 `추가 확인`에 두는 기간 | **결정(2026-12-19): 5개월**(ADR-0029) | T3 |
 | 4 | 마감 임박 표시 | **결정(2026-12-19): 7일 이내면 표시하고 `우선 대응` 맨 위로 올림**(ADR-0030) | T4, T5 |
 | 5 | 커밋, push, PR, 병합 | **결정(2026-12-19): 사용자가 코드를 검토하고 지시할 때만 함** | 모든 단계 |
-| 6 | `OPENAI_API_KEY`와 비용 한도 | 키가 없으면 중간 점검 2에 갈 수 없다. 4단계 전까지 `.env`에 넣고, 한도는 T8의 5건 시험 뒤 정함 | T8 |
+| 6 | `OPENAI_API_KEY`와 비용 한도 | 키는 2026-12-19 `.env`에 추가함. 한도는 T8의 5건 시험 뒤 정함 | T8 |
 | 7 | 제출일 | 중간 점검 2를 제출 가능한 최소 완성본으로 봄 | 전체 일정 |
 
 ## 이번에 만들지 않는 것
