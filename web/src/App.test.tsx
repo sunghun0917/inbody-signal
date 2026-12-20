@@ -1,9 +1,11 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import type { Evidence, PastCase, SignalDetail } from './api'
+import { Original } from './ui'
 
 const scope = { mode: '재생', as_of: '2026-11-10' }
 const query = '?' + new URLSearchParams(scope)
@@ -441,3 +443,11 @@ describe('수집', () => {
   })
 })
 
+it.each([
+  ['https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00297289&fileType=BFDTL&fileSeq=1',
+    'https://www.g2b.go.kr/link/PRVA004_02/single/?bfSpecRegNo=R26BD00297289'],
+  ['https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01783104&bidPbancOrd=000',
+    'https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01783104&bidPbancOrd=000'],
+])('원문 링크는 사전규격 첨부 대신 나라장터 상세 화면을 연다', (url, expected) => {
+  expect(renderToStaticMarkup(<Original url={url} />).replaceAll('&amp;', '&')).toContain(`href="${expected}"`)
+})
