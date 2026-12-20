@@ -6,8 +6,9 @@ from urllib.parse import urlsplit
 from app.core.config import KST
 from app.repositories import judgments
 from app.services.judge import DIRECT, RULE_VERSION, judge
-from app.services.judging import load_cases
+from app.services.judging import is_case_search_target, load_cases
 from app.services.judgment_text import BUDGET_LABELS, DEADLINE_LABEL
+from app.services.similar import display_cases
 
 
 RESULTS = ("우선 대응", "추가 확인", "참고")
@@ -277,10 +278,14 @@ def signal_detail(session, mode, day, event_id):
                 "image_url": f"/products/{product.id}.png", "url": product.url,
                 "matched": item["확인한 규격"], "unknown": item["확인 필요"],
             })
-    return _signal(row, data, evaluation) | {
+    link, document = data.sources[evaluation.document_id]
+    similar = {}
+    if is_case_search_target(data.case.kind, row.result, link, document):
+        similar["similar_cases"] = display_cases(session, row.similar_cases, document.published_at, event_id)
+    return _signal(row, data, evaluation) | similar | {
         "reason": row.reason, "next_actions": row.next_actions, "organizations": org,
         "stages": list(_stages(evaluation, data)), "evidence": list(_evidence(row.evidence, data)),
-        "products": products, "similar_cases": [], "purchase_history": _purchase_history(history, cases, org, code),
+        "products": products, "purchase_history": _purchase_history(history, cases, org, code),
     }
 
 

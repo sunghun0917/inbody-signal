@@ -1,6 +1,8 @@
 import argparse
+import asyncio
 from datetime import date, datetime
 import json
+from os import getenv
 from pathlib import Path
 
 from sqlalchemy import Engine, inspect, text
@@ -11,9 +13,13 @@ from sqlalchemy.orm import Session
 from app.core.config import KST, ROOT
 from app.core.db import engine
 from app.models.tables import Base, Product
+from app.repositories.cases import case_links
+from app.repositories import judgments
 from app.services.collect import collect_sources
 from app.services.ingest import SOURCE, ingest_saved
 from app.services.judging import judgment_time, save_judgments
+from app.services.judge import RULE_VERSION
+from app.services.similar import case_catalog, import_cases, search_cases, search_targets
 
 
 def init_db(bind: Engine):
@@ -72,6 +78,67 @@ def _collect(args):
     return int("status" in result or any(run["status"] != "성공" for run in result.values()))
 
 
+def _case_links(session, catalog):
+    linked, unresolved = case_links(session, catalog)
+    print(json.dumps({"확정 사건": linked, "연결 확인 필요": unresolved}, ensure_ascii=False, indent=2))
+    return linked, unresolved
+
+
+def _import_cases(args):
+    catalog = case_catalog()
+    with Session(engine) as session, session.begin():
+        result = import_cases(session, catalog)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        _, unresolved = _case_links(session, catalog)
+    return int(bool(unresolved))
+
+
+def _index_cases(args):
+    from inbody_ai.cases import distinct_documents, index_cases
+
+    catalog = case_catalog()
+    keys = list(dict.fromkeys(args.case or catalog))
+    unknown = [key for key in keys if key not in catalog]
+    if unknown:
+        raise ValueError(f"승인된 목록에 없는 사례 번호: {', '.join(unknown)}")
+    keys = keys[:args.limit]
+    with Session(engine) as session:
+        linked, unresolved = _case_links(session, {key: catalog[key] for key in keys})
+    if unresolved:
+        return 1
+    directory = Path(getenv("LIGHTRAG_DIR", str(ROOT / "data/local/lightrag")))
+    texts = distinct_documents({key: case["색인할_글"] for key, case in catalog.items()})
+    result = asyncio.run(index_cases(directory, {key: texts[key] for key in linked}))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return int(bool(result["실패"] or result.get("오류")))
+
+
+def _search_cases(args):
+    directory = Path(getenv("LIGHTRAG_DIR", str(ROOT / "data/local/lightrag")))
+    with Session(engine) as session, session.begin():
+        if args.save:
+            judgments.lock_judgments(session, args.mode, judgment_time(args.as_of), RULE_VERSION)
+        if args.query is None:
+            targets = search_targets(session, args.mode, args.as_of)
+            if args.mode == "재생" and args.as_of == date(2026, 11, 10) and len(targets) != 8:
+                raise ValueError(f"재생 검색 대상은 8건이어야 합니다. 현재 {len(targets)}건입니다.")
+        else:
+            targets = [(None, args.as_of, args.query)]
+        result = asyncio.run(search_cases(session, case_catalog(), directory, targets))
+        if args.save:
+            if [row["사건 번호"] for row in result] != [event for event, _, _ in targets]:
+                raise ValueError("일부 소식의 검색 결과가 빠졌습니다.")
+            judgments.save_similar_cases(session, args.mode, args.as_of, RULE_VERSION, result)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def _positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("1 이상의 정수를 입력하세요.")
+    return number
+
+
 def _ingest_date(value):
     try:
         parsed = date.fromisoformat(value)
@@ -97,7 +164,20 @@ def main():
     judge.add_argument("--mode", choices=("재생", "현재"), required=True)
     judge.add_argument("--as-of", type=_ingest_date)
     judge.set_defaults(run=_judge)
+    commands.add_parser("import-cases", help="과거 웹 사례를 DB에 적재하고 사건 연결을 확인").set_defaults(run=_import_cases)
+    index = commands.add_parser("index-cases", help="DB 사건과 연결된 과거 사례 색인")
+    index.add_argument("--limit", type=_positive_int)
+    index.add_argument("--case", action="append")
+    index.set_defaults(run=_index_cases)
+    search = commands.add_parser("search-cases", help="정책·사업 소식의 과거 사례 검색")
+    search.add_argument("--mode", choices=("재생", "현재"), required=True)
+    search.add_argument("--as-of", type=_ingest_date, required=True)
+    search.add_argument("--query")
+    search.add_argument("--save", action="store_true", help="검색 결과를 판정에 저장")
+    search.set_defaults(run=_search_cases)
     args = parser.parse_args()
+    if args.run is _search_cases and args.save and args.query is not None:
+        search.error("--save와 --query는 함께 쓸 수 없습니다.")
     if args.run is _judge:
         if args.mode == "재생" and (args.as_of is None or args.as_of > datetime.now(KST).date()):
             judge.error("재생은 오늘까지의 기준일을 --as-of로 지정하세요.")
@@ -113,6 +193,10 @@ def main():
         if sqlstate:
             detail += f", SQLSTATE {sqlstate}"
         parser.exit(1, f"데이터베이스 작업에 실패했습니다 ({detail}).\n")
+    except ValueError as exc:
+        if args.run not in (_import_cases, _index_cases, _search_cases):
+            raise
+        parser.exit(1, f"사례 처리 실패. {exc}\n")
 
 
 if __name__ == "__main__":

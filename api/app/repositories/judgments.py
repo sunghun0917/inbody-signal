@@ -18,6 +18,15 @@ def saved_judgments(session, mode, day, rule_version):
     return session.scalars(select(Judgment).where(*_scope(mode, day, rule_version))).all()
 
 
+def save_similar_cases(session, mode, day, rule_version, results):
+    rows = {row.event_id: row for row in saved_judgments(session, mode, day, rule_version)
+            if row.result == "추가 확인" and row.category == "수요 가능성"}
+    if any(result["사건 번호"] not in rows for result in results):
+        raise ValueError("검색 결과와 저장된 판정의 사건이 일치하지 않습니다.")
+    for result in results:
+        rows[result["사건 번호"]].similar_cases = {"cases": result["사례"]}
+
+
 def judgment_dates(session, rule_version):
     return session.execute(
         select(Judgment.mode, Judgment.as_of).where(Judgment.rule_version == rule_version)

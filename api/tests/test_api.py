@@ -129,6 +129,7 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch, tmp_path):
             assert number not in response.text
             assert number not in str(replay)
         detail = response.json()
+        assert "similar_cases" not in detail
         assert detail["budget_bundle"] is False
         assert detail["top_evidence"]["text"] == "품목 · 체지방측정기"
         jincheon = next(item for item in replay["items"] if item["org_name"] == "충청북도 진천군"

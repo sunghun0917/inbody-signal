@@ -7,6 +7,7 @@ from app.models.tables import Document, Event, Stage
 
 
 UNDATED_OFFICIAL_PREFIX = "후보: 공식 번호 "
+HISTORICAL_CASE_PREFIX = "기존 사례 "
 
 
 def visible_stages(session, as_of, event_ids=None):
@@ -21,6 +22,7 @@ def visible_stages(session, as_of, event_ids=None):
         .join(Document, Stage.document_id == Document.id)
         .join(versions, versions.c.id == Document.id)
         .where(versions.c.version == 1, or_(Stage.occurred_at.is_(None), Stage.occurred_at <= as_of))
+        .where(~Stage.link_basis.startswith(HISTORICAL_CASE_PREFIX))
         .order_by(Event.id, Stage.id)
     )
     if event_ids is not None:
@@ -45,6 +47,7 @@ def web_news(session, as_of):
     return session.execute(
         select(Document, Stage.event_id).outerjoin(Stage, and_(
             Stage.document_id == Document.id, Stage.kind == "소식", Stage.link_status == "확정",
+            ~Stage.link_basis.startswith(HISTORICAL_CASE_PREFIX),
         )).where(Document.source_type != "조달 자료", Document.status == "원문 확인",
                  Document.published_at <= as_of, Document.visible_at <= as_of)
         .order_by(Document.published_at, Document.id)

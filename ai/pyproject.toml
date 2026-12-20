@@ -2,7 +2,13 @@
 name = "inbody-ai"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["openai>=2,<3"]
+dependencies = [
+    "lightrag-hku==1.5.8",
+    "neo4j>=5,<7",
+    "openai>=2,<3",
+    "portalocker>=3,<4",
+    "qdrant-client>=1.17,<1.19",
+]
 
 [dependency-groups]
 dev = ["pytest>=8,<9"]

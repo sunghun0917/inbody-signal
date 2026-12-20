@@ -176,8 +176,16 @@ def load_cases(session, as_of, event_ids=None):
     return cases
 
 
+def is_case_search_target(kind, result, stage, document):
+    return (kind in {"사업", "정책"} and result == "추가 확인" and stage.kind == "소식"
+            and stage.link_status == "확정" and document.source_type != "조달 자료")
+
+
 def save_judgments(session, mode, as_of):
     judgments.lock_judgments(session, mode, as_of, RULE_VERSION)
+    saved = {row.event_id: row.similar_cases for row in judgments.saved_judgments(
+        session, mode, as_of.astimezone(KST).date(), RULE_VERSION,
+    ) if row.result == "추가 확인" and isinstance(row.similar_cases, dict)}
     products = judgments.get_products(session, PROFESSIONAL_IDS)
     rows = []
     counts = Counter()
@@ -190,11 +198,14 @@ def save_judgments(session, mode, as_of):
         if case.kind == "구매" and case.scope == "직접" and result.result in {"우선 대응", "추가 확인"}:
             specifications = {entry["항목"]: entry["내용"] for entry in result.evidence if entry["부호"] == "＋"}
             recommendations = recommend_products(products.values(), specifications)
-        rows.append({
+        row = {
             "event_id": case.event_id, "category": result.category, "result": result.result,
             "direction": result.direction, "summary": result.summary, "reason": result.reason,
             "evidence": result.evidence, "products": recommendations, "next_actions": result.next_actions,
-        })
+        }
+        if case.event_id in saved and is_case_search_target(case.kind, result.result, *data.sources[result.document_id]):
+            row["similar_cases"] = saved[case.event_id]
+        rows.append(row)
         counts[result.result or result.category] += 1
     judgments.replace_judgments(session, mode, as_of, RULE_VERSION, rows)
     return dict(counts)
