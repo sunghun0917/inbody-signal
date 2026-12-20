@@ -248,6 +248,7 @@ def test_saved_replay_ignores_keys_and_is_idempotent(db, attachments, originals,
         assert "체성분 측정 포함 여부" in ministry["missing"]
         assert city["event_id"] != ministry["event_id"]
         future = session.scalars(select(Document).where(Document.source_type != "조달 자료")).all()
+        assert not any(projects.is_minutes(doc) for doc in future)
         assert all(row.published_at.astimezone(collect.KST).date() <= DAY for row in future)
     for name in ("OPENAI_API_KEY", "PERPLEXITY_API_KEY", "DATA_GO_KR_KEY"):
         monkeypatch.delenv(name)
