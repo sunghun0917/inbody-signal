@@ -73,14 +73,14 @@ def _edge(graph, left, right, at, number):
         graph[left][right] = graph[right][left] = proof
 
 
-def _read_raw(raw):
-    files = sorted(raw.glob("*/g2b_*.json"), key=lambda p: (p.parent.name, "institution_repair" in p.name, p.name))
+def _read_raw(raw, extra_raw=None):
+    files = list(g2b.raw_paths(raw, extra_raw))
     if not files:
         raise ValueError("나라장터 원본 파일이 없습니다.")
     fields_by_key = defaultdict(dict)
     graph = defaultdict(dict)
     invalid = set()
-    for path in files:
+    for _, path in files:
         payload = g2b.read_json(path)
         kind, id_field = next((g2b.APIS[part] for part in urlsplit(payload["API"]).path.split("/")
                                if part in g2b.APIS), (None, None))
@@ -211,7 +211,7 @@ def _facts(record, source, deadline):
     return facts
 
 
-def _attachment_fields(local, files, extractions, read_body):
+def _attachment_fields(local, files, extractions, read_body, extra_local=None):
     attachments, sections, facts = [], [], []
     seen = set()
     for link, item in files.items():
@@ -233,6 +233,8 @@ def _attachment_fields(local, files, extractions, read_body):
         if digest and digest in seen:
             continue
         path = local / f"{sha256(link.encode('utf-8')).hexdigest()}.txt"
+        if not path.is_file() and extra_local is not None:
+            path = extra_local / path.name
         if not path.is_file():
             raise FileNotFoundError("필요한 첨부 글이 없습니다.")
         if digest:
@@ -241,10 +243,10 @@ def _attachment_fields(local, files, extractions, read_body):
     return attachments, "\n\n".join(sections) or None, facts
 
 
-def _document_fields(record, source, files, extractions, local, direct, published, known):
+def _document_fields(record, source, files, extractions, local, direct, published, known, extra_local=None):
     kind = record["종류"]
     deadline = _deadline(kind, source)
-    attachments, body, facts = _attachment_fields(local, files, extractions, direct)
+    attachments, body, facts = _attachment_fields(local, files, extractions, direct, extra_local)
     raw = {name: record[name] for name in RAW_FIELDS if record.get(name)}
     if record.get("구분") == "직접" and record.get("품목_근거"):
         raw["품목_근거"] = record["품목_근거"]
@@ -276,9 +278,7 @@ def _purchase_fields(purchase, eligible, records, organizations):
     })
 
 
-def _load_saved(saved):
-    processed = saved / "processed"
-
+def _load_saved(processed):
     def load(name):
         return g2b.read_json(processed / f"{name}.json")["자료"]
 
@@ -299,10 +299,11 @@ def _load_saved(saved):
     return records, purchases, organizations, files, extracted
 
 
-def _ingest(session, saved, until, run, counts, errors, warnings):
-    records, purchases, organizations, files, extractions = _load_saved(saved)
-    raw, graph, invalid = _read_raw(saved / "raw")
+def ingest_purchases(session, saved, until, run, counts, errors, warnings, *, processed=None, live=None):
+    records, purchases, organizations, files, extractions = _load_saved(processed or saved / "processed")
+    raw, graph, invalid = _read_raw(saved / "raw", live / "raw" if live else None)
     local = saved / "local/g2b-attach/redacted"
+    extra_local = live / "attachments" if live else None
     cutoff = datetime.combine(until, time(23, 59, 59), KST) if until else None
     owners = defaultdict(set)
     for event_id, saved_key in events.purchase_stages(session):
@@ -343,6 +344,7 @@ def _ingest(session, saved, until, run, counts, errors, warnings):
                     source = raw[key]
                     document_fields, facts = _document_fields(
                         records[key], source, files[key], extractions[key], local, fields["scope"] == "직접", at, known,
+                        extra_local,
                     )
                     key_text = ":".join(key)
                     digest = _hash(document_fields | {"published_at": at.isoformat() if at else None})
@@ -405,7 +407,7 @@ def ingest_saved(saved: Path, until: date | None = None, *, run_id: int | None =
             cutoff = (run.query or {}).get("until")
             if until is not None and until.isoformat() != cutoff:
                 raise ValueError("미리 만든 실행의 기준일과 다릅니다.")
-            _ingest(session, Path(saved), date.fromisoformat(cutoff) if cutoff else None, run, counts, errors, warnings)
+            ingest_purchases(session, Path(saved), date.fromisoformat(cutoff) if cutoff else None, run, counts, errors, warnings)
             if before_finish is not None:
                 before_finish(session)
             result = runs.finish_run(run, counts, errors)
