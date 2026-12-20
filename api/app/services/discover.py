@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from socket import getaddrinfo
 from tempfile import mkdtemp
+from types import SimpleNamespace
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy.orm import Session
@@ -16,6 +17,7 @@ from app.core.config import KST, ROOT, WEB_DISCOVER_DIR
 from app.core.db import engine
 from app.models.tables import CollectionRun
 from app.repositories import runs, web_documents
+from app.services.extraction import is_minutes
 from scripts import g2b_merge, web_fetch
 
 
@@ -308,6 +310,8 @@ def save_runs(bind, run_ids, search_log, local_log, originals, *, until=None, de
     result = {}
     keys = {source: set() for source in SOURCES}
     cutoff = until.isoformat() if until else None
+    # 의회 회의록은 시그널 정보로 수집하지 않는다(ADR-0041).
+    skipped = {url for url, record in originals.items() if is_minutes(SimpleNamespace(**record))}
     seen = set()
     with Session(bind) as session, session.begin():
         # 실행 간 주소 잠금 순서를 고정해 서로 다른 검색 결과 순서에도 교착을 피한다.
@@ -323,6 +327,8 @@ def save_runs(bind, run_ids, search_log, local_log, originals, *, until=None, de
             run.query = query
             counts = dict(new_count=0, changed_count=0, duplicate_count=0, failed_count=len(errors))
             for url in urls:
+                if url in skipped:
+                    continue
                 record = originals[url]
                 if cutoff and (not record["date"] or record["date"] > cutoff):
                     continue
