@@ -52,6 +52,7 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
     label,
     evidence: signal.evidence.filter(item => signOf(item) === sign),
   })).filter(group => group.evidence.length > 0)
+  const news = signal.kind === '사업' || signal.kind === '정책'
   return <>
     <section className={'hero ' + tone(signal.result)}>
       <div className="wrap hero-inner">
@@ -59,7 +60,8 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
         <div className="hero-lead">
           <div>
             <div className="badges"><span className="badge">{signal.result}</span>
-              {signal.direction === '감소' && <span className="badge">수요 감소</span>}</div>
+              {signal.direction === '감소' && <span className="badge">수요 감소</span>}
+              {signal.ai_failed && <span className="badge">AI 분석 실패</span>}</div>
             <h1>{showValue(signal.title, '제목 확인 필요')}</h1>
             <p>{[signal.category, signal.stage, signal.org_name, signal.region].filter(Boolean).join(' · ')}</p>
           </div>
@@ -132,17 +134,19 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
           <TextList items={signal.missing} empty="서버가 제공한 확인 항목 없음" />
         </section>
         <section className="panel">
-          <h2>구매 단계</h2>
+          <h2>{news ? '관련 소식' : '구매 단계'}</h2>
           {signal.stages.length ? <ol className="stages">
             {signal.stages.map((stage, index) => <li key={index} className={stage.link_status === '후보' ? 'candidate' : undefined}>
-              <strong>{stage.kind}</strong>
-              {stage.link_status === '후보' && <span className="badge reference">같은 구매일 수 있음</span>}
+              <strong>{news ? stage.title || stage.kind : stage.kind}</strong>
+              {stage.link_status === '후보' && <span className="badge reference">
+                {news ? '같은 건일 수 있는 자료' : '같은 구매일 수 있음'}
+              </span>}
               <small>{showDate(stage.occurred_at, stage.time_known)}{!stage.time_known && ' · 시각 미확인'}</small>
               {stage.number && <small>{stage.number}</small>}
               {stage.link_basis && <p>{stage.link_basis}</p>}
               <Original url={stage.url} />
             </li>)}
-          </ol> : <p>확인된 구매 단계 없음</p>}
+          </ol> : <p>{news ? '확인된 관련 소식 없음' : '확인된 구매 단계 없음'}</p>}
         </section>
         <section className="panel">
           <h2>관련 제품</h2>

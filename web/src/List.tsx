@@ -112,6 +112,7 @@ export default function List({ scope, query, collector }: {
               <tbody>{items.map(signal => <tr key={signal.event_id}>
                 <td data-label="판정"><span className={'badge ' + tone(signal.result)}>{signal.result}</span>
                   {signal.direction === '감소' && <span className="badge reference">수요 감소</span>}
+                  {signal.ai_failed && <span className="badge reference">AI 분석 실패</span>}
                   {selected?.runs && selected.baseline && !selected.baseline.has(signal.event_id) && <span className="badge review">새로 수집</span>}
                 </td>
                 <td data-label="시그널"><PageLink className="signal-title" to={'/signals/' + signal.event_id}>{showValue(signal.title, '제목 확인 필요')}</PageLink>

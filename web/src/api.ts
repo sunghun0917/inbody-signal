@@ -8,6 +8,7 @@ type Text = string | null
 
 export type Signal = {
   event_id: number; result: Result; category: Text; direction: Text; title: Text
+  kind?: Text; ai_failed?: boolean
   org_name: Text; region: Text; stage: Text; published_at: Text
   deadline: { label: Text; at: Text; time_known: boolean; urgent: boolean } | null
   budget: string | number | null; summary: Text; missing: string[]
@@ -25,7 +26,7 @@ export type Evidence = {
 export type SignalDetail = Signal & {
   reason: Text; next_actions: string[]
   organizations: { buyer: Text; demand: Text; facility: Text } | null
-  stages: { kind: string; number: Text; occurred_at: Text; time_known: boolean; link_status: Text; link_basis: Text; url: Text }[]
+  stages: { kind: string; title?: Text; number: Text; occurred_at: Text; time_known: boolean; link_status: Text; link_basis: Text; url: Text }[]
   evidence: Evidence[]
   products: { id: number | string; name: string; category: Text; image_url: Text; url: Text; matched: Text | string[]; unknown: Text | string[] }[]
   similar_cases: { event_id: number; org: Text; date: Text; amount: number | Text; outcome: Text; kind: Text; common: Text | string[]; difference: Text | string[]; url: Text }[]
