@@ -1,7 +1,16 @@
+import asyncio
 from collections import defaultdict
 from datetime import date, datetime, time
+from decimal import Decimal
+import logging
+from os import getenv
+from pathlib import Path
 import re
+from threading import get_ident
+from time import monotonic
 from urllib.parse import parse_qsl, urlsplit
+
+from sqlalchemy import text
 
 from app.core.config import KST, ROOT
 from app.models.tables import CollectionRun
@@ -9,7 +18,7 @@ from app.repositories import cases, documents, judgments, runs
 from app.repositories.events import HISTORICAL_CASE_PREFIX
 from app.services.discover import CONTACT_LABEL, CONTACT_NAME, PRIVATE_PARAMS
 from app.services.judge import DIRECT, RULE_VERSION, judge
-from app.services.judging import is_case_search_target, load_cases
+from app.services.judging import is_case_search_target, judgment_time, load_cases
 from app.services.projects import article_body, compact
 from scripts.g2b_merge import read_json
 from scripts.web_fetch import BYLINE, redact
@@ -121,9 +130,11 @@ def _question(row, stage, organization):
     return "\n".join(lines)
 
 
-def search_targets(session, mode, day):
+def search_targets(session, mode, day, stats=None):
     rows = judgments.saved_judgments(session, mode, day, RULE_VERSION)
     if not rows:
+        if stats is not None:
+            return []
         raise ValueError("해당 기준일에 저장된 판정이 없습니다.")
     reviews = [row for row in rows if row.result == "추가 확인" and row.category == "수요 가능성"]
     loaded = load_cases(session, rows[0].as_of, [row.event_id for row in reviews])
@@ -139,6 +150,9 @@ def search_targets(session, mode, day):
         stage = next(stage for stage in data.case.docs if stage.document_id == document.id)
         query = _question(row, stage, data.event.org_name)
         if not document.published_at or not query:
+            if stats is not None:
+                stats["skipped_count"] += 1
+                continue
             raise ValueError(f"사건 {row.event_id}의 발표일 또는 질문을 확인할 수 없습니다.")
         targets.append((row.event_id, document.published_at.astimezone(KST).date(), query))
     return sorted(targets, key=lambda target: (-target[1].toordinal(), target[0]))
@@ -193,7 +207,7 @@ def confirmed_results(found, linked, stages, published, own_event):
     return results
 
 
-async def search_cases(session, catalog, directory, targets):
+async def search_cases(session, catalog, directory, targets, stats=None):
     from inbody_ai.cases import search
 
     linked, _ = cases.case_links(session, catalog)
@@ -203,12 +217,63 @@ async def search_cases(session, catalog, directory, targets):
     results = []
     for event, published, query in targets:
         found = await search(directory, query)
+        if stats is not None:
+            stats["cost_usd"] += Decimal(found["비용 USD"])
         results.append({
             "사건 번호": event, "발표일": published.isoformat(), "질문": query, "검색어": found["검색어"],
             "사례": confirmed_results(found, linked, stages, published, event),
             "호출": found["호출"], "비용 USD": found["비용 USD"],
         })
     return results
+
+
+def case_search_time_left(session, deadline):
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError()
+    session.execute(text("SELECT set_config('statement_timeout', :timeout, true)"),
+                    {"timeout": str(max(1, int(remaining * 1000)))})
+    return remaining
+
+
+def run_case_search(session, mode, day, *, query=None, save=False, stats=None, deadline=None):
+    directory = Path(getenv("LIGHTRAG_DIR", str(ROOT / "data/local/lightrag")))
+    if deadline is not None:
+        case_search_time_left(session, deadline)
+    if save:
+        judgments.lock_judgments(session, mode, judgment_time(day), RULE_VERSION)
+    if query is None:
+        targets = search_targets(session, mode, day, stats)
+        if mode == "재생" and day == date(2026, 11, 10) and len(targets) != 8:
+            raise ValueError(f"재생 검색 대상은 8건이어야 합니다. 현재 {len(targets)}건입니다.")
+    else:
+        targets = [(None, day, query)]
+    if stats is not None and not targets:
+        return []
+
+    catalog = case_catalog()
+    if deadline is None:
+        result = asyncio.run(search_cases(session, catalog, directory, targets))
+    else:
+        remaining = case_search_time_left(session, deadline)
+        # LightRAG 로그에는 질문이 섞일 수 있어 자동 검색 스레드의 로그만 막는다.
+        rag_logger = logging.getLogger("lightrag")
+        search_thread = get_ident()
+
+        def other_thread(record):
+            return record.thread != search_thread
+
+        rag_logger.addFilter(other_thread)
+        try:
+            result = asyncio.run(asyncio.wait_for(search_cases(session, catalog, directory, targets, stats), remaining))
+        finally:
+            rag_logger.removeFilter(other_thread)
+        case_search_time_left(session, deadline)
+    if save:
+        if [row["사건 번호"] for row in result] != [event for event, _, _ in targets]:
+            raise ValueError("일부 소식의 검색 결과가 빠졌습니다.")
+        judgments.save_similar_cases(session, mode, day, RULE_VERSION, result)
+    return result
 
 
 def _public_text(value):

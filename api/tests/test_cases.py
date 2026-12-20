@@ -1,4 +1,5 @@
 from datetime import date
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -11,6 +12,7 @@ from app.models.tables import AiResult, CollectionRun, Document, Event, Judgment
 from app.repositories import judgments
 from app.repositories.cases import case_events, case_links, confirmed_stages
 from app.repositories.events import visible_stages, web_news
+from app.services import similar
 from app.services.judging import judgment_time, save_judgments
 from app.services.judge import Fact, RULE_VERSION
 from app.services.signals import signal_detail
@@ -205,7 +207,7 @@ def test_search_save_replaces_results_rolls_back_and_survives_rejudgment(connect
         assert [target[0] for target in targets] == [event_id]
         return [{"사건 번호": event_id, "사례": selected.copy()}]
 
-    monkeypatch.setattr(cli, "search_cases", search)
+    monkeypatch.setattr(similar, "search_cases", search)
     args = SimpleNamespace(mode="재생", as_of=day, query=None, save=True)
     cli._search_cases(args)
     with open_session() as session:
@@ -234,6 +236,24 @@ def test_search_save_replaces_results_rolls_back_and_survives_rejudgment(connect
         cli._search_cases(args)
     with open_session() as session:
         assert session.scalar(select(Judgment)).similar_cases == saved
+
+
+def test_cli_replay_requires_eight_search_targets(connection, monkeypatch, capsys):
+    day = date(2026, 11, 10)
+    targets = [(event, day, "질문") for event in range(7)]
+    monkeypatch.setattr(cli, "Session", lambda *_: Session(connection))
+    monkeypatch.setattr(similar, "search_targets", lambda *_: targets)
+
+    async def search(session, catalog, directory, selected):
+        return [{"사건 번호": event} for event, _, _ in selected]
+
+    monkeypatch.setattr(similar, "search_cases", search)
+    args = SimpleNamespace(mode="재생", as_of=day, query=None, save=False)
+    with pytest.raises(ValueError, match="재생 검색 대상은 8건이어야 합니다"):
+        cli._search_cases(args)
+    targets.append((7, day, "질문"))
+    cli._search_cases(args)
+    assert json.loads(capsys.readouterr().out) == [{"사건 번호": event} for event in range(8)]
 
 
 def test_display_cases_reads_only_earlier_db_facts_and_filters_contacts(connection):
