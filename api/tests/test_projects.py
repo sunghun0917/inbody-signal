@@ -145,6 +145,10 @@ def test_news_changes_from_saved_originals(originals, url_part, expected):
         assert "선택권" not in evidence
         assert result.direction == "증가"
         assert set(result.missing) == {"체성분 측정 포함 여부", "예산", "장비 구매 여부"}
+    if "198476461" in url_part:
+        assert projects.is_official(doc, "보건복지부")
+        assert "노쇠평가" in result.summary
+        assert "지역 보건소" in result.reason
 
 
 def test_purchase_api_alias_and_ai_failure(db, attachments, originals, monkeypatch, tmp_path):
@@ -234,7 +238,13 @@ def test_saved_replay_ignores_keys_and_is_idempotent(db, attachments, originals,
         city = next(row for row in data if row["source_url"].startswith(CHUNCHEON))
         ministry = next(row for row in data if "fileId=198476461" in row["source_url"])
         assert (city["kind"], city["result"], city["direction"]) == ("사업", "추가 확인", "증가")
+        assert city["source_name"] == "춘천시"
+        assert "65세 이상 어르신 230명을 대상으로 7월부터 12월까지 운영합니다." in city["summary"]
+        assert "사전·사후 평가에 체성분을 활용합니다." in city["summary"]
         assert (ministry["kind"], ministry["result"]) == ("정책", "추가 확인")
+        assert ministry["source_name"] == "보건복지부"
+        jdnews = next(row for row in data if "jdnews.co.kr" in row["source_url"])
+        assert jdnews["source_name"] == jdnews["top_evidence"]["source"] == "jdnews.co.kr"
         assert "체성분 측정 포함 여부" in ministry["missing"]
         assert city["event_id"] != ministry["event_id"]
         future = session.scalars(select(Document).where(Document.source_type != "조달 자료")).all()
@@ -251,6 +261,9 @@ def test_saved_replay_ignores_keys_and_is_idempotent(db, attachments, originals,
         assert candidate["link_status"] == "후보"
         city_detail = signals.signal_detail(session, "재생", DAY, city["event_id"])
         assert sum(row["link_status"] == "확정" for row in city_detail["stages"]) == 6
+        assert "기존 장비를 쓸지" in city_detail["reason"] and "구매 절차" in city_detail["reason"]
+        assert "추가 확인으로 분류했습니다" in city_detail["reason"]
+        assert "춘천시 사업 담당 부서" in city_detail["next_actions"][0]
     repeated = collect.collect_sources(bind=db, until=DAY)
     assert {run["status"] for run in first.values()} == {run["status"] for run in repeated.values()}
     assert repeated["나라장터"]["status"] == "성공"

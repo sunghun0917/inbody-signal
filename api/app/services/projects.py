@@ -173,6 +173,8 @@ def _similar(left, right):
 def is_official(doc, org):
     host = urlsplit(doc.url or "").hostname or ""
     publisher = (doc.raw or {}).get("publisher") or ""
+    if host.removeprefix("www.") == "korea.kr":
+        return bool(org and org == publisher and doc.source_type == "정책 자료")
     return bool(org and host.endswith(".go.kr") and (
         org == publisher or (doc.source_type in {"지자체·공공기관", "정책 자료"} and (
             org in project_title(doc) or org in (doc.body or "")[:180]

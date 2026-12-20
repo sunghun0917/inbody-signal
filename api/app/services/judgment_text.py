@@ -72,6 +72,18 @@ EVIDENCE_ORDER = {
     "측정방식": 6, "측정부위": 6, "주파수": 6, "요구기능": 6, "특정제품명": 6, "납품기한": 6, "규격": 6,
     "참가제한": 7,
 }
+NEWS_CHANGE_ENDINGS = {
+    "운영": "운영합니다", "도입": "도입합니다", "추진": "추진할 계획입니다", "진행": "진행했습니다",
+    "계획": "계획입니다", "방침": "방침입니다", "예정": "예정입니다",
+    "선정했다": "선정했습니다", "선정됐다": "선정됐습니다", "선정되었다": "선정됐습니다",
+    "들어갔다": "들어갔습니다", "재개관했다": "재개관했습니다", "개소하였습니다": "개소했습니다",
+    "시작했다": "시작했습니다", "밝혔다": "밝혔습니다", "발표했다": "발표했습니다",
+    "운영한다": "운영합니다", "진행한다": "진행합니다", "확대한다": "확대합니다", "신설한다": "신설합니다",
+    "운영된다": "운영됩니다", "실시한다": "실시합니다", "진행했다": "진행했습니다",
+    "예정이다": "예정입니다", "계획이다": "계획입니다", "종료했다": "종료했습니다",
+}
+NEWS_ENDING = re.compile(r"\s+(" + "|".join(NEWS_CHANGE_ENDINGS) + r")$")
+NEWS_ORG_LIST = re.compile(r"[,·△]|\s및\s")
 
 
 def _joined(value):
@@ -83,6 +95,145 @@ def _particle(word, consonant, vowel):
     if not 0 <= ending <= ord("힣") - ord("가"):
         return f"‘{word}’ 항목{consonant}"
     return word + (consonant if ending % 28 else vowel)
+
+
+def _news_values(fact, limit=180):
+    if not fact:
+        return []
+    values = fact.value if isinstance(fact.value, (list, tuple)) else [fact.value]
+    return [text for value in values if isinstance(value, str) and
+            (text := " ".join(value.split()).strip(" .")) and len(text) <= limit and "…" not in text]
+
+
+def _news_object(text):
+    stem = text.rstrip("’'”")
+    if stem and stem != text:
+        return text + _particle(stem, "을", "를")[-1]
+    return _particle(text, "을", "를")
+
+
+def _news_sentence(value):
+    ending = NEWS_ENDING.search(value)
+    if not ending:
+        return None
+    prefix, word = value[:ending.start()], ending[1]
+    if word == "운영":
+        if prefix.endswith("개소 및"):
+            prefix = _news_object(prefix.removesuffix(" 개소 및")) + " 개소해"
+        elif match := re.fullmatch(r"(.+?(?:사업|센터|프로그램|교실|[’'”]))( 시범)?", prefix):
+            prefix = _news_object(match[1]) + (match[2] or "")
+        elif not re.search(r"(?:을|를)(?:\s|$)", prefix):
+            return None
+    if word == "진행" and prefix.endswith("검사"):
+        prefix = _news_object(prefix)
+    if word == "추진" and prefix.endswith(("확산", "확대")):
+        prefix = _particle(prefix, "을", "를")
+    if word == "예정" and (match := re.fullmatch(r"(.+?) (운영|비교|확대|구축)", prefix)):
+        noun, verb = match.groups()
+        prefix = f"{noun if noun.endswith(('을', '를')) else _news_object(noun)} {verb}할"
+    return f"{prefix} {NEWS_CHANGE_ENDINGS[word]}."
+
+
+def _news_summary(doc, facts, change, institution, day):
+    changes = _news_values(change)
+    program = next(iter(_news_values(facts.get("사업명"), 70)), "")
+    sentences = []
+    for value in changes:
+        if institution and value.endswith("공모에 선정"):
+            sentences.append(f"{_particle(institution, '이', '가')} {value}됐습니다.")
+        elif value.endswith("로 선정"):
+            sentences.append(f"{value}됐습니다.")
+        elif re.search(r"\d+\s*(?:개소|곳) 선정$", value):
+            sentences.append(f"{_particle(value.removesuffix(' 선정'), '이', '가')} 선정됐습니다.")
+        elif re.search(r"대상.{0,65}(?:까지|으로) 확대$", value):
+            sentences.append(f"{value}합니다.")
+        elif "→" not in value and (sentence := _news_sentence(value)):
+            if program and value.startswith("프로그램 "):
+                sentence = f"‘{program}’ " + sentence
+            sentences.append(sentence)
+    sentences = sentences[:2]
+    if not sentences:
+        title = f"‘{doc.title}’ " if doc.title else ""
+        sentences = [f"{day}에 {title}소식이 공개됐습니다."]
+    target = next(iter(_news_values(facts.get("대상"), 85)), None)
+    if target:
+        target = re.sub(r"^(\d[\d,]*명) (어르신|주민|학생)$", r"\2 \1", target)
+    when = next(iter(_news_values(facts.get("일정"), 130)), None)
+    if when:
+        when = re.sub(r"^(?:오는|올해|지난)\s+", "", when)
+    if target and when and re.fullmatch(r"\d{1,2}월부터 \d{1,2}월까지", when):
+        sentences.append(f"{_particle(target, '을', '를')} 대상으로 {when} 운영합니다."
+                         if target[-1].isalpha() else f"대상은 {target}이며, {when} 운영합니다.")
+    else:
+        if target:
+            sentences.append(f"대상은 {target}입니다.")
+        if when and "→" not in when:
+            if when.endswith(" 운영") and re.search(r"\d|하반기|상반기", when):
+                past = re.search(r"마무리|성과|효과|수료", doc.title)
+                sentences.append(f"{when}{'했습니다' if past else '합니다'}.")
+            elif sentence := _news_sentence(when):
+                sentences.append(sentence)
+            elif re.fullmatch(r"\d{1,2}월 \d{1,2}일부터", when):
+                sentences.append(f"운영 시작일은 {when.removesuffix('부터')}입니다.")
+            elif re.fullmatch(r"\d{4}년 \d{1,2}월 \d{1,2}일|\d{1,2}월 \d{1,2}일", when):
+                sentences.append(f"원문에 명시된 날짜는 {when}입니다.")
+            elif re.fullmatch(r"\d{1,2}월 \d{1,2}일부터 .+?\d시까지", when):
+                sentences.append(f"운영 일정은 {when}로 안내됐습니다.")
+            elif match := re.fullmatch(r"(\d+월 \d+일)부터 (\d+월 \d+일)까지 (주 .+회)", when):
+                sentences.append(f"운영 기간은 {match[1]}부터 {match[2]}까지이며, {match[3]} 진행합니다.")
+    measures = _news_values(facts.get("측정 활동"))
+    if measures:
+        if match := re.fullmatch(r"(.+?)(?: 등을)? 활용한 (.+)", measures[0]):
+            sentences.append(f"{match[2]}에 {_particle(match[1], '을', '를')} 활용합니다.")
+        elif sentence := _news_sentence(measures[-1]):
+            sentences.append(sentence)
+        elif match := re.fullmatch(r"(.+(?:을|를|으로)) (측정|진단|분류)", measures[-1]):
+            past = re.search(r"마무리|성과|수료", doc.title) and not re.search(r"계획|예정", facts["측정 활동"].quote)
+            sentences.append(f"{match[1]} {match[2]}{'했습니다' if past else '합니다'}.")
+        elif re.search(r"(?:측정|평가|검사|진단|상담|분석|관리)(?:\)|\s*실시)?$", measures[-1]):
+            sentences.append(f"원문에서 {measures[-1].removesuffix(' 실시')} 활동을 확인했습니다.")
+    return sentences
+
+
+def _news_interpretation(code, facts, institution, missing):
+    contact = f"{institution} 사업 담당 부서에" if institution else "사업을 운영하는 기관의 담당 부서에"
+    if code == "demand":
+        purpose = next(iter(_news_values(facts.get("측정 이유"), 70)), "")
+        purpose = re.sub(r"(?:하기 위해|하기 위한 목적)$", "", purpose).strip()
+        why = "사업에서 체성분을 측정하므로 장비를 사용할 수요가 있습니다."
+        if re.search(r"(?:^|\s)[가-힣]+(?:을|를) .*(?:확인|관리)$", purpose) and "측정" not in purpose:
+            why = f"체성분 측정은 {purpose}하는 데 활용할 수 있습니다."
+        buyer = _particle(institution, "이", "가") if institution else "시행기관이"
+        reason = f"{why} {buyer} 기존 장비를 쓸지와 별도 구매 절차를 진행할지는 확인이 필요합니다."
+        budget = ", 장비 예산" if "예산" in missing else ""
+        action = f"{contact} 필요한 측정 항목, 기존 장비 활용 여부{budget}, 장비 구매 담당 부서를 문의하세요."
+    elif code in {"policy", "policy_unconfirmed"}:
+        buyer = "지역 보건소 등 시행기관" if any("보건소" in fact.quote for fact in facts.values()) else "지역별 시행기관"
+        reason = (f"평가를 포함한 사업이 확대되면 {buyer}의 측정 업무가 늘어날 수 있습니다. "
+                  "시행기관의 장비 구매 계획은 아직 확인이 필요합니다.")
+        if code == "policy_unconfirmed":
+            reason += " 평가에 체성분 측정이 포함되는지도 확인이 필요합니다."
+        action = (f"{contact} 지역별 시행기관과 세부 평가 항목을 문의하고, "
+                  "시행기관에 체성분 측정 포함 여부와 장비 구매 계획을 확인하세요.")
+    elif code == "screening":
+        reason = ("건강검진 신설·확대에 따라 시행기관의 측정 업무가 늘어날 수 있습니다. "
+                  "장비 구매 일정은 확인이 필요합니다.")
+        if "체성분 측정 포함 여부" in missing:
+            reason += " 체성분 측정 포함 여부는 확인이 필요합니다."
+        action = ("검진 시행기관의 사업 담당 부서에 검진 항목에 체성분 측정이 포함되는지, "
+                  "장비를 새로 살 계획과 예산이 있는지 문의하세요.")
+    elif code == "equipment_plan":
+        reason = "시행기관의 체성분 장비 도입·교체 수요가 확인됩니다. 예산과 구매 절차는 확인이 필요합니다."
+        action = f"{contact} 구매 담당 부서와 예산 확정 여부, 발주 예정 시점을 문의하세요."
+    elif code == "decline":
+        reason = ("사업 변경으로 시행기관의 체성분 측정 업무가 줄어들 수 있습니다. "
+                  "변경 대상과 적용 일정이 확인되어야 장비 수요에 미치는 영향을 판단할 수 있습니다.")
+        action = f"{contact} 줄어드는 측정 항목과 적용 범위, 변경 일정을 문의하세요."
+    else:
+        return REASONS[code], [ACTIONS[code]]
+    if code in {"demand", "policy", "policy_unconfirmed", "screening"}:
+        reason += " 구매 계획이 확인되지 않아 추가 확인으로 분류했습니다."
+    return reason, [action]
 
 
 def _budget(fact):
@@ -123,15 +274,17 @@ def _deadline_entry(doc, deadline, elapsed, facts, origins):
 
 
 def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, code, direct, composition_products,
-             conflict, completion, *, screening_checks):
+             conflict, completion, *, screening_checks, news=False, news_change=None):
     if code == "source":
         return "원문과 발표일 확인 필요", REASONS[code], [
             _entry("？", "원문·발표일", "확인 필요", "판정 보류"),
         ], [ACTIONS[code]], ["원문·발표일"]
 
     label = DEADLINE_LABEL.get(doc.kind)
-    institution = next((str(facts[item].value) for item in ("수요기관", "발주기관", "기관", "대상")
+    institution = next((str(facts[item].value) for item in ("수요기관", "발주기관", "기관")
                         if item in facts), None)
+    if news and institution and (len(institution) > 70 or NEWS_ORG_LIST.search(institution)):
+        institution = None
     day = doc.occurred_at.astimezone(as_of.tzinfo).strftime("%Y-%m-%d")
     subject = _particle(institution, "이", "가") if institution else None
     item_fact = facts.get("품목")
@@ -145,6 +298,8 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
         bought = f"{_particle(product, '을', '를')} 구매하는" if product else f"‘{doc.title}’의"
         summary = [f"{subject} {bought} {_particle(doc.kind, '을', '를')} {day}에 공개했습니다." if institution
                    else f"{day}에 {bought} {_particle(doc.kind, '이', '가')} 공개됐습니다."]
+    elif news:
+        summary = _news_summary(doc, facts, news_change or facts.get("사업 변화"), institution, day)
     else:
         label_title = f"‘{doc.title}’ " if doc.title else ""
         summary = [f"{day}에 {label_title}소식이 공개됐습니다."]
@@ -248,11 +403,11 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
         checks = [item for item in ("품목", "체성분 장비 포함 여부", "수요기관") if item in missing]
         reason = f"{_particle('·'.join(checks), '이', '가')} 확인되지 않아 대응 여부를 정하기 어렵습니다."
         actions = [ACTIONS[code]]
+    elif news:
+        reason, actions = _news_interpretation(code, facts, institution, missing)
     else:
         reason = REASONS[code]
         actions = [ACTIONS[code]]
-    if "체성분 측정 포함 여부" in screening_checks:
-        reason += " 체성분 측정 포함 여부는 확인이 필요합니다."
     if label and result == "추가 확인":
         contact = f"{institution}에 " if institution else ""
         if code == "deadline":
@@ -261,12 +416,6 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
             actions = [f"{contact}{schedule} 이후 새 공고가 나왔는지 확인하세요."]
         elif code == "incomplete" and institution:
             actions = [f"{contact}{day}에 공개된 규격의 체성분 장비 포함 여부를 확인하세요."]
-    if code in {"demand", "decline", "policy", "policy_unconfirmed"}:
-        path = [" · ".join(value) if isinstance(value := facts[item].value, (tuple, list)) else str(value)
-                for item in ("사업 변화", "측정 활동", "측정 이유") if item in facts]
-        if institution:
-            path.append(institution)
-        reason += " " + " → ".join(dict.fromkeys(path))
     if completion:
         if completion.kind == "설치":
             reason = "원문에서 설치나 기증 완료가 확인됩니다. 구매 여부는 별도 확인이 필요합니다."
@@ -279,7 +428,7 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
                   for item in ("예산", "수량") if item in missing]
         if "설치장소·사용부서" not in facts and code == "open":
             checks.append("설치 장소")
-        if checks:
+        if checks and not news:
             contact = f"{institution}에" if institution else "기관에"
             actions.append(f"{_particle('·'.join(checks), '을', '를')} 원문에서 확인하고, 없으면 {contact} 문의하세요.")
         if "참가제한" in facts:
