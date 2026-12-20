@@ -15,12 +15,19 @@ def _lock_admission(session):
 
 
 def start_saved_run(session, source, until, *, require_idle=False):
+    return _start_run(session, source, True, {"until": until.isoformat()} if until else None, require_idle)
+
+
+def start_live_run(session, source):
+    return _start_run(session, source, False, None, True)
+
+
+def _start_run(session, source, from_saved, query, require_idle):
     _lock_admission(session)
     if require_idle and session.scalar(select(CollectionRun.id).where(CollectionRun.status == "실행 중").limit(1)):
         return None
     run = CollectionRun(
-        source=source, from_saved=True, status="실행 중",
-        query={"until": until.isoformat()} if until else None,
+        source=source, from_saved=from_saved, status="실행 중", query=query,
         started_at=datetime.now(KST),
     )
     session.add(run)
@@ -28,12 +35,12 @@ def start_saved_run(session, source, until, *, require_idle=False):
     return run.id
 
 
-def close_interrupted_saved_runs(session):
+def close_interrupted_runs(session):
     _lock_admission(session)
     lock_ingest(session)
-    session.execute(update(CollectionRun).where(CollectionRun.from_saved, CollectionRun.status == "실행 중").values(
+    session.execute(update(CollectionRun).where(CollectionRun.status == "실행 중").values(
         status="실패", failed_count=CollectionRun.failed_count + 1,
-        error="서버가 종료되어 저장본 수집이 중단됐습니다.", finished_at=datetime.now(KST),
+        error="서버가 종료되어 수집이 중단됐습니다.", finished_at=datetime.now(KST),
     ))
 
 
@@ -43,10 +50,20 @@ def recent_runs(session, limit):
 
 
 def running_saved_run(session, source, run_id):
+    return running_run(session, source, run_id, from_saved=True)
+
+
+def running_run(session, source, run_id, *, from_saved):
     run = session.get(CollectionRun, run_id)
-    if run and run.source == source and run.from_saved and run.status == "실행 중":
+    if run and run.source == source and run.from_saved == from_saved and run.status == "실행 중":
         return run
     return None
+
+
+def last_live_success(session, source):
+    return session.scalar(select(CollectionRun.started_at).where(
+        CollectionRun.source == source, CollectionRun.from_saved.is_(False), CollectionRun.status == "성공",
+    ).order_by(CollectionRun.started_at.desc()).limit(1))
 
 
 def finish_run(run, counts, errors):

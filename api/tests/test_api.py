@@ -79,7 +79,6 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch):
 
         assert run_status(stale)["status"] == "실패"
         assert not any(item["title"] == NATIONAL_TITLE for item in listing()["items"])
-        assert client.post("/api/collection-runs", json=REPLAY | {"mode": "현재"}).status_code == 501
         assert client.post("/api/collection-runs", json=REPLAY | {"mode": "다른 값"}).status_code == 422
         for invalid in ("2026-11-31", "20261110", "2999-01-01"):
             assert client.get("/api/signals", params=REPLAY | {"as_of": invalid}).status_code == 422

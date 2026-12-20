@@ -7,6 +7,8 @@ from sqlalchemy import URL
 
 ROOT = Path(__file__).resolve().parents[3]
 KST = ZoneInfo("Asia/Seoul")
+G2B_LIVE_DIR = Path(getenv("G2B_LIVE_DIR", str(ROOT / "data/local/live")))
+G2B_SCHEDULE_ENABLED = getenv("G2B_SCHEDULE_ENABLED", "false").lower() in {"1", "true"}
 
 DATABASE_URL = URL.create(
     "postgresql+psycopg",
