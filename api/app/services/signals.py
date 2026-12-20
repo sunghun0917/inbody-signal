@@ -51,6 +51,8 @@ def is_urgent(kind, deadline, as_of):
 
 def _confirmed(data, evaluation):
     main = evaluation.document_id
+    if data.case.kind in {"사업", "정책"}:
+        return [doc for doc in data.case.docs if doc.document_id == main]
     confirmed = {stage["document_id"] for stage in evaluation.stages if stage["link_status"] == "확정"}
     return sorted(
         (stage for stage in data.case.docs if stage.document_id in confirmed),
@@ -79,7 +81,8 @@ def _organization(stages, data):
 
 
 def _source_name(document):
-    return "나라장터" if document.source_type == "조달 자료" else document.source_type
+    return ("나라장터" if document.source_type == "조달 자료"
+            else (document.raw or {}).get("publisher") or document.source_type)
 
 
 def _evidence_content(entry):
@@ -127,7 +130,8 @@ def _signal(row, data, evaluation):
         "budget": _amount(_fact(confirmed, "예산", "기초금액")),
         "summary": row.summary, "missing": [entry["항목"] for entry in row.evidence if entry["부호"] == "？"],
         "top_evidence": top, "evidence_count": len(evidence), "source_name": _source_name(document),
-        "source_url": document.url,
+        "source_url": document.url, "kind": data.case.kind,
+        "ai_failed": "AI 분석 실패" in row.reason,
     }
 
 
@@ -180,7 +184,7 @@ def _evidence(entries, data):
             location = (entry.get("위치") or "").split(" · ")
             url = next((attachment["링크"] for attachment in doc.attachments or []
                         if attachment.get("이름") in location and attachment.get("링크")), doc.url)
-            source = {"title": doc.title, "org": org["demand"] or org["buyer"], "published_at": doc.published_at,
+            source = {"title": stage.title, "org": org["demand"] or org["buyer"], "published_at": doc.published_at,
                       "number": stage.number, "url": url}
             fields = [{"label": label, "value": _amount(_value(fact.value)) if label == "예산" else _value(fact.value),
                        "highlighted": label == item}
@@ -207,9 +211,10 @@ def _evidence(entries, data):
 def _stages(evaluation, data):
     for part in evaluation.stages:
         stage, doc = data.sources[part["document_id"]]
-        number = next(value.number for value in data.case.docs if value.document_id == doc.id)
+        source = next(value for value in data.case.docs if value.document_id == doc.id)
         yield {
-            "kind": stage.kind, "number": number, "occurred_at": stage.occurred_at, "time_known": stage.time_known,
+            "kind": stage.kind, "number": source.number, "title": source.title,
+            "occurred_at": stage.occurred_at, "time_known": stage.time_known,
             "link_status": part["link_status"], "link_basis": part["link_basis"], "url": doc.url,
         }
 

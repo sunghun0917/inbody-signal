@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import KST, ROOT
 from app.core.db import engine
 from app.models.tables import Base, Product
-from app.services.collect import collect_live
+from app.services.collect import collect_sources
 from app.services.ingest import SOURCE, ingest_saved
 from app.services.judging import judgment_time, save_judgments
 
@@ -67,9 +67,9 @@ def _judge(args):
 
 
 def _collect(args):
-    result = collect_live()
+    result = collect_sources(source=args.source)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return int(result["status"] != "성공")
+    return int("status" in result or any(run["status"] != "성공" for run in result.values()))
 
 
 def _ingest_date(value):
@@ -90,8 +90,8 @@ def main():
     ingest.add_argument("--saved", type=Path, required=True, help="저장한 data 구조의 폴더")
     ingest.add_argument("--until", type=_ingest_date, help="이 날짜까지 공개된 자료만 적재 (한국 시각)")
     ingest.set_defaults(run=_ingest)
-    collect = commands.add_parser("collect", help="나라장터 실제 수집")
-    collect.add_argument("--source", choices=(SOURCE,), required=True)
+    collect = commands.add_parser("collect", help="나라장터와 웹 수집")
+    collect.add_argument("--source", choices=(SOURCE, "웹"))
     collect.set_defaults(run=_collect)
     judge = commands.add_parser("judge", help="기준 시각의 판정을 저장")
     judge.add_argument("--mode", choices=("재생", "현재"), required=True)

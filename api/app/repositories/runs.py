@@ -22,6 +22,17 @@ def start_live_run(session, source):
     return _start_run(session, source, False, None, True)
 
 
+def start_collection(session, sources, saved_sources, until):
+    _lock_admission(session)
+    if session.scalar(select(CollectionRun.id).where(CollectionRun.status == "실행 중").limit(1)):
+        return None
+    return {
+        source: _start_run(session, source, source in saved_sources,
+                           {"until": until.isoformat()} if until else None, False)
+        for source in sources
+    }
+
+
 def _start_run(session, source, from_saved, query, require_idle):
     _lock_admission(session)
     if require_idle and session.scalar(select(CollectionRun.id).where(CollectionRun.status == "실행 중").limit(1)):
@@ -66,12 +77,21 @@ def last_live_success(session, source):
     ).order_by(CollectionRun.started_at.desc()).limit(1))
 
 
-def finish_run(run, counts, errors):
+def last_live_completion(session, source):
+    return session.scalar(select(CollectionRun.finished_at).where(
+        CollectionRun.source == source, CollectionRun.from_saved.is_(False),
+        CollectionRun.status.in_(("성공", "일부 실패")), CollectionRun.finished_at.is_not(None),
+    ).order_by(CollectionRun.finished_at.desc()).limit(1))
+
+
+def finish_run(run, counts, errors, *, defer=False):
     for field, value in counts.items():
         setattr(run, field, value)
     succeeded = counts["new_count"] + counts["changed_count"] + counts["duplicate_count"]
-    run.status = ("일부 실패" if succeeded else "실패") if errors else "성공"
+    status = ("일부 실패" if succeeded else "실패") if errors else "성공"
     run.error = "\n".join(dict.fromkeys(errors)) or None
-    run.finished_at = datetime.now(KST)
-    return {"run_id": run.id, "status": run.status, **counts, "error": run.error}
+    if not defer:
+        run.status = status
+        run.finished_at = datetime.now(KST)
+    return {"run_id": run.id, "status": status, **counts, "error": run.error}
 

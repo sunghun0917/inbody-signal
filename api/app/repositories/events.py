@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, delete, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 
 from app.models.tables import Document, Event, Stage
@@ -39,6 +39,31 @@ def purchase_stages(session):
         )
         .distinct()
     )
+
+
+def web_news(session, as_of):
+    return session.execute(
+        select(Document, Stage.event_id).outerjoin(Stage, and_(
+            Stage.document_id == Document.id, Stage.kind == "소식", Stage.link_status == "확정",
+        )).where(Document.source_type != "조달 자료", Document.status == "원문 확인",
+                 Document.published_at <= as_of, Document.visible_at <= as_of)
+        .order_by(Document.published_at, Document.id)
+    ).all()
+
+
+def save_news(session, kind, title, org):
+    event = Event(kind=kind, title=title, org_name=org)
+    session.add(event)
+    session.flush()
+    return event.id
+
+
+def remove_stale_news_candidates(session, document_ids, candidates):
+    session.execute(delete(Stage).where(
+        Stage.kind == "소식", Stage.link_status == "후보", Stage.document_id.in_(document_ids),
+        Stage.link_basis == "후보: 같은 사업일 수 있는 소식",
+        tuple_(Stage.event_id, Stage.document_id).not_in(candidates),
+    ))
 
 
 def notice_followups(session, as_of):

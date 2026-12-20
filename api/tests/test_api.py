@@ -45,8 +45,8 @@ def test_deadline_urgency():
     assert [item["event_id"] for item in sorted(items, key=signals._sort_key)] == [5, 4, 3, 2, 1, 8, 6, 7, 9]
 
 
-def test_replay_collection_and_queries(db, attachments, monkeypatch):
-    from app.routers import runs as runs_router
+def test_replay_collection_and_queries(db, attachments, monkeypatch, tmp_path):
+    from app.services import collect as collection_service, discover
 
     def size(model):
         with Session(db) as session:
@@ -57,6 +57,7 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch):
             return judging.save_judgments(session, mode, at or judging.judgment_time(day))
 
     monkeypatch.setattr("app.core.db.engine", db)
+    monkeypatch.setattr(discover, "WEB_DISCOVER_DIR", tmp_path)
     saved = ROOT / "data"
     assert ingest_saved(saved, date(2026, 11, 8), bind=db)["나라장터"]["status"] == "성공"
     judge(date(2026, 11, 10))
@@ -95,7 +96,7 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch):
             raise RuntimeError("판정 오류")
 
         with monkeypatch.context() as patch:
-            patch.setattr(runs_router, "save_judgments", fail)
+            patch.setattr(collection_service, "save_judgments", fail)
             failed = collect()
         assert (failed["status"], failed["failed_count"], size(Document)) == ("실패", 1, before)
 

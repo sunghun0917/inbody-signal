@@ -1,3 +1,4 @@
+from datetime import date
 from email.message import Message
 from html import escape
 from io import BytesIO
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import KST, ROOT
 from app.models.tables import CollectionRun, Document, Event, Stage
 from app.services import discover as web
+from app.repositories import events, runs, web_documents
 from scripts import web_fetch
 
 
@@ -221,6 +223,34 @@ def test_original_html_from_saved_sample(monkeypatch):
     assert "장비 교체" in record["title"]
     assert "체력" in record["body"]
     assert not web_fetch.CONTACT.search(record["body"])
+
+
+def test_chosun_publication_date_applies_timezone(connection):
+    # 원문에서 확인한 조선비즈 발표 시각이다.
+    timestamp = "2026-05-27T23:55:59.558Z"
+    title = "“어르신, 보건소에서 건강 관리하세요”…시범 기관 10곳 선정"
+    paragraph = "보건복지부는 초고령 사회 보건소에서 어르신 건강 관리를 강화한다고 28일 밝혔다."
+    html = f'<meta property="article:published_time" content="{timestamp}"><h1>{title}</h1><p>{paragraph}</p>'
+    headers = Message()
+    headers["Content-Type"] = "text/html; charset=utf-8"
+    url = "https://biz.chosun.com/science-chosun/bio/2026/05/28/67V47CMKSRGCNAQQHM44ISU3GM/"
+    published = web_fetch.extract(html.encode(), headers, url, (), publication_only=True)[-1]
+    assert published == "2026-05-28"
+    assert web_fetch.date_from("2026-05-28T08:55:59.558+09:00") == published
+    assert web_fetch.date_from("2026.05.28") == published
+    record = dict(url=url, title=title, body=paragraph, status="원문 확인", publisher="조선비즈",
+                  date="2026-05-27", source_type="언론", checked_at="2026-12-19T12:00:00+09:00")
+    with Session(connection) as session, session.begin():
+        run = session.get(CollectionRun, runs.start_saved_run(session, web.SEARCH, None))
+        assert web_documents.save_document(session, run, record) == "new_count"
+        doc = session.scalar(select(Document).where(Document.url == url))
+        event_id = events.save_news(session, "정책", title, "보건복지부")
+        events.save_stage(session, event_id, "소식", doc, "확정", "기준 자료")
+        record["date"] = published
+        assert web_documents.save_document(session, run, record) == "changed_count"
+        assert web_documents.save_document(session, run, record) == "duplicate_count"
+        assert doc.visible_at.date() == doc.published_at.date() == date(2026, 5, 28)
+        assert session.scalar(select(Stage.occurred_at).where(Stage.document_id == doc.id)).astimezone(KST).date() == date(2026, 5, 28)
 
 
 def test_publication_date_applies_timezone():

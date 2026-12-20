@@ -2,17 +2,10 @@ from datetime import date, datetime, time
 from hashlib import sha256
 import json
 
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 
 from app.core.config import KST
-from app.models.tables import CollectionRun, Document
-
-
-def start_run(session, source, started_at, from_saved):
-    run = CollectionRun(source=source, started_at=started_at, from_saved=from_saved, status="실행 중")
-    session.add(run)
-    session.flush()
-    return run
+from app.models.tables import Document, Stage
 
 
 def lock_document(session, key):
@@ -28,6 +21,17 @@ def save_document(session, run, record):
         return "duplicate_count"
     published_at = datetime.combine(date.fromisoformat(record["date"]), time.min, KST) if record["date"] else None
     checked_at = datetime.fromisoformat(record["checked_at"])
+    for version in versions:
+        if (published_at and version.published_at and checked_at == version.collected_at
+                and version.title == record["title"] and version.body == record["body"]
+                and version.status == record["status"]):
+            # 같은 저장 원본의 날짜 정정은 새 공개본을 만들지 않는다.
+            if version.visible_at == version.published_at:
+                version.visible_at = published_at
+            version.published_at = published_at
+            version.content_hash = content_hash
+            session.execute(update(Stage).where(Stage.document_id == version.id).values(occurred_at=published_at))
+            return "changed_count"
     session.add(Document(
         run_id=run.id, source_type=record["source_type"], key=key, content_hash=content_hash,
         title=record["title"], url=key, status=record["status"], body=record["body"],
