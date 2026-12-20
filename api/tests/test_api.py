@@ -105,6 +105,7 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch, tmp_path):
         national = next(item for item in listing()["items"] if item["title"] == NATIONAL_TITLE)
         assert national["org_name"] == "국립암센터"
         assert national["result"] == "우선 대응"
+        assert national["budget_bundle"] is False
         count = size(Judgment)
         repeated = collect()
         assert (repeated["status"], repeated["new_count"], size(Judgment)) == ("성공", 0, count)
@@ -128,10 +129,18 @@ def test_replay_collection_and_queries(db, attachments, monkeypatch, tmp_path):
             assert number not in response.text
             assert number not in str(replay)
         detail = response.json()
+        assert detail["budget_bundle"] is False
         assert detail["top_evidence"]["text"] == "품목 · 체지방측정기"
         jincheon = next(item for item in replay["items"] if item["org_name"] == "충청북도 진천군"
                        and item["title"].startswith("[긴급]진천군 AI디지털배움터"))
         assert jincheon["top_evidence"]["text"] == "품목 · 체지방측정기 외 13종"
+        cheorwon = next(item for item in replay["items"] if item["org_name"] == "강원특별자치도 철원군"
+                        and item["title"] == "2026년 농어촌의료서비스개선사업 보건의료장비 구매")
+        for item, budget in ((jincheon, 149500000), (cheorwon, 42700000)):
+            assert item["budget"] == budget
+            assert item["budget_bundle"] is True
+            bundle_detail = client.get(f"/api/signals/{item['event_id']}", params=REPLAY).json()
+            assert bundle_detail["budget_bundle"] is True
         evidence = {item["item"]: item for item in detail["evidence"]}
         assert evidence["예산"]["quote"] == "asignBdgtAmt: 23960000"
         assert evidence["예산"]["location"] == "나라장터 응답 · 배정예산"

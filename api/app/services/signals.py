@@ -140,6 +140,8 @@ def _signal(row, data, evaluation):
         "org_name": org["demand"] or org["buyer"], "region": _fact(confirmed, "지역"),
         "stage": stage.kind, "published_at": document.published_at, "deadline": deadline,
         "budget": _amount(_fact(confirmed, "예산", "기초금액")),
+        "budget_bundle": any(entry["항목"] == "예산" and (entry.get("영향") or "").startswith("묶음 구매 전체 금액")
+                             for entry in row.evidence),
         "summary": row.summary, "missing": [entry["항목"] for entry in row.evidence if entry["부호"] == "？"],
         "top_evidence": top, "evidence_count": len(evidence), "source_name": _source_name(document, stage),
         "source_url": document.url, "kind": data.case.kind,
