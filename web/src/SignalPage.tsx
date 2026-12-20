@@ -172,7 +172,9 @@ function Detail({ signal, confirmed }: { signal: SignalDetail; confirmed: Eviden
                 {httpUrl(product.url) && <Original url={product.url}>제품 정보</Original>}
               </div>
             </li>
-          })}</ul> : <p>추천 제품 확인 필요</p>}
+          })}</ul> : <p>{confirmed.some(item => ['측정방식', '측정부위', '주파수', '요구기능', '규격', '특정제품명'].includes(item.item || ''))
+            ? '원문의 규격으로 추천할 제품을 찾지 못했습니다. 필수 사양에 맞는 모델을 확인하세요.'
+            : '원문에 장비 규격이 없어 제품을 추천하기 어렵습니다. 필요한 측정 항목과 장비의 필수 기능을 확인하세요.'}</p>}
         </section>
       </aside>
     </div>
@@ -206,7 +208,9 @@ function EvidencePage({ signal, confirmed, index }: { signal: SignalDetail; conf
         {evidence.fields.length ? <table className="field-table" aria-label="원문 항목"><tbody>
           {evidence.fields.map((field, index) => <tr key={index} className={field.highlighted ? 'highlighted' : undefined}>
             <th scope="row">{field.label}</th>
-            <td>{field.label === '예산' && typeof field.value !== 'boolean' ? money(field.value) : showValue(field.value)}</td>
+            <td>{field.label === '예산' && typeof field.value !== 'boolean' ? money(field.value)
+              : typeof field.value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(field.value)
+                ? showDate(field.value, true) : showValue(field.value)}</td>
           </tr>)}
         </tbody></table> : <p className="quotation">표시할 원문 항목 없음</p>}
       </section>

@@ -131,11 +131,17 @@ table tbody tr:last-child > * { border-bottom: 0; }
 .responsive-table tr > :first-child { padding-left: 24px; }
 .responsive-table tr > :last-child { padding-right: 24px; }
 @media (width > 760px) {
-  .signal-table td:nth-child(2) { width: 25%; }
+  .signal-table { table-layout: fixed; }
+  .signal-table th:nth-child(1) { width: 10%; }
+  .signal-table th:nth-child(2) { width: 24%; }
+  .signal-table th:nth-child(3) { width: 13%; }
+  .signal-table th:nth-child(4) { width: 13%; }
+  .signal-table th:nth-child(5) { width: 15%; }
+  .signal-table th:nth-child(6) { width: 12%; }
 }
-.signal-table td:nth-child(6) { white-space: nowrap; }
+.signal-table .badge { white-space: normal; }
 .signal-table td:nth-child(1) .badge { margin-bottom: 4px; }
-.signal-table .button { width: max-content; max-width: 100%; padding-inline: 10px; }
+.signal-table .button { width: max-content; max-width: 100%; padding-inline: 10px; text-align: center; }
 .signal-title { color: #34363e; font-weight: 700; }
 small { color: var(--muted); font-size: 14px; }
 td small, .stages small { display: block; }
