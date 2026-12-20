@@ -223,6 +223,22 @@ def test_original_html_from_saved_sample(monkeypatch):
     assert not web_fetch.CONTACT.search(record["body"])
 
 
+def test_publication_date_applies_timezone():
+    # 원문에서 확인한 조선비즈 발표 시각이다.
+    assert web_fetch.date_from("2026-05-27T23:55:59.558Z") == "2026-05-28"
+    assert web_fetch.date_from("2026.05.28") == "2026-05-28"
+
+
+def test_korean_structured_date_wins_over_mislabeled_utc_meta():
+    # 정책브리핑 148967369 원문의 두 표기. 화면의 발표일은 2026.06.30이다.
+    html = ('<html><head><meta property="article:published_time" content="2026-06-30T16:47:00Z">'
+            '<script type="application/ld+json">{"datePublished": "2026-06-30T16:47:00+09:00"}</script></head>'
+            '<body><p>학생건강검진, 내년부터 원하는 시간·장소서</p></body></html>').encode()
+    headers = Message()
+    headers["Content-Type"] = "text/html; charset=utf-8"
+    assert web_fetch.extract(html, headers, "https://www.korea.kr/news", [])[3] == "2026-06-30"
+
+
 def test_publication_date_from_press_pdf(monkeypatch):
     # 정책브리핑에 게시된 복지부 보도자료 첫 페이지의 보도시점과 제목.
     page = "\n".join([
