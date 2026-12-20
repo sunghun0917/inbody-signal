@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import type { Evidence, SignalDetail } from './api'
+import type { Evidence, PastCase, SignalDetail } from './api'
 
 const scope = { mode: '재생', as_of: '2026-11-10' }
 const query = '?' + new URLSearchParams(scope)
@@ -21,7 +21,7 @@ const detail = {
     ...candidate, kind: '사전규격', link_status: '확정', number: 'TEST-1',
     link_basis: '공식 번호 R26BK01783104 (공개 2026-10-21T10:59:20+09:00)',
   }],
-  evidence: [], products: [], purchase_history: [], similar_cases: [],
+  evidence: [], products: [], purchase_history: [],
 }
 const source = { title: '시험 공고', org: signal.org_name, published_at: signal.published_at, number: 'TEST-1', url: signal.source_url }
 const positive = { no: 1, sign: '＋', item: '품목', content: '확인된 품목', quote: '공고의 품목 문장', location: null, impact: null, source, fields: [] }
@@ -107,6 +107,58 @@ describe('시그널', () => {
     expect([...host.querySelectorAll('.steps .none strong')].map(item => item.textContent)).toEqual(['입찰공고', '계약'])
     expect(body()).toContain('근거 없음')
     expect(body()).toContain('수집한 자료에서 찾은 구매 이력이 없습니다')
+    expect(host.querySelector('.past-cases')).toBeNull()
+    expect(headings).not.toContain('비슷한 사례')
+  })
+
+  it.each([
+    [null, '과거 사례를 아직 검색하지 않았습니다.'],
+    [[], '수요가 없다는 뜻은 아닙니다.'],
+  ] as const)('검색 안 함과 검색 결과 없음은 구분한다 (%#)', async (cases, message) => {
+    await openEvidence('', [], { kind: '정책', result: '추가 확인', similar_cases: cases ? [...cases] : null })
+    expect(host.querySelector('.past-cases')?.textContent).toContain(message)
+  })
+
+  it('체성분 장비 사례를 먼저 두고 나머지와 묶음 구매를 접는다', async () => {
+    const base: PastCase = {
+      case_id: 'P-006', org: '시험 학교', title: '학교 원문 제목', stage: '구매·계약',
+      date: '2024-09-03', amount: null, amount_label: null, quote: '학교에서 구입을 완료했다.',
+      url: 'https://example.org/school', summary: { 목적: '학생 비만관리', 설명: '학교에서 체성분을 잰다.' },
+      equipment: { label: '산 장비', value: '체성분분석기' },
+      has_composition_equipment: true, reference: false, purchase_group: null,
+    }
+    const bundle: PastCase = {
+      ...base, case_id: 'S-001', org: null, summary: { '정책·사업': '어르신 건강관리사업' },
+      equipment: { label: '산 장비', value: '혈압계, 체중계' }, has_composition_equipment: false, reference: true,
+      purchase_group: { count: 1, from: base.date, through: base.date, purchases: [base] },
+    }
+    await openEvidence('', [], { kind: '정책', result: '추가 확인', similar_cases: [
+      bundle, base, { ...base, case_id: 'P-035', org: '전국 초·중학교' },
+      { ...base, case_id: 'P-043', org: '군 의무부대', stage: '설치·도입', equipment: { label: '도입한 장비', value: '체성분분석기' } },
+    ] })
+    const section = host.querySelector('.past-cases')!
+    expect(section.querySelector('h2')?.textContent).toBe('검색된 과거 사례 4건')
+    expect(section.nextElementSibling?.querySelector('h2')?.textContent).toContain('판단 근거')
+    expect([...section.querySelectorAll(':scope > ul h3')].map(item => item.textContent))
+      .toEqual(['시험 학교', '전국 초·중학교', '군 의무부대'])
+    expect(section.querySelector('.past-case-summary small')?.textContent).toBe('원문을 줄여 쓴 내용')
+    expect(section.querySelector('.past-case-original small')?.textContent).toBe('원문')
+    expect(section.textContent).toContain('도입 확인')
+    expect(section.textContent).not.toContain('같은 점')
+    const more = section.querySelector<HTMLDetailsElement>(':scope > details')!
+    expect(more.open).toBe(false)
+    await act(async () => more.querySelector('summary')!.click())
+    expect(more.open).toBe(true)
+    expect(more.querySelector('li h3')?.textContent).toBe('어르신 건강관리사업')
+    expect(more.querySelector('.badge.reference')?.textContent).toBe('참고 사례')
+    const purchases = more.querySelector('details')!
+    expect(purchases.open).toBe(false)
+    expect(purchases.querySelector('summary')?.textContent).toBe('개별 구매 1건 보기')
+  })
+
+  it('참고 소식에는 검색 카드가 표시되지 않는다', async () => {
+    await openEvidence('', [], { kind: '사업', result: '참고', similar_cases: [] })
+    expect(host.querySelector('.past-cases')).toBeNull()
   })
 
   it('근거 표는 부호별로 묶고 확인 필요 행에는 링크를 붙이지 않는다', async () => {

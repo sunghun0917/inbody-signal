@@ -160,7 +160,6 @@ td small, th small { display: block; }
 .hero .facts { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 .detail { padding-block: 28px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .lead-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
-.half-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .summary { font-size: 17px; line-height: 1.7; }
 .reading { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 .reading h2 { color: var(--blue-ink); }
@@ -222,7 +221,7 @@ details code { display: block; padding: 12px 16px; background: var(--surface); b
 @media (max-width: 900px) {
  .wrap { padding-inline: 20px; }
  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
- .focus, .lead-grid, .half-grid, .evidence-layout { grid-template-columns: minmax(0, 1fr); }
+ .focus, .lead-grid, .evidence-layout { grid-template-columns: minmax(0, 1fr); }
  .card, .focus { padding: 20px; }
  .steps { flex-direction: column; gap: 18px; }
  .steps li { padding: 0 0 0 30px; }
@@ -259,7 +258,18 @@ details code { display: block; padding: 12px 16px; background: var(--surface); b
 .steps p { font-size: 14px; }
 .related-news, .case-list { list-style: none; padding: 0; }
 .related-news li { display: grid; justify-items: start; gap: 4px; padding-block: 12px; }
-.related-news li + li, .case-list li + li { border-top: 1px solid var(--line); }
+.related-news li + li { border-top: 1px solid var(--line); }
+.past-cases .case-list { margin: 16px 0 0; }
+.past-case { border-top: 1px solid var(--line); padding-block: 18px; overflow-wrap: anywhere; }
+.past-case-header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.past-case-header h3 { margin: 0; }
+.past-case-header time, .past-case small { color: var(--muted); }
+.past-case-header a { margin-inline-start: auto; }
+.past-case-summary { background: var(--surface); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.past-case-summary .facts { margin-bottom: 6px; }
+.past-case-summary .facts dd { font-size: 16px; }
+.past-case-original { margin-top: 12px; }
+.past-case-original blockquote { background: none; font-size: inherit; padding: 0; margin-bottom: 0; }
 .related-news a { display: inline-flex; align-items: center; min-height: 44px; }
 .reasons th:first-child { width: 16%; }
 .reasons th:nth-last-child(2) { width: 43%; }
