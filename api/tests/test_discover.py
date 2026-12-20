@@ -45,6 +45,33 @@ def test_clients(monkeypatch, sample):
     assert web.local_gov.documents("노쇠", sample["stdgCd"], "test-secret") == []
 
 
+def test_replay_keeps_confirmed_originals_across_snapshots(tmp_path):
+    saved = next((ROOT / "data/local/web-discover").glob("*/web-originals.json"), None)
+    if not saved:
+        pytest.skip("웹 검색 원문 저장본이 필요합니다.")
+    records = web_fetch.read_json(saved)
+    city, other = [row for row in records.values() if row["status"] == "원문 확인"][:2]
+    city_url, other_url = city["url"], other["url"]
+    alias = city_url + ("&" if "?" in city_url else "?") + "alias=1"
+    failed = city | {"status": "읽기 실패", "body": None, "date": None, "checked_at": "2026-12-23T10:00:00+09:00"}
+    changed = city | {"title": "수정한 제목", "checked_at": "2026-12-21T11:00:00+09:00"}
+    future = city | {"date": "2026-12-22", "checked_at": "2026-12-22T11:00:00+09:00"}
+    for name, originals in (("01", {city_url: city, other_url: other}), ("02", {city_url: failed, alias: changed}),
+                            ("03", {city_url: future})):
+        snapshot = tmp_path / name
+        snapshot.mkdir()
+        web_fetch.write_json(snapshot / web.ORIGINALS_FILE, originals)
+        web_fetch.write_json(snapshot / web.SEARCH_FILE, {"searches": [{"query": "건강", "urls": list(originals)}]})
+        web_fetch.write_json(snapshot / web.LOCAL_FILE, {"documents": [], "lookups": []})
+
+    search = {}
+    _, replay = web.replay_originals(tmp_path, search, date(2026, 12, 20))
+    assert replay == {city_url: changed, alias: changed, other_url: other}
+    assert search["searches"][0]["urls"] == [city_url, other_url, alias]
+    assert search["search_count"] == search["estimated_cost_usd"] == 0
+    assert web.replay_originals(tmp_path, {}, None)[1][alias] == future
+
+
 def test_discover_status_cost_fallback_versions_and_replay(connection, tmp_path, monkeypatch, sample):
     secret = "test-search-secret"
     monkeypatch.setenv("PERPLEXITY_API_KEY", secret)

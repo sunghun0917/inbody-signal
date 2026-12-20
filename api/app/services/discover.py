@@ -225,16 +225,49 @@ def find_local(queries, searches, originals, key, secrets):
                         for lookup in lookups.values()]}
 
 
-def collect_originals(store, max_searches, key, local_key, started_at, search_log):
+def replay_originals(store, search_log, until):
+    snapshots = sorted(path.parent for path in store.glob(f"*/{ORIGINALS_FILE}"))
+    if (store / ORIGINALS_FILE).is_file():
+        snapshots.insert(0, store)
+    if not snapshots:
+        raise FileNotFoundError("웹 검색 결과와 원문 저장본이 없습니다.")
+    cutoff = until.isoformat() if until else None
+    searches, local_rows, lookups, aliases, originals = {}, {}, {}, {}, {}
+    for snapshot in snapshots:
+        search = web_fetch.read_json(snapshot / SEARCH_FILE)
+        for entry in search["searches"]:
+            query = entry["query"]
+            previous = searches.get(query, {}).get("urls")
+            if previous is not None and entry["urls"] is None:
+                continue
+            searches[query] = entry if previous is None else entry | {
+                "urls": list(dict.fromkeys([*previous, *entry["urls"]]))
+            }
+        local = web_fetch.read_json(snapshot / LOCAL_FILE)
+        local_rows.update((row["url"], row) for row in local["documents"])
+        for lookup in local["lookups"]:
+            target = (lookup["title"], lookup["code"])
+            if not lookup["error"] or target not in lookups:
+                lookups[target] = lookup
+        for url, record in web_fetch.read_json(snapshot / ORIGINALS_FILE).items():
+            confirmed = record["status"] == "원문 확인"
+            eligible = confirmed and (not cutoff or record["date"] and record["date"] <= cutoff)
+            rank = (bool(eligible), confirmed, datetime.fromisoformat(record["checked_at"]))
+            final = record["url"]
+            if url not in aliases or rank >= aliases[url][0]:
+                aliases[url] = (rank, final)
+            if final not in originals or rank >= originals[final][0]:
+                originals[final] = (rank, record)
+    search_log.update(searches=list(searches.values()), search_count=0, estimated_cost_usd=0,
+                      stop_reason="저장본 재생")
+    return {"documents": list(local_rows.values()), "lookups": list(lookups.values())}, {
+        url: originals[final][1] for url, (_, final) in aliases.items()
+    }
+
+
+def collect_originals(store, max_searches, key, local_key, started_at, search_log, *, until=None):
     if not key:
-        snapshot = store if (store / ORIGINALS_FILE).is_file() else max(
-            (path.parent for path in store.glob(f"*/{ORIGINALS_FILE}")), default=None,
-        )
-        if snapshot is None:
-            raise FileNotFoundError("웹 검색 결과와 원문 저장본이 없습니다.")
-        search_log.update(web_fetch.read_json(snapshot / SEARCH_FILE) |
-                          {"search_count": 0, "estimated_cost_usd": 0, "stop_reason": "저장본 재생"})
-        return web_fetch.read_json(snapshot / LOCAL_FILE), web_fetch.read_json(snapshot / ORIGINALS_FILE)
+        return replay_originals(store, search_log, until)
 
     secrets = tuple({item for secret in (key, local_key) if secret for item in (secret, unquote(secret))})
     queries = web_fetch.read_json(QUERIES)
@@ -324,7 +357,7 @@ def discover(store: Path | None = None, *, max_searches: int, bind=engine, until
             return {source: {"status": "실행 중", "error": "이미 수집 중입니다."} for source in SOURCES}
 
     try:
-        local_log, originals = collect_originals(store, max_searches, key, local_key, started_at, search_log)
+        local_log, originals = collect_originals(store, max_searches, key, local_key, started_at, search_log, until=until)
         return save_runs(bind, run_ids, search_log, local_log, originals, until=until, defer=defer)
     except BaseException as error:
         counts = dict(new_count=0, changed_count=0, duplicate_count=0, failed_count=1)
