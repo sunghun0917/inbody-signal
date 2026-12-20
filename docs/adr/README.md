@@ -46,3 +46,8 @@
 | [0034](0034-reference-attachment-values-only.md) | 참고 구매의 첨부는 글 전체 대신 필요한 값만 저장함 | 승인(남기는 값의 목록은 제안) |
 | [0035](0035-reference-five-month-limit.md) | 마감이 지난 참고도 5개월까지만 보여줌 | 승인 |
 | [0036](0036-product-photos-outside-git.md) | 제품 사진은 git에 올리지 않음 | 승인(보관 위치와 옮기는 방법은 제안) |
+| [0037](0037-contract-followup-60-days.md) | 계약이 확인되지 않은 공고를 마감 뒤 60일까지 다시 조회함 | 승인 |
+| [0038](0038-news-twelve-month-limit.md) | 사업과 정책 소식은 발표 뒤 12개월까지만 판정함 | 승인(다시 세는 방법은 제안) |
+| [0039](0039-national-policy-review.md) | 체성분 언급이 없어도 전국 정책과 건강검진 확대는 추가 확인으로 올림 | 승인 |
+| [0040](0040-same-project-news.md) | 기관, 공식 사업명, 소식 내용이 모두 같은 소식만 한 사업으로 묶음 | 승인 |
+| [0041](0041-stop-collecting-more-data.md) | 시연용 자료를 더 모으지 않음 | 승인(회의록 제외는 제안) |
