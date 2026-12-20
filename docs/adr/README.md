@@ -33,7 +33,7 @@
 | [0021](0021-likelihood-first-judgment.md) | 체결 가능성을 중심으로 판단하고 Qdrant와 Neo4j를 씀 | 승인(평가 항목과 표시 방법은 제안) |
 | [0022](0022-tech-stack.md) | FastAPI, PostgreSQL, React로 만들고 web, api, ai 폴더로 나눔 | 승인(ai 패키지 방식과 컨테이너 나누기는 제안) |
 | [0023](0023-project-and-purchase.md) | 사업과 구매를 별도 사건으로 나누고 서로 연결함 | 승인(연결은 0026에 따라 나중에 추가, 나누는 기준은 제안) |
-| [0024](0024-council-minutes.md) | 지방의회 회의록 API를 수집 출처에 추가 | 승인(역할과 저장 범위는 제안) |
+| [0024](0024-council-minutes.md) | 지방의회 회의록 API를 수집 출처에 추가 | 승인(역할과 저장 범위는 제안). 이번 수집에서는 제외(ADR-0041) |
 | [0025](0025-explicit-links-only.md) | 공식 번호나 원문에 적힌 연결로만 자료를 묶음 | 승인(문서번호 사용은 제안) |
 | [0026](0026-seven-tables-daily-collection.md) | DB를 테이블 7개로 줄이고 하루 한 번 수집함 | 승인(세부 열과 수집 시각은 제안) |
 | [0027](0027-openai-models.md) | 작업마다 다른 OpenAI 모델을 씀 | 승인(문서 내용 추출 모델과 추론 강도는 제안) |
@@ -50,4 +50,4 @@
 | [0038](0038-news-twelve-month-limit.md) | 사업과 정책 소식은 발표 뒤 12개월까지만 판정함 | 승인(다시 세는 방법은 제안) |
 | [0039](0039-national-policy-review.md) | 체성분 언급이 없어도 전국 정책과 건강검진 확대는 추가 확인으로 올림 | 승인 |
 | [0040](0040-same-project-news.md) | 기관, 공식 사업명, 소식 내용이 모두 같은 소식만 한 사업으로 묶음 | 승인 |
-| [0041](0041-stop-collecting-more-data.md) | 시연용 자료를 더 모으지 않음 | 승인(회의록 제외는 제안) |
+| [0041](0041-stop-collecting-more-data.md) | 시연용 자료를 더 모으지 않음 | 승인 |
