@@ -46,6 +46,23 @@ def test_partial_web_run_does_not_start_another_paid_search(db, monkeypatch):
     assert calls == ["나라장터", None]
 
 
+def test_purchase_only_collection_records_case_search_on_purchase_run(db, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "시험용 키")
+
+    def stored_purchase(*, bind, run_id, defer):
+        with Session(bind) as session, session.begin():
+            run = session.get(CollectionRun, run_id)
+            run.query = {"calls": {}}
+            return runs.finish_run(run, dict(new_count=0, changed_count=0, duplicate_count=0, failed_count=0),
+                                   [], defer=defer) | {"analysis_targets": [], "collected": True}
+
+    result = collect.collect_sources(bind=db, source=collect.SOURCE, purchase_collection=stored_purchase)
+    with Session(db) as session:
+        run = session.get(CollectionRun, result[collect.SOURCE]["run_id"])
+        assert run.status == "성공"
+        assert run.query["calls"] == {} and run.query["case_search"]["result_count"] == 0
+
+
 def test_live_purchase_retries_failed_extraction_from_duplicate(db, attachments, tmp_path, monkeypatch):
     number = "R26BK01271025"
     saved = saved_subset(tmp_path / "saved", {number})

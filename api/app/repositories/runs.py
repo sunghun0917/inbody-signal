@@ -60,6 +60,11 @@ def recent_runs(session, limit):
                            .limit(limit)).all()
 
 
+def record_case_search(session, run_id, stats):
+    run = session.get(CollectionRun, run_id)
+    run.query = (run.query or {}) | {"case_search": stats}
+
+
 def running_saved_run(session, source, run_id):
     return running_run(session, source, run_id, from_saved=True)
 

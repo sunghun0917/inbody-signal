@@ -1,6 +1,9 @@
+import asyncio
 from dataclasses import replace
 from datetime import date
 import json
+import logging
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -8,9 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import ROOT
-from app.models.tables import AiResult, CollectionRun, Document, Stage
+from app.models.tables import AiResult, CollectionRun, Document, Judgment, Stage
 from app.repositories import documents, events, runs
-from app.services import collect, discover, extraction, projects, signals
+from app.services import collect, discover, extraction, projects, signals, similar
 from app.services.judge import Case, Fact, StageDoc, judge
 from app.services.judging import _purchase_facts, _stage_doc, judgment_time
 from test_ingest import attachments, counts, db, ingest
@@ -210,6 +213,100 @@ def test_purchase_api_alias_and_ai_failure(db, attachments, originals, monkeypat
         assert "AI 분석 실패" in signals.signal_detail(session, "재생", day, shown["event_id"])["reason"]
 
 
+@pytest.mark.parametrize("scenario", ["success", "error", "timeout", "no_key", "no_targets", "judgment_error"])
+def test_live_collection_case_search(db, monkeypatch, caplog, request, scenario):
+    if scenario != "no_targets":
+        city = _record(request.getfixturevalue("originals"), CHUNCHEON)
+        identity = extraction._identity(city["title"], city["body"])
+        if not extraction._cached(extraction.AI_EXTRACT_DIR, identity):
+            pytest.skip("춘천시 원문에 대한 AI 저장본이 필요합니다.")
+    case = "P-035"
+    with Session(db) as session, session.begin():
+        similar.import_cases(session, {case: similar.case_catalog()[case]})
+
+    as_of = judgment_time(DAY)
+    monkeypatch.setattr(collect, "judgment_time", lambda day=None: as_of)
+    if scenario == "no_key":
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("OPENAI_API_KEY", "시험용 키")
+
+    def stored_discovery(store, **kwargs):
+        return discover_web(store, **(kwargs | {"until": DAY}))
+
+    def no_targets(store, *, bind, run_ids, **kwargs):
+        return discover.save_runs(bind, run_ids, {"searches": []}, {"lookups": [], "documents": []}, {}, defer=True)
+
+    discover_web = discover.discover
+    analyze = extraction.analyze
+    monkeypatch.setattr(extraction, "analyze", lambda bind, selected, **_: analyze(bind, selected, replay=True))
+    monkeypatch.setattr(discover, "discover", no_targets if scenario == "no_targets" else stored_discovery)
+    if scenario == "judgment_error":
+        def fail_judgment(*_):
+            raise ValueError("시험 판정 실패")
+
+        monkeypatch.setattr(collect, "save_judgments", fail_judgment)
+
+    question = similar._question
+    skipped = []
+
+    def omit_one(row, stage, organization):
+        value = question(row, stage, organization)
+        if value and not skipped:
+            skipped.append(row.event_id)
+            return ""
+        return value
+
+    monkeypatch.setattr(similar, "_question", omit_one)
+    calls = []
+
+    async def search(directory, query):
+        calls.append(query)
+        logging.getLogger("lightrag").warning("시험 질문 %s", query)
+        with Session(db) as session:
+            assert session.scalar(select(Judgment).where(Judgment.mode == "현재")) is not None
+            run = session.scalar(select(CollectionRun).where(CollectionRun.source == discover.SEARCH))
+            assert run.status == "성공" and run.finished_at is not None
+        if scenario == "error":
+            raise RuntimeError("로그에 남기면 안 되는 시험 본문")
+        if scenario == "timeout":
+            await asyncio.sleep(60)
+        return {"고수준": [case], "저수준": [], "검색어": {}, "호출": 1, "비용 USD": "0.01"}
+
+    monkeypatch.setitem(sys.modules, "inbody_ai.cases", SimpleNamespace(search=search))
+    if scenario == "timeout":
+        monkeypatch.setattr(collect, "CASE_SEARCH_TIMEOUT", 1)
+
+    result = collect.collect_sources(bind=db, source="웹")
+    assert "시험 질문" not in caplog.text
+    returned = result[discover.SEARCH]
+    with Session(db) as session:
+        run = session.get(CollectionRun, returned["run_id"])
+        stats = run.query.get("case_search")
+        assert "searches" in run.query
+        rows = session.scalars(select(Judgment).where(Judgment.mode == "현재")).all()
+        saved = [row for row in rows if isinstance(row.similar_cases, dict)]
+        expected = "일부 실패" if scenario == "judgment_error" else "성공"
+        assert returned["status"] == run.status == expected
+        if scenario in {"no_key", "judgment_error"}:
+            assert stats is None and not calls and not saved
+        elif scenario == "no_targets":
+            assert stats == {"result_count": 0, "skipped_count": 0, "cost_usd": "0", "error": None}
+            assert not calls and not saved
+        else:
+            assert rows and len(skipped) == stats["skipped_count"] == 1
+            assert next(row.similar_cases for row in rows if row.event_id == skipped[0]) == []
+            assert calls
+            if scenario == "success":
+                assert len(saved) == len(calls) == stats["result_count"]
+                assert stats["error"] is None and float(stats["cost_usd"]) == len(calls) * 0.01
+                assert all(row.similar_cases["cases"][0]["사례 번호"] == case for row in saved)
+            else:
+                kind = "RuntimeError" if scenario == "error" else "TimeoutError"
+                assert not saved and stats["result_count"] == 0 and stats["error"] == kind
+                assert kind in caplog.text and "시험 본문" not in caplog.text
+
+
 def test_saved_replay_ignores_keys_and_is_idempotent(db, attachments, originals, monkeypatch):
     city = _record(originals, CHUNCHEON)
     identity = extraction._identity(city["title"], city["body"])
@@ -228,6 +325,7 @@ def test_saved_replay_ignores_keys_and_is_idempotent(db, attachments, originals,
     monkeypatch.setattr(discover.local_gov, "documents", network)
     monkeypatch.setattr(discover.PublicFetcher, "request", network)
     monkeypatch.setattr(collect.g2b.Client, "rows", network)
+    monkeypatch.setattr(similar, "run_case_search", network)
     first = collect.collect_sources(bind=db, until=DAY)
     assert len(first) == 3 and first["나라장터"]["status"] == "성공"
     size = counts(db)

@@ -2,11 +2,14 @@
 
 from collections import defaultdict
 from datetime import datetime, timedelta
+from decimal import Decimal
 import json
+import logging
 from os import getenv
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 from sqlalchemy.orm import Session
 
@@ -15,13 +18,15 @@ from app.core.config import G2B_LIVE_DIR, KST, ROOT
 from app.core.db import engine
 from app.models.tables import CollectionRun
 from app.repositories import documents, events, runs
-from app.services import discover, extraction, projects
+from app.services import discover, extraction, projects, similar
 from app.services.ingest import SOURCE, ingest_purchases, ingest_saved
 from app.services.judging import judgment_time, save_judgments
 from scripts import g2b_attach, g2b_merge
 
 
 BASELINE = datetime(2026, 12, 18, tzinfo=KST)
+CASE_SEARCH_TIMEOUT = 300
+logger = logging.getLogger(__name__)
 SEARCH_FIELDS = {
     "order_plan": ("사업명", "bizNm"), "pre_spec": ("품명", "prdctClsfcNoNm"),
     "bid_notice": ("공고명", "bidNtceNm"),
@@ -243,6 +248,26 @@ def start_sources(*, bind=engine, until=None, source=None):
         return runs.start_collection(session, sources, saved, until)
 
 
+def _collect_case_search(bind, run_id, day):
+    deadline = monotonic() + CASE_SEARCH_TIMEOUT
+    stats = dict(result_count=0, skipped_count=0, cost_usd=Decimal(0), error=None)
+    try:
+        with Session(bind) as session, session.begin():
+            result = similar.run_case_search(session, "현재", day, save=True, stats=stats, deadline=deadline)
+            similar.case_search_time_left(session, deadline)
+            runs.record_case_search(session, run_id, stats | {"result_count": len(result),
+                                                             "cost_usd": str(stats["cost_usd"])})
+    except Exception as error:
+        logger.warning("자동 과거 사례 검색 실패 (%s)", type(error).__name__)
+        try:
+            with Session(bind) as session, session.begin():
+                similar.case_search_time_left(session, monotonic() + 1)
+                runs.record_case_search(session, run_id, stats | {"error": type(error).__name__,
+                                                                 "cost_usd": str(stats["cost_usd"])})
+        except Exception as record_error:
+            logger.warning("자동 과거 사례 검색 기록 실패 (%s)", type(record_error).__name__)
+
+
 def collect_sources(*, bind=engine, until=None, source=None, run_ids=None, web_store=None, max_searches=30,
                     purchase_collection=None):
     if run_ids is None:
@@ -303,4 +328,7 @@ def collect_sources(*, bind=engine, until=None, source=None, run_ids=None, web_s
                 counts["failed_count"] += 1
                 errors = [run.error] if run.error else []
                 results[name] = runs.finish_run(run, counts, errors + [f"판정 처리 실패 ({type(error).__name__})"])
+    else:
+        if until is None and getenv("OPENAI_API_KEY"):
+            _collect_case_search(bind, run_ids.get(discover.SEARCH) or run_ids[SOURCE], as_of.astimezone(KST).date())
     return results

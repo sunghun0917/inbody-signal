@@ -14,12 +14,10 @@ from app.core.config import KST, ROOT
 from app.core.db import engine
 from app.models.tables import Base, Product
 from app.repositories.cases import case_links
-from app.repositories import judgments
 from app.services.collect import collect_sources
 from app.services.ingest import SOURCE, ingest_saved
 from app.services.judging import judgment_time, save_judgments
-from app.services.judge import RULE_VERSION
-from app.services.similar import case_catalog, import_cases, search_cases, search_targets
+from app.services.similar import case_catalog, import_cases, run_case_search
 
 
 def init_db(bind: Engine):
@@ -114,21 +112,8 @@ def _index_cases(args):
 
 
 def _search_cases(args):
-    directory = Path(getenv("LIGHTRAG_DIR", str(ROOT / "data/local/lightrag")))
     with Session(engine) as session, session.begin():
-        if args.save:
-            judgments.lock_judgments(session, args.mode, judgment_time(args.as_of), RULE_VERSION)
-        if args.query is None:
-            targets = search_targets(session, args.mode, args.as_of)
-            if args.mode == "재생" and args.as_of == date(2026, 11, 10) and len(targets) != 8:
-                raise ValueError(f"재생 검색 대상은 8건이어야 합니다. 현재 {len(targets)}건입니다.")
-        else:
-            targets = [(None, args.as_of, args.query)]
-        result = asyncio.run(search_cases(session, case_catalog(), directory, targets))
-        if args.save:
-            if [row["사건 번호"] for row in result] != [event for event, _, _ in targets]:
-                raise ValueError("일부 소식의 검색 결과가 빠졌습니다.")
-            judgments.save_similar_cases(session, args.mode, args.as_of, RULE_VERSION, result)
+        result = run_case_search(session, args.mode, args.as_of, query=args.query, save=args.save)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
