@@ -147,7 +147,7 @@ main { background: var(--page); }
 .signal-title::after { content: ''; position: absolute; inset: 0; }
 tr:hover .signal-title { text-decoration: underline; }
 .signal-table td { vertical-align: middle; }
-.signal-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 28px; }
+.signal-table .num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 28px; }
 .source-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 td small, th small { display: block; }
 .hero { background: #fff; border-bottom: 1px solid var(--edge); }
