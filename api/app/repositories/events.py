@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -37,6 +39,33 @@ def purchase_stages(session):
         )
         .distinct()
     )
+
+
+def notice_followups(session, as_of):
+    latest = {}
+    ended = set()
+    for event, stage, doc in visible_stages(session, as_of):
+        if event.kind != "구매" or doc.source_type != "조달 자료":
+            continue
+        raw = doc.raw or {}
+        if stage.kind == "계약" and (stage.link_status == "확정" or stage.link_basis.startswith(UNDATED_OFFICIAL_PREFIX)):
+            numbers = (raw.get("이어진_번호") or {}).get("bidNtceNo", "")
+            ended.update(filter(None, numbers.split(",")))
+        elif stage.kind == "입찰공고" and stage.link_status == "확정":
+            _, number, revision, _ = doc.key.split(":")
+            if number not in latest or revision > latest[number][0]:
+                latest[number] = (revision, raw)
+
+    # 저장본의 마감 후 계약까지 최장 36일에 여유를 둬 60일까지 확인한다.
+    cutoff = as_of - timedelta(days=60)
+    pending = set()
+    for number, (_, raw) in latest.items():
+        deadline = (raw.get("마감") or {}).get("at")
+        if raw.get("취소") or (deadline and datetime.fromisoformat(deadline) < cutoff):
+            ended.add(number)
+        elif deadline:
+            pending.add(number)
+    return pending - ended, ended
 
 
 def save_purchase(session, event_id, fields, refresh):

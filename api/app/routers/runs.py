@@ -7,6 +7,7 @@ from app.core.config import ROOT
 from app.core.db import get_session
 from app.repositories import runs
 from app.schemas.signals import RunList, Scope
+from app.services.collect import collect_live, start_live
 from app.services.ingest import SOURCE, ingest_saved
 from app.services.judging import judgment_time, save_judgments
 
@@ -23,7 +24,13 @@ def get_runs(limit: Annotated[int, Query(ge=1)] = 20):
 @router.post("", status_code=202)
 def collect(scope: Scope, tasks: BackgroundTasks):
     if scope.mode == "현재":
-        raise HTTPException(501, "실제 수집이 아직 연결되지 않았습니다.")
+        with get_session() as session:
+            bind = session.get_bind()
+        run_id = start_live(bind=bind)
+        if run_id is None:
+            raise HTTPException(409, "이미 수집 중입니다.")
+        tasks.add_task(collect_live, run_id=run_id, bind=bind)
+        return {"run_ids": [run_id]}
     with get_session() as session, session.begin():
         bind = session.get_bind()
         run_id = runs.start_saved_run(session, SOURCE, scope.as_of, require_idle=True)
