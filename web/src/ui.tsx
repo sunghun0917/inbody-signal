@@ -10,7 +10,9 @@ export function PageLink({ to, children, className }: { to: string; children: Re
 }
 
 export function Original({ url, children = '원문 열기', className }: { url: string | null | undefined; children?: ReactNode; className?: string }) {
-  const href = httpUrl(url)
+  // 나라장터 API는 사전규격에 첨부 내려받기 주소만 주므로 같은 번호의 상세 화면으로 보낸다.
+  const href = httpUrl(url)?.replace(/^(https:\/\/www\.g2b\.go\.kr)\/pn\/.*\/downloadFile\.do\?bfSpecRegNo=(\w+).*$/,
+    '$1/link/PRVA004_02/single/?bfSpecRegNo=$2')
   return href
     ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children} ↗</a>
     : <span>원문 링크 확인 필요</span>
