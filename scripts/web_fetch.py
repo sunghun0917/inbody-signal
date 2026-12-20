@@ -39,6 +39,7 @@ BYLINE_PREFIX = re.compile(
 )
 DATE = re.compile(r"(?<!\d)(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})(?!\d)")
 DATE_LABEL = re.compile(r"(?:최초\s*입력|입력|승인|(?:기사\s*)?등록(?:일자?)?|작성일|발행일|게시일|일\s*시)\s*[:：]?\s*")
+PRESS_DATE_LABEL = re.compile(r"보도\s*시점\s*[:：]?\s*")
 SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
 
 
@@ -329,7 +330,7 @@ def date_from(value):
     return None
 
 
-def extract(body, headers, url, refs):
+def extract(body, headers, url, refs, *, publication_only=False):
     if body.startswith(b"%PDF-") or headers.get_content_type() == "application/pdf":
         try:
             from pypdf import PdfReader
@@ -341,6 +342,11 @@ def extract(body, headers, url, refs):
                           for line in page.extract_text().split("\n") if line.strip()]
         except Exception:
             raise FetchError("PDF 미처리", "PDF 본문을 읽을 수 없음") from None
+        if publication_only:
+            date = next((parsed for text in paragraphs[:20]
+                         if (marker := PRESS_DATE_LABEL.match(text) or DATE_LABEL.match(text)) and
+                         (parsed := date_from(text[marker.end():]))), None)
+            return paragraphs, "", "", date
         return paragraphs, "", "", None
 
     html = decode_html(body, headers.get_content_charset())
@@ -392,7 +398,7 @@ def extract(body, headers, url, refs):
             if DATE.match(candidate):
                 date = date_from(candidate)
                 break
-    if not date:
+    if not date and not publication_only:
         date = date_from(page.meta.get("time", ""))
     return paragraphs, title, page.meta.get("og:site_name") or urlsplit(url).hostname, date
 
