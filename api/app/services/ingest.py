@@ -299,9 +299,11 @@ def _load_saved(processed):
     return records, purchases, organizations, files, extracted
 
 
-def ingest_purchases(session, saved, until, run, counts, errors, warnings, *, processed=None, live=None):
+def ingest_purchases(session, saved, until, run, counts, errors, warnings, *, processed=None, live=None,
+                     analysis_targets=None):
     records, purchases, organizations, files, extractions = _load_saved(processed or saved / "processed")
     raw, graph, invalid = _read_raw(saved / "raw", live / "raw" if live else None)
+    baseline = _read_raw(saved / "raw")[0] if analysis_targets is not None else {}
     local = saved / "local/g2b-attach/redacted"
     extra_local = live / "attachments" if live else None
     cutoff = datetime.combine(until, time(23, 59, 59), KST) if until else None
@@ -361,6 +363,9 @@ def ingest_purchases(session, saved, until, run, counts, errors, warnings, *, pr
                 event_id = saved_event_id
                 counts[counter] += 1
                 saved_docs.append((key[0], document))
+                if (analysis_targets is not None and fields["scope"] == "직접" and document.body
+                        and source != baseline.get(key)):
+                    analysis_targets.append(document.id)
                 if status == "확정":
                     owners[_link_node(*key[:2])].add(event_id)
                 else:

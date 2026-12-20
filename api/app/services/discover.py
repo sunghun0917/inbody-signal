@@ -12,7 +12,7 @@ from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsp
 from sqlalchemy.orm import Session
 
 from app.clients import local_gov, perplexity
-from app.core.config import KST, ROOT
+from app.core.config import KST, ROOT, WEB_DISCOVER_DIR
 from app.core.db import engine
 from app.models.tables import CollectionRun
 from app.repositories import runs, web_documents
@@ -21,6 +21,7 @@ from scripts import g2b_merge, web_fetch
 
 SEARCH = "Perplexity 검색"
 LOCAL = "지방정부 공공문서"
+SOURCES = (SEARCH, LOCAL)
 SEARCH_FILE = "perplexity-search.json"
 LOCAL_FILE = "local_gov_documents.json"
 ORIGINALS_FILE = "web-originals.json"
@@ -230,7 +231,7 @@ def collect_originals(store, max_searches, key, local_key, started_at, search_lo
             (path.parent for path in store.glob(f"*/{ORIGINALS_FILE}")), default=None,
         )
         if snapshot is None:
-            raise RuntimeError("Perplexity 검색 키 또는 저장본이 필요합니다.")
+            raise FileNotFoundError("웹 검색 결과와 원문 저장본이 없습니다.")
         search_log.update(web_fetch.read_json(snapshot / SEARCH_FILE) |
                           {"search_count": 0, "estimated_cost_usd": 0, "stop_reason": "저장본 재생"})
         return web_fetch.read_json(snapshot / LOCAL_FILE), web_fetch.read_json(snapshot / ORIGINALS_FILE)
@@ -267,15 +268,18 @@ def collect_originals(store, max_searches, key, local_key, started_at, search_lo
     return local_log, originals
 
 
-def save_runs(bind, run_ids, search_log, local_log, originals):
+def save_runs(bind, run_ids, search_log, local_log, originals, *, until=None, defer=False):
     searches = search_log["searches"]
     search_urls = dict.fromkeys(url for entry in searches for url in entry["urls"] or [])
     local_rows = {row["url"]: row for row in local_log["documents"]}
     result = {}
+    keys = {source: set() for source in SOURCES}
+    cutoff = until.isoformat() if until else None
     seen = set()
     with Session(bind) as session, session.begin():
         # 실행 간 주소 잠금 순서를 고정해 서로 다른 검색 결과 순서에도 교착을 피한다.
-        for url in sorted({record["url"] for record in originals.values()}):
+        for url in sorted({record["url"] for record in originals.values()
+                           if not cutoff or record["date"] and record["date"] <= cutoff}):
             web_documents.lock_document(session, url)
         for source, query, urls, errors in (
             (SEARCH, search_log, search_urls, ["Perplexity 검색 실패" for entry in searches if entry["urls"] is None]),
@@ -287,41 +291,53 @@ def save_runs(bind, run_ids, search_log, local_log, originals):
             counts = dict(new_count=0, changed_count=0, duplicate_count=0, failed_count=len(errors))
             for url in urls:
                 record = originals[url]
+                if cutoff and (not record["date"] or record["date"] > cutoff):
+                    continue
                 identity = (record["url"], record["status"])
                 if identity in seen:
                     continue
                 seen.add(identity)
+                keys[source].add(record["url"])
                 count = web_documents.save_document(session, run, record)
                 if record["error"]:
                     errors.append(record["error"])
                     counts["failed_count"] += 1
                 else:
                     counts[count] += 1
-            result[source] = runs.finish_run(run, counts, errors)
-    return result
+            result[source] = runs.finish_run(run, counts, errors, defer=defer)
+    return (result, keys) if defer else result
 
 
-def discover(store: Path, *, max_searches: int, bind=engine) -> dict:
+def discover(store: Path | None = None, *, max_searches: int, bind=engine, until=None, run_ids=None):
     if max_searches < 0:
         raise ValueError("검색 한도는 0 이상이어야 합니다.")
-    key = getenv("PERPLEXITY_API_KEY")
-    local_key = getenv("DATA_GO_KR_KEY")
+    store = WEB_DISCOVER_DIR if store is None else store
+    key = None if until else getenv("PERPLEXITY_API_KEY")
+    local_key = None if until else getenv("DATA_GO_KR_KEY")
     started_at = datetime.now(KST)
     search_log = {"started_at": started_at.isoformat(), "searches": [], "search_count": 0, "estimated_cost_usd": 0}
-    with Session(bind) as session, session.begin():
-        run_ids = {source: web_documents.start_run(session, source, started_at, not key).id
-                   for source in (SEARCH, LOCAL)}
+    defer = run_ids is not None
+    if not defer:
+        with Session(bind) as session, session.begin():
+            run_ids = runs.start_collection(session, SOURCES, set(SOURCES) if not key else set(), until)
+        if run_ids is None:
+            return {source: {"status": "실행 중", "error": "이미 수집 중입니다."} for source in SOURCES}
 
     try:
         local_log, originals = collect_originals(store, max_searches, key, local_key, started_at, search_log)
-        return save_runs(bind, run_ids, search_log, local_log, originals)
+        return save_runs(bind, run_ids, search_log, local_log, originals, until=until, defer=defer)
     except BaseException as error:
         counts = dict(new_count=0, changed_count=0, duplicate_count=0, failed_count=1)
+        detail = ("웹 검색 결과와 원문 저장본이 없습니다." if isinstance(error, FileNotFoundError)
+                  else f"웹 수집 중단 ({type(error).__name__})")
         with Session(bind) as session, session.begin():
-            search_log["stop_reason"] = "수집 중단"
+            search_log["stop_reason"] = detail if isinstance(error, FileNotFoundError) else "수집 중단"
+            results = {}
             for source, run_id in run_ids.items():
                 run = session.get(CollectionRun, run_id)
                 if source == SEARCH:
                     run.query = search_log
-                runs.finish_run(run, counts, [f"웹 수집 중단 ({type(error).__name__})"])
+                results[source] = runs.finish_run(run, counts, [detail], defer=defer and isinstance(error, Exception))
+        if defer and isinstance(error, Exception):
+            return results, {source: set() for source in SOURCES}
         raise

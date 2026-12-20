@@ -10,12 +10,13 @@ from sqlalchemy.orm import Session
 from app.clients import g2b
 from app.core.config import KST, ROOT
 from app.main import app
-from app.models.tables import CollectionRun, Document, Judgment, Stage
+from app.models.tables import AiResult, CollectionRun, Document, Judgment, Stage
 from app.repositories import events, runs
-from app.services import collect, judging, schedule
+from app.services import collect, extraction, judging, schedule
+from app.services.discover import LOCAL, SEARCH
 from app.services.ingest import ingest_saved
 from scripts import g2b_merge
-from test_ingest import attachments, counts, db
+from test_ingest import attachments, counts, db, saved_subset
 
 
 def test_schedule_kst_boundary_and_missed_run():
@@ -25,6 +26,64 @@ def test_schedule_kst_boundary_and_missed_run():
     assert schedule.is_due(six, six - timedelta(seconds=1))
     assert schedule.is_due(six, None)
     assert not schedule.is_due(six + timedelta(hours=10), six)
+
+
+def test_partial_web_run_does_not_start_another_paid_search(db, monkeypatch):
+    slot = datetime(2026, 12, 20, 6, tzinfo=KST)
+    with Session(db) as session, session.begin():
+        session.add_all([
+            CollectionRun(source=SEARCH, started_at=slot, finished_at=slot + timedelta(minutes=1),
+                          status="일부 실패", failed_count=17, from_saved=False),
+            CollectionRun(source=LOCAL, started_at=slot, finished_at=slot + timedelta(minutes=1),
+                          status="실패", failed_count=1, from_saved=False),
+        ])
+    calls = []
+    monkeypatch.setattr(schedule, "get_session", lambda: Session(db))
+    monkeypatch.setattr(schedule, "collect_sources", lambda *, bind, source: calls.append(source) or {})
+    assert schedule._collect_if_due(slot + timedelta(minutes=2))
+    assert calls == ["나라장터"]
+    assert schedule._collect_if_due(slot + timedelta(days=1))
+    assert calls == ["나라장터", None]
+
+
+def test_live_purchase_retries_failed_extraction_from_duplicate(db, attachments, tmp_path, monkeypatch):
+    number = "R26BK01271025"
+    saved = saved_subset(tmp_path / "saved", {number})
+    copytree(ROOT / "data/local/g2b-attach/redacted", saved / "local/g2b-attach/redacted")
+    incoming = []
+    for path in (saved / "raw").glob("*/g2b_bid*.json"):
+        payload = g2b_merge.read_json(path)
+        original = [row for row in payload["자료"] if row.get("bidNtceNo") == number]
+        if original:
+            incoming.append((path.name, payload | {"자료": original}))
+            g2b_merge.write_json(path, payload | {"자료": [row for row in payload["자료"] if row not in original]})
+    assert incoming
+
+    def stored_response(client, saved, live, output, directory, *args):
+        assert client.daily_limit == 1000
+        for name, payload in incoming:
+            g2b_merge.write_json(directory / name, payload)
+        copytree(saved / "processed", output, dirs_exist_ok=True)
+        return True
+
+    attempts = []
+
+    def reply(title, body, **kwargs):
+        attempts.append(title)
+        return extraction.ExtractResult(extraction._identity(title, body), {},
+                                        status="실패" if len(attempts) == 1 else "성공",
+                                        error="시험 연결 끊김" if len(attempts) == 1 else None)
+
+    monkeypatch.delenv("G2B_DAILY_LIMIT", raising=False)
+    monkeypatch.setattr(collect, "_download", stored_response)
+    monkeypatch.setattr(extraction, "_cached", lambda *args: None)
+    monkeypatch.setattr(extraction, "extract", reply)
+    first, second, third = [collect.collect_live(bind=db, saved=saved, live=tmp_path / "live") for _ in range(3)]
+    assert "AI 분석 실패 1건" in first["error"]
+    assert second["duplicate_count"] and second["status"] == third["status"] == "성공"
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    with Session(db) as session:
+        assert set(session.scalars(select(AiResult.status).where(AiResult.model != "기존 추출"))) == {"실패", "성공"}
 
 
 @pytest.mark.parametrize("failure", [429, 22])
@@ -186,7 +245,9 @@ def test_current_button_keeps_partial_results_and_retries_real_cancellation(db, 
     monkeypatch.setattr(collect, "BASELINE", before)
     monkeypatch.setattr(collect.g2b.Client, "rows", response)
     monkeypatch.setattr(collect.g2b_attach, "fetch", lambda **_: None)
-    monkeypatch.setattr("app.routers.runs.collect_live", lambda **kwargs: collect.collect_live(saved=saved, live=live, **kwargs))
+    purchase_collection = collect.collect_live
+    monkeypatch.setattr(collect, "collect_live", lambda **kwargs: purchase_collection(saved=saved, live=live, **kwargs))
+    monkeypatch.setattr(collect.discover, "WEB_DISCOVER_DIR", tmp_path / "web")
     scope = {"mode": "현재", "as_of": now.date().isoformat()}
     fail = True
 

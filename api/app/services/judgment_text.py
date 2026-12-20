@@ -19,6 +19,12 @@ REASONS = {
     "proposal": "예산의 확정 여부를 확인해야 합니다.",
     "decline": "원문의 사업 변화가 체성분 측정 수요 감소로 이어질 수 있습니다.",
     "demand": "원문에 사업 변화와 체성분 측정 경로가 있습니다. 장비 구매는 확인이 필요합니다.",
+    "equipment_plan": "원문에 체성분 장비 구입·교체·도입 계획이 명시돼 있습니다. 구매 절차는 확인이 필요합니다.",
+    "policy": "전국 정책에 신설·확대 계획, 측정 활동, 시행기관 유형이 확인됩니다.",
+    "policy_unconfirmed": "전국 정책에 신설·확대 계획, 평가 활동, 시행기관 유형이 확인됩니다. 체성분 측정 포함 여부는 확인이 필요합니다.",
+    "screening": "원문에서 건강검진 신설·확대가 확인됩니다.",
+    "news_expired": "소식 발표 뒤 12개월이 지났습니다.",
+    "news_related": "사업 변화와 체성분 측정 수요를 함께 확인할 근거가 부족합니다.",
 }
 ACTIONS = {
     "source": "원문과 발표일을 확인하세요.",
@@ -36,6 +42,12 @@ ACTIONS = {
     "proposal": "예산 확정 여부와 이후 구매 일정을 확인하세요.",
     "decline": "측정이 줄어드는 대상과 변경 일정을 확인하세요.",
     "demand": "측정 범위와 장비 구매 주체를 확인하세요.",
+    "equipment_plan": "예산 확정 여부와 장비 구매 일정을 확인하세요.",
+    "policy": "지역별 시행기관과 장비 구매 계획을 확인하세요.",
+    "policy_unconfirmed": "세부 시행 지침에서 체성분 측정 포함 여부를 확인하세요.",
+    "screening": "시행기관의 검진 항목과 사업 계획을 확인하세요.",
+    "news_expired": "최근 발표된 후속 소식을 확인하세요.",
+    "news_related": "후속 발표에서 사업 변화와 측정 범위를 확인하세요.",
 }
 OPEN_REASONS = {
     "발주계획": "체성분 장비를 살 기관과 발주 예정 월이 확인돼 규격이 정해지기 전에 문의할 수 있습니다.",
@@ -111,7 +123,7 @@ def _deadline_entry(doc, deadline, elapsed, facts, origins):
 
 
 def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, code, direct, composition_products,
-             conflict, completion):
+             conflict, completion, *, screening_checks):
     if code == "source":
         return "원문과 발표일 확인 필요", REASONS[code], [
             _entry("？", "원문·발표일", "확인 필요", "판정 보류"),
@@ -134,7 +146,8 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
         summary = [f"{subject} {bought} {_particle(doc.kind, '을', '를')} {day}에 공개했습니다." if institution
                    else f"{day}에 {bought} {_particle(doc.kind, '이', '가')} 공개됐습니다."]
     else:
-        summary = [f"{day}에 ‘{doc.title}’ 소식이 공개됐습니다."]
+        label_title = f"‘{doc.title}’ " if doc.title else ""
+        summary = [f"{day}에 {label_title}소식이 공개됐습니다."]
     evidence = []
     missing = []
     bundle = bool(BUNDLE.search(doc.title) or (item_fact and BUNDLE.search(item_fact.quote)))
@@ -143,7 +156,7 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
     budget = _budget(facts["예산"]) if "예산" in facts else None
     schedule = None
     for item, fact in sorted(facts.items()):
-        if (item == "발주 예정" and label == item and deadline is not None) or (item == "개찰" and opening):
+        if (label == item and deadline is not None) or (item == "개찰" and opening):
             continue
         adverse = (
             (code == "decline" and item in {"사업 변화", "측정 이유", "측정 활동"})
@@ -171,8 +184,15 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
                                "공고에 적힌 개찰 시각", origins["개찰"], fact.quote, fact.location))
     if code == "incomplete" and "품목" in facts and not direct:
         missing.append("체성분 장비 포함 여부")
-    if code in {"demand", "decline", "proposal"} and "예산" not in facts and "예산" not in missing:
+    if code in {"demand", "decline", "proposal", "equipment_plan"} and "예산" not in facts and "예산" not in missing:
         missing.append("예산")
+    if code in {"demand", "policy", "policy_unconfirmed"}:
+        missing.append("장비 구매 여부")
+    if code == "equipment_plan":
+        missing.append("구매 일정")
+    if code == "policy_unconfirmed":
+        missing.append("체성분 측정 포함 여부")
+    missing.extend(screening_checks)
     if doc.cancelled:
         evidence.append(_entry("－", "공고 상태", "취소", "해당 공고에는 대응할 수 없음", doc, "취소공고"))
         summary.append("이 공고는 취소됐습니다.")
@@ -210,7 +230,10 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
         else:
             fact = other.facts[item]
             evidence.append(_entry("－", item, fact.value, "같은 단계에 다른 값이 명시됨", other, fact.quote, fact.location))
-    evidence.sort(key=lambda item: EVIDENCE_ORDER.get(item["항목"], 8))
+    order = {"측정 활동": 0, "사업 변화": 1} if code in {"demand", "policy", "policy_unconfirmed"} else EVIDENCE_ORDER
+    if code == "screening":
+        order = {"사업 변화": 0}
+    evidence.sort(key=lambda item: order.get(item["항목"], 8))
     evidence.extend(_entry("？", item, "확인 필요", f"{item} 확인 후 대응 범위 판단") for item in missing)
 
     if code == "open":
@@ -228,6 +251,8 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
     else:
         reason = REASONS[code]
         actions = [ACTIONS[code]]
+    if "체성분 측정 포함 여부" in screening_checks:
+        reason += " 체성분 측정 포함 여부는 확인이 필요합니다."
     if label and result == "추가 확인":
         contact = f"{institution}에 " if institution else ""
         if code == "deadline":
@@ -236,8 +261,9 @@ def describe(doc, facts, origins, deadline, elapsed, opening, as_of, result, cod
             actions = [f"{contact}{schedule} 이후 새 공고가 나왔는지 확인하세요."]
         elif code == "incomplete" and institution:
             actions = [f"{contact}{day}에 공개된 규격의 체성분 장비 포함 여부를 확인하세요."]
-    if code in {"demand", "decline"}:
-        path = [str(facts[item].value) for item in ("사업 변화", "측정 활동", "측정 이유") if item in facts]
+    if code in {"demand", "decline", "policy", "policy_unconfirmed"}:
+        path = [" · ".join(value) if isinstance(value := facts[item].value, (tuple, list)) else str(value)
+                for item in ("사업 변화", "측정 활동", "측정 이유") if item in facts]
         if institution:
             path.append(institution)
         reason += " " + " → ".join(dict.fromkeys(path))

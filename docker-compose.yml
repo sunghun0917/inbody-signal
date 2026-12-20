@@ -29,14 +29,20 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-inbody}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inbody-dev}
       G2B_LIVE_DIR: /workspace/live
+      WEB_DISCOVER_DIR: /workspace/web-discover
+      AI_EXTRACT_DIR: /workspace/ai-extract
       G2B_SCHEDULE_ENABLED: ${G2B_SCHEDULE_ENABLED:-false}
       G2B_DAILY_LIMIT: ${G2B_DAILY_LIMIT:-1000}
-      DATA_GO_KR_KEY: ${DATA_GO_KR_KEY:-}
+      DATA_GO_KR_KEY: ${DATA_GO_KR_KEY-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY-}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./data:/workspace/data:ro
       - ./data/local/live:/workspace/live
+      - ./data/local/web-discover:/workspace/web-discover
+      - ./data/local/ai-extract:/workspace/ai-extract
     depends_on:
       postgres:
         condition: service_healthy

@@ -13,8 +13,10 @@ from sqlalchemy.orm import Session
 from app.clients import g2b
 from app.core.config import G2B_LIVE_DIR, KST, ROOT
 from app.core.db import engine
-from app.repositories import events, runs
-from app.services.ingest import SOURCE, ingest_purchases
+from app.models.tables import CollectionRun
+from app.repositories import documents, events, runs
+from app.services import discover, extraction, projects
+from app.services.ingest import SOURCE, ingest_purchases, ingest_saved
 from app.services.judging import judgment_time, save_judgments
 from scripts import g2b_attach, g2b_merge
 
@@ -167,7 +169,7 @@ def start_live(*, bind=engine):
         return runs.start_live_run(session, SOURCE)
 
 
-def collect_live(*, run_id=None, bind=engine, saved=ROOT / "data", live=None):
+def collect_live(*, run_id=None, bind=engine, saved=ROOT / "data", live=None, defer=False):
     if run_id is None:
         run_id = start_live(bind=bind)
     if run_id is None:
@@ -175,7 +177,9 @@ def collect_live(*, run_id=None, bind=engine, saved=ROOT / "data", live=None):
     live = live if live is not None else G2B_LIVE_DIR
     counts = dict.fromkeys(("new_count", "changed_count", "duplicate_count", "failed_count"), 0)
     errors, warnings = [], []
+    targets = []
     client = None
+    succeeded = False
     try:
         with Session(bind) as session, session.begin():
             runs.lock_ingest(session)
@@ -188,7 +192,7 @@ def collect_live(*, run_id=None, bind=engine, saved=ROOT / "data", live=None):
             pending, ended = events.notice_followups(session, until)
             directory = live / "raw" / f"{until:%Y-%m-%dT%H%M%S%f}-{run_id}"
             directory.mkdir(parents=True, exist_ok=True)
-            client = g2b.Client(getenv("DATA_GO_KR_KEY", ""), live, min(1000, int(getenv("G2B_DAILY_LIMIT", "1000"))))
+            client = g2b.Client(getenv("DATA_GO_KR_KEY", ""), live, int(getenv("G2B_DAILY_LIMIT", "1000")))
             with TemporaryDirectory(dir=live) as temp:
                 output = Path(temp)
                 copyfile(saved / "processed/organizations.json", output / "organizations.json")
@@ -196,18 +200,107 @@ def collect_live(*, run_id=None, bind=engine, saved=ROOT / "data", live=None):
                 counts["failed_count"] = len(errors)
                 run.query = {"since": since.isoformat(), "until": until.isoformat(), "calls": dict(client.calls)}
                 if succeeded:
-                    ingest_purchases(session, saved, None, run, counts, errors, warnings, processed=output, live=live)
-            save_judgments(session, "현재", judgment_time())
-            result = runs.finish_run(run, counts, errors)
+                    ingest_purchases(session, saved, None, run, counts, errors, warnings, processed=output, live=live,
+                                     analysis_targets=targets)
+        stats = {} if defer else extraction.analyze(bind, targets)
+        with Session(bind) as session, session.begin():
+            run = session.get(CollectionRun, run_id)
+            if not defer:
+                _record_analysis(run, stats, counts, errors)
+                save_judgments(session, "현재", judgment_time())
+            result = runs.finish_run(run, counts, errors, defer=defer)
             if errors and succeeded:
-                result["status"] = run.status = "일부 실패"
+                result["status"] = "일부 실패"
+                if not defer:
+                    run.status = result["status"]
     except BaseException as exc:
         with Session(bind) as session, session.begin():
             run = runs.running_run(session, SOURCE, run_id, from_saved=False)
             if run is None:
                 raise
             result = runs.finish_run(run, dict.fromkeys(counts, 0) | {"failed_count": 1},
-                                     [f"실제 수집 처리 실패 ({type(exc).__name__})"])
+                                     [f"실제 수집 처리 실패 ({type(exc).__name__})"], defer=defer)
+        targets = []
+        succeeded = False
         if not isinstance(exc, Exception):
             raise
-    return result | {"calls": dict(client.calls) if client else {}}
+    return result | {"calls": dict(client.calls) if client else {}} | (
+        {"analysis_targets": targets, "collected": succeeded} if defer else {}
+    )
+
+
+def _record_analysis(run, stats, counts, errors):
+    run.query = (run.query or {}) | stats
+    if stats["ai_failed"]:
+        errors.append(f"AI 분석 실패 {stats['ai_failed']}건. {stats['ai_stop_reason'] or ''}".strip())
+        counts["failed_count"] += stats["ai_failed"]
+
+
+def start_sources(*, bind=engine, until=None, source=None):
+    sources = (SOURCE,) if source == SOURCE else discover.SOURCES if source == "웹" else (SOURCE, *discover.SOURCES)
+    saved = set(sources) if until else set(discover.SOURCES) if not getenv("PERPLEXITY_API_KEY") else set()
+    with Session(bind) as session, session.begin():
+        return runs.start_collection(session, sources, saved, until)
+
+
+def collect_sources(*, bind=engine, until=None, source=None, run_ids=None, web_store=None, max_searches=30,
+                    purchase_collection=None):
+    if run_ids is None:
+        run_ids = start_sources(bind=bind, until=until, source=source)
+        if run_ids is None:
+            return {"status": "실행 중", "error": "이미 수집 중입니다."}
+    results, targets = {}, {}
+    try:
+        if SOURCE in run_ids and not until:
+            current = (purchase_collection or collect_live)(bind=bind, run_id=run_ids[SOURCE], defer=True)
+            targets[SOURCE] = current.pop("analysis_targets")
+            results[SOURCE] = current
+        if discover.SEARCH in run_ids:
+            web_runs = {name: run_ids[name] for name in discover.SOURCES}
+            web_results, keys = discover.discover(web_store, max_searches=max_searches, bind=bind, until=until,
+                                                 run_ids=web_runs)
+            results.update(web_results)
+            with Session(bind) as session:
+                for name, urls in keys.items():
+                    latest = {doc.key: doc.id for doc in documents.extraction_documents(
+                        session, urls, judgment_time(until)
+                    )}
+                    targets[name] = list(latest.values())
+        stats = {name: extraction.analyze(bind, selected, replay=until is not None)
+                 for name, selected in targets.items()}
+        as_of = judgment_time(until)
+
+        def finish_judgments(session):
+            if discover.SEARCH in run_ids:
+                projects.build_projects(session, as_of)
+            save_judgments(session, "재생" if until else "현재", as_of)
+
+        if until and SOURCE in run_ids:
+            results.update(ingest_saved(ROOT / "data", until, bind=bind, run_id=run_ids[SOURCE],
+                                        before_finish=finish_judgments))
+        with Session(bind) as session, session.begin():
+            if not until or SOURCE not in run_ids or results[SOURCE]["status"] == "실패":
+                finish_judgments(session)
+            for name, result in results.items():
+                if name not in stats:
+                    continue
+                run = session.get(CollectionRun, run_ids[name])
+                errors = [result["error"]] if result["error"] else []
+                counts = {key: result[key] for key in ("new_count", "changed_count", "duplicate_count", "failed_count")}
+                _record_analysis(run, stats[name], counts, errors)
+                final = runs.finish_run(run, counts, errors)
+                if result.pop("collected", False) and errors:
+                    final["status"] = run.status = "일부 실패"
+                result.update(final)
+    except Exception as error:
+        with Session(bind) as session, session.begin():
+            for name, run_id in run_ids.items():
+                run = session.get(CollectionRun, run_id)
+                if run.status != "실행 중":
+                    continue
+                counts = {key: getattr(run, key) for key in
+                          ("new_count", "changed_count", "duplicate_count", "failed_count")}
+                counts["failed_count"] += 1
+                errors = [run.error] if run.error else []
+                results[name] = runs.finish_run(run, counts, errors + [f"판정 처리 실패 ({type(error).__name__})"])
+    return results
