@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.16 |
+| 문서 버전 | v0.17 |
 | 작성일 | 2026-12-20 |
-| 이전 버전 | [v0.15](archive/requirements-v0.15.md), [v0.14](archive/requirements-v0.14.md), [v0.13](archive/requirements-v0.13.md), [v0.12](archive/requirements-v0.12.md), [v0.11](archive/requirements-v0.11.md), [v0.10](archive/requirements-v0.10.md), [v0.9](archive/requirements-v0.9.md), [v0.8](archive/requirements-v0.8.md), [v0.7](archive/requirements-v0.7.md), [v0.6 미국](archive/requirements-v0.6.md), [v0.5](archive/requirements-v0.5.md), [v0.4](archive/requirements-v0.4.md), [v0.3 국내](archive/requirements-v0.3.md), [v0.2](archive/requirements-v0.2.md), [v0.1](archive/requirements-v0.1.md), [사용자가 쓴 v0.7 초안](archive/kr-v0.7-draft-by-user.md) |
+| 이전 버전 | [v0.16](archive/requirements-v0.16.md), [v0.15](archive/requirements-v0.15.md), [v0.14](archive/requirements-v0.14.md), [v0.13](archive/requirements-v0.13.md), [v0.12](archive/requirements-v0.12.md), [v0.11](archive/requirements-v0.11.md), [v0.10](archive/requirements-v0.10.md), [v0.9](archive/requirements-v0.9.md), [v0.8](archive/requirements-v0.8.md), [v0.7](archive/requirements-v0.7.md), [v0.6 미국](archive/requirements-v0.6.md), [v0.5](archive/requirements-v0.5.md), [v0.4](archive/requirements-v0.4.md), [v0.3 국내](archive/requirements-v0.3.md), [v0.2](archive/requirements-v0.2.md), [v0.1](archive/requirements-v0.1.md), [사용자가 쓴 v0.7 초안](archive/kr-v0.7-draft-by-user.md) |
 | 관련 문서 | [버전 관리](README.md), [ADR](../adr/README.md), [근거 확인](../research/kr-v0.7-source-check.md), [수집 정의](../research/public-data-api/data-sources.json), [근거 판정 설계안](../plans/evidence-judgment.md) |
 | 문서 상태 | MVP 요구사항 초안 |
 | 서비스명 | InBody Signal KR (가칭) |
@@ -16,6 +16,7 @@
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.17 | 2026-12-20 | 지방의회 회의록을 이번 수집에서 제외([ADR-0041](../adr/0041-stop-collecting-more-data.md)) |
 | v0.16 | 2026-12-20 | 전국 정책을 `추가 확인`으로 올리는 조건([ADR-0039](../adr/0039-national-policy-review.md)), 같은 사업 소식을 묶는 기준([ADR-0040](../adr/0040-same-project-news.md)), 소식의 판정 기간 12개월([ADR-0038](../adr/0038-news-twelve-month-limit.md)), 계약 추적 기간 60일([ADR-0037](../adr/0037-contract-followup-60-days.md)), 내용 추출 비용 상한 3달러를 정함 |
 | v0.15 | 2026-12-19 | 마감이 지난 `참고`도 5개월까지만 목록에 둠([ADR-0035](../adr/0035-reference-five-month-limit.md)) |
 | v0.14 | 2026-12-19 | 화면에 수집 버튼 추가([ADR-0033](../adr/0033-collect-button.md)). 과거 사례 색인을 시연 사례와 맞는 것으로 좁힘([ADR-0032](../adr/0032-poc-fit-index.md)) |
@@ -75,7 +76,7 @@
 | 우선 탐색 고객 | 보건소·보건지소·건강생활지원센터, 지자체 건강증진 부서, 공공·민간 병원 및 비만클리닉, 노인복지시설 등 |
 | 추가 탐색 고객 | 체력인증센터, 군·경찰·소방, 대학 연구기관 등. 제품 관련 시그널이 확인되면 동일 판정 기준 적용. 전용 수집처는 P1 |
 | 진입 조건 | 신규 사업, 확대, 시설 개소, 평가 기준 변화, 명시적 구매계획·예산, 장비 신규·추가·교체 등 변화가 원문에서 확인됨 |
-| 수집 대상 | 정책, 참여기관 선정, 기관 사업 소식, 발주계획, 사전규격, 입찰·견적 공고, 계약·취소·변경, 지방의회 회의록. 예산서는 P1 [v0.12] |
+| 수집 대상 | 정책, 참여기관 선정, 기관 사업 소식, 발주계획, 사전규격, 입찰·견적 공고, 계약·취소·변경. 지방의회 회의록은 이번 수집에서 제외 [v0.17]. 예산서는 P1 [v0.12] |
 | 초기 수집 기간 | 정책·사업·구매 계획·공고: 2026-01-01부터 현재까지. 2027년도 본예산·계획 자료가 이미 발표된 경우 포함. 계약: 최근 2년 우선. 과거 사례로 쓸 소식: 결과를 확인할 수 있도록 발표 후 12개월이 지난 자료 위주, 그 뒤 12개월의 계약까지 조회 [제안, v0.8]. 실제 보존기간 및 API 제약에 따라 조정 |
 | 핵심 기능 | 하루 한 번 자동 수집, 원본·이력 저장, 시그널 선별, 기관 연결, 우선순위 판정, 과거 유사 사례와 ＋/－ 근거 표시, 후속 조치 표시 [v0.12] |
 | 확장 기능 | 담당자 검토 기록, 사업-구매 연결, 전국 지자체·병원 뉴스룸 확대, 민간 조달 및 임상연구, 타 국가 및 제품군 확장 |
@@ -139,7 +140,7 @@ P0은 첫 버전, P1은 그다음, P2는 후속 확장이다. 나라장터 4종�
 | DS-04 | [나라장터 계약과정통합공개](https://www.data.go.kr/data/15129459/openapi.do) | 발주계획부터 계약까지의 번호 연결, 구매 이력([R-51](https://www.data.go.kr/data/15129459/openapi.do)) | 공공 API | P0 |
 | DS-14 | [지방정부 공공문서 통합정보](https://www.data.go.kr/data/15179326/openapi.do) | 전국 지자체 보도자료의 메타데이터와 원문. 검색 조건은 제목과 지역([R-10](https://www.data.go.kr/data/15179326/openapi.do)). 전체 7,399건이고 확인한 글은 대부분 2026년 10 ~ 12월이라 새 소식에만 씀(R-64) [v0.10] | 공공 API | P0 |
 | DS-15 | [Perplexity Search API](https://docs.perplexity.ai/docs/search/overview.md) | 뉴스, 정책, 병원 소식, DS-14에서 빠진 자료의 **발견**(R-61, R-63) [확정, v0.9] | 검색 API | P0 |
-| DS-17 | [지방의정포털 회의록](https://clik.nanet.go.kr/potal/guide/resourceCenter.do) | 예산 심사에서 장비 구입 계획을 미리 찾음. 본문 키워드 검색, 광역 17개와 기초 175개 의회([R-71](https://clik.nanet.go.kr/potal/guide/resourceCenter.do)). 실제 호출은 키를 받은 뒤 확인 [확정, v0.11] | 공공 API | P0 |
+| DS-17 | [지방의정포털 회의록](https://clik.nanet.go.kr/potal/guide/resourceCenter.do) | 예산 심사에서 장비 구입 계획을 미리 찾음. 본문 키워드 검색, 광역 17개와 기초 175개 의회([R-71](https://clik.nanet.go.kr/potal/guide/resourceCenter.do)). 실제 호출은 키를 받은 뒤 확인 [확정, v0.11]. 시연에 쓸 자료를 더 모으지 않기로 해 이번에는 수집하지 않음 [제외, v0.17] | 공공 API | 제외 |
 | DS-06 | 보건복지부 RSS([보도자료](https://www.mohw.go.kr/rss/board.es?mid=a10503000000&bid=0027)) | 정책, 공모, 선정 결과. 최근 글 30건만 제공 | RSS | P0 |
 | DS-09 | [인바디 전문가용 제품](https://inbody.com/kr/ko/products/category/body-composition) | 제품군 연결([R-52](https://inbody.com/kr/ko/products/category/body-composition)). 사용자가 준 35개 제품 파일([inbody_products_kr.json](../../data/reference/inbody_products_kr.json))을 씀 [v0.10] | 수동 등록 | P0 |
 | DS-12 | [국가법령정보센터](https://www.law.go.kr/), [질병관리청](https://www.kdca.go.kr/) | 배경 자료 | 수동 등록 | P0 |
