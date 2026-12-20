@@ -10,7 +10,7 @@ from .judgment_text import describe
 from .projects import AWARD, BUYER_TYPE, MONEY, VAGUE_EXPANSION, change_kind
 
 
-RULE_VERSION = "2026-12-20.4"
+RULE_VERSION = "2026-12-20.5"
 KST = ZoneInfo("Asia/Seoul")
 STAGE_ORDER = ("소식", "협약", "예산", "발주계획", "사전규격", "입찰공고", "낙찰", "계약", "설치")
 PURCHASE_STAGES = {"발주계획", "사전규격", "입찰공고"}
@@ -356,6 +356,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None:
     doc = (min(confirmed, key=lambda doc: (not doc.official, _chronology(doc))) if news
            else bid or completion or confirmed[-1])
     facts = {item: fact for item, fact in doc.facts.items() if _has_value(fact)}
+    news_change = facts.get("사업 변화") if news else None
     origins = dict.fromkeys(facts, doc)
     earlier = sorted((stage for stage in confirmed if STAGE_ORDER.index(stage.kind) < STAGE_ORDER.index(doc.kind)
                       and _chronology(stage)[0] <= _chronology(doc)[0]), key=_chronology, reverse=True)
@@ -412,7 +413,7 @@ def judge(case: Case, as_of: datetime) -> Judgment | None:
         direct and case.scope == "직접", composition_products,
         conflict if reason_code == "conflict" else None,
         completion if reason_code == "complete" else None,
-        screening_checks=screening_checks,
+        screening_checks=screening_checks, news=news, news_change=news_change,
     )
     if doc.api_conflicts:
         reason += f" AI 추출과 다른 {'·'.join(doc.api_conflicts)} 값은 나라장터 API 응답을 적용했습니다."

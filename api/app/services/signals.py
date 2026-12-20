@@ -1,6 +1,7 @@
 from collections import Counter
 from datetime import datetime, timedelta
 import re
+from urllib.parse import urlsplit
 
 from app.core.config import KST
 from app.repositories import judgments
@@ -80,9 +81,18 @@ def _organization(stages, data):
     return org, code
 
 
-def _source_name(document):
-    return ("나라장터" if document.source_type == "조달 자료"
-            else (document.raw or {}).get("publisher") or document.source_type)
+def _source_name(document, stage):
+    if document.source_type == "조달 자료":
+        return "나라장터"
+    if stage.official and (institution := _fact([stage], "기관", "수요기관", "발주기관")):
+        return institution
+    publisher = (document.raw or {}).get("publisher")
+    if publisher:
+        name = " ".join(publisher.split()).casefold()
+        titles = (" ".join((title or "").split()).casefold() for title in (stage.title, document.title))
+        if any(title and title in name for title in titles):
+            return urlsplit(document.url or "").hostname or document.source_type
+    return publisher or document.source_type
 
 
 def _evidence_content(entry):
@@ -113,7 +123,9 @@ def _signal(row, data, evaluation):
     if evidence:
         entry = evidence[0]
         source = data.sources.get(entry.get("문서"))
-        top = {"text": _top_evidence_text(entry), "source": _source_name(source[1]) if source else None}
+        evidence_stage = next((doc for doc in data.case.docs if doc.document_id == entry.get("문서")), None)
+        top = {"text": _top_evidence_text(entry), "source": _source_name(source[1], evidence_stage)
+               if source and evidence_stage else None}
     deadline = None
     if stage.deadline:
         deadline = {
@@ -129,7 +141,7 @@ def _signal(row, data, evaluation):
         "stage": stage.kind, "published_at": document.published_at, "deadline": deadline,
         "budget": _amount(_fact(confirmed, "예산", "기초금액")),
         "summary": row.summary, "missing": [entry["항목"] for entry in row.evidence if entry["부호"] == "？"],
-        "top_evidence": top, "evidence_count": len(evidence), "source_name": _source_name(document),
+        "top_evidence": top, "evidence_count": len(evidence), "source_name": _source_name(document, stage),
         "source_url": document.url, "kind": data.case.kind,
         "ai_failed": "AI 분석 실패" in row.reason,
     }
