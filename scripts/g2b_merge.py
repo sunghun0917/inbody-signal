@@ -181,14 +181,22 @@ def variants(row, kind, id_field):
         yield identity("계약", contract_no), clean | details
 
 
-def collect(raw):
-    paths = sorted(raw.glob("*/g2b_*.json"), key=lambda p: (p.parent.name, "institution_repair" in p.name, p.name))
+def raw_paths(raw, extra_raw=None):
+    for root in (raw, extra_raw):
+        if root is not None:
+            for path in sorted(root.glob("*/g2b_*.json"), key=lambda p: (p.parent.name, "institution_repair" in p.name, p.name)):
+                yield root, path
+
+
+def collect(raw, extra_raw=None):
+    paths = list(raw_paths(raw, extra_raw))
     if not paths:
         raise ValueError("data/raw에서 나라장터 원본 파일을 찾지 못했습니다.")
     files, merged, sources, warnings = [], {}, defaultdict(set), defaultdict(set)
     raw_counts, extracted_counts, contract_notices = Counter(), Counter(), defaultdict(set)
-    for path in paths:
-        filename = (Path("data/raw") / path.relative_to(raw)).as_posix()
+    for root, path in paths:
+        prefix = "data/raw" if root == raw else "live/raw"
+        filename = (Path(prefix) / path.relative_to(root)).as_posix()
         files.append(filename)
         data = read_json(path)
         service = next((part for part in urlsplit(data["API"]).path.split("/") if part in APIS), None)
@@ -653,8 +661,8 @@ def apply_attachment_results(purchases, records, attachments, cutoff):
             purchase["첨부_확인"] = {"상태": "없음"}
 
 
-def run(raw, output, cutoff):
-    files, merged, sources, conflicts, raw_counts, extracted_counts, contract_notices = collect(raw)
+def run(raw, output, cutoff, *, extra_raw=None):
+    files, merged, sources, conflicts, raw_counts, extracted_counts, contract_notices = collect(raw, extra_raw)
     records = [record(key, merged[key], sources[key], conflicts[key], contract_notices.get(key, ()))
                for key in sorted(merged) if key[0] in KINDS]
     records.sort(key=stage_order)

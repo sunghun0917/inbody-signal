@@ -198,8 +198,8 @@ class Redirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(refresh=False):
-    LOCAL.mkdir(parents=True, exist_ok=True)
+def fetch(refresh=False, *, local=LOCAL, rows=None):
+    local.mkdir(parents=True, exist_ok=True)
     opener = urllib.request.build_opener(Redirect())
     legacy_zip = set()
     if refresh:
@@ -207,15 +207,15 @@ def fetch(refresh=False):
         legacy_zip = {p['구매건_id'] for p in purchases if p['구분'] == '참고'
                       and '기존 압축 추출의 내부 파일 읽기 결과 없음' in p.get('첨부_확인', {}).get('이유', [])}
     known = {}
-    for path in LOCAL.glob('*.json'):
+    for path in local.glob('*.json'):
         meta = json.loads(path.read_text(encoding='utf-8'))
         stale = ((meta.get('형식') == 'XLSX' and not meta.get('추출버전'))
                  or (meta.get('형식') == 'ZIP' and meta.get('추출버전', 0) < 2))
         if not stale and meta.get('sha256') and meta.get('상태') == '읽음' and path.with_suffix('.txt').exists():
             known[meta['sha256']] = path
-    for row in targets():
+    for row in targets() if rows is None else rows:
         ident = key(row['링크'])
-        meta_path = LOCAL / (ident + '.json')
+        meta_path = local / (ident + '.json')
         if refresh:
             if not meta_path.exists():
                 continue
@@ -246,7 +246,7 @@ def fetch(refresh=False):
                         meta.pop('응답_파일이름', None)
                         if name:
                             meta['응답_파일이름'] = name
-                        (LOCAL / (ident + '.txt')).write_text(previous.with_suffix('.txt').read_text(encoding='utf-8'), encoding='utf-8')
+                        (local / (ident + '.txt')).write_text(previous.with_suffix('.txt').read_text(encoding='utf-8'), encoding='utf-8')
                         break
                     if data.lstrip().lower().startswith((b'<!doctype html', b'<html')):
                         meta['상태'] = '접근 차단 또는 로그인 페이지'
@@ -263,7 +263,7 @@ def fetch(refresh=False):
                     if not body.strip():
                         meta['상태'] = '글자 추출 불가(스캔)' if kind == 'PDF' else '글자 추출 불가(압축파일)' if kind == 'ZIP' else '글자 추출 불가'
                     else:
-                        (LOCAL / (ident + '.txt')).write_text(redact(body), encoding='utf-8')
+                        (local / (ident + '.txt')).write_text(redact(body), encoding='utf-8')
                         meta['상태'] = '읽음'
                     break
                 except urllib.error.HTTPError as error:
@@ -358,7 +358,7 @@ def purchase_evidence(body, title=''):
     return max(candidates, key=lambda item: item[0])[1] if candidates else None
 
 
-def build(output_dir=None):
+def build(output_dir=None, *, local=LOCAL):
     output_dir = output_dir or OUTPUT.parent
     attachment_path = output_dir / g2b_merge.ATTACHMENTS
     purchase_path = output_dir / g2b_merge.PURCHASES
@@ -379,7 +379,7 @@ def build(output_dir=None):
         raise ValueError('확인할 수 없는 첨부 링크')
     for row in rows:
         ident = key(row['링크'])
-        meta_path, text_path = LOCAL / (ident + '.json'), LOCAL / (ident + '.txt')
+        meta_path, text_path = local / (ident + '.json'), local / (ident + '.txt')
         old = previous.get(attachment_id(row))
         extra = [{field: item[field] for field in ('항목', '값', '근거', '구분', '주의')}
                  for item in by_link.get(attachment_id(row), [])]
