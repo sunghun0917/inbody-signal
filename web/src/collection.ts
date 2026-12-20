@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ApiError, request, runsUrl, type Items, type Run, type Scope } from './api'
+import { useSearchParams } from 'react-router'
+import { ApiError, request, runsUrl, showDate, type Items, type Run, type Scope } from './api'
 
 type Collection = {
   scope: Scope
@@ -13,6 +14,7 @@ type Collection = {
 const errorText = (error: unknown) => error instanceof Error ? error.message : '서버 요청에 실패했습니다.'
 
 export function useCollection() {
+  const [params, setParams] = useSearchParams()
   const [collection, setCollection] = useState<Collection>()
   const running = useRef(false)
   const [revision, setRevision] = useState(0)
@@ -33,7 +35,7 @@ export function useCollection() {
     } catch (error) {
       running.current = false
       const label = error instanceof ApiError
-        ? ({ 409: '이미 수집 중입니다.', 501: '실제 수집이 아직 연결되지 않았습니다.' } as Record<number, string>)[error.status]
+        && error.status === 409 ? '이미 수집 중입니다.'
         : undefined
       setCollection({ ...pending, error: [...new Set([label, errorText(error)].filter(Boolean))].join(' ') })
     }
@@ -41,7 +43,7 @@ export function useCollection() {
 
   useEffect(() => {
     if (!collection?.ids || collection.runs || collection.pollError) return
-    const { ids } = collection
+    const { ids, scope } = collection
     const controller = new AbortController()
     let timer = setTimeout(poll, 2000)
 
@@ -50,13 +52,18 @@ export function useCollection() {
         const { items } = await request<Items<Run>>(runsUrl, { signal: controller.signal })
         if (controller.signal.aborted) return
         const runs = ids.map(id => items.find(run => run.id === id))
-        if (!runs.every(run => run && run.status !== '실행 중')) {
+        if (!runs.every((run): run is Run => Boolean(run && run.status !== '실행 중'))) {
           timer = setTimeout(poll, 2000)
           return
         }
+        const finish = runs.find(run => run.status !== '실패')?.finished_at
+        const asOf = scope.mode === '현재' && finish ? showDate(finish) : scope.as_of
+        if (asOf !== scope.as_of && params.get('mode') === scope.mode && params.get('as_of') === scope.as_of) {
+          setParams({ ...scope, as_of: asOf }, { replace: true })
+        }
         running.current = false
         setRevision(value => value + 1)
-        setCollection(value => value && { ...value, runs: runs as Run[] })
+        setCollection(value => value && { ...value, scope: { ...scope, as_of: asOf }, runs })
       } catch (error) {
         if (!controller.signal.aborted) {
           setCollection(value => value && { ...value, pollError: errorText(error) })
@@ -68,7 +75,7 @@ export function useCollection() {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [collection])
+  }, [collection, params, setParams])
 
   return {
     collection, revision, start,
