@@ -22,13 +22,23 @@ export type Evidence = {
   source: { title: Text; org: Text; published_at: Text; number: Text; url: Text } | null
   fields: { label: string; value: string | number | boolean | null; highlighted: boolean }[]
 }
+type PastCaseSource = {
+  org: Text; title: Text; stage: string; date: Text; amount: number | Text; amount_label: Text; quote: Text; url: Text
+}
+export type PastCase = PastCaseSource & {
+  case_id: string
+  summary: Partial<Record<'정책·사업' | '목적' | '대상' | '설명', string>>
+  equipment: { label: '산 장비' | '도입한 장비' | '사려는 장비'; value: string } | null
+  has_composition_equipment: boolean; reference: boolean
+  purchase_group: { count: number; from: Text; through: Text; purchases: PastCaseSource[] } | null
+}
 export type SignalDetail = Signal & {
   reason: Text; next_actions: string[]
   organizations: { buyer: Text; demand: Text; facility: Text } | null
   stages: { kind: string; title?: Text; number: Text; occurred_at: Text; time_known: boolean; link_status: Text; link_basis: Text; url: Text }[]
   evidence: Evidence[]
   products: { id: number | string; name: string; category: Text; image_url: Text; url: Text; matched: Text | string[]; unknown: Text | string[] }[]
-  similar_cases: { event_id: number; org: Text; date: Text; amount: number | Text; outcome: Text; kind: Text; common: Text | string[]; difference: Text | string[]; url: Text }[]
+  similar_cases?: PastCase[] | null
   purchase_history: { title: Text; date: Text; amount: number | Text; url: Text }[]
 }
 export type Run = {

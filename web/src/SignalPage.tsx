@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
-import { budgetLabel, isNews, money, showDate, showValue, useRequest, type Evidence, type Scope, type SignalDetail } from './api'
+import { budgetLabel, isNews, money, showDate, showValue, useRequest, type Evidence, type PastCase, type Scope, type SignalDetail } from './api'
 import { Breadcrumb, Deadline, Facts, Loading, Notice, Original, PageLink, purchaseValue, TextList, tone } from './ui'
 
 const signs = {
@@ -96,6 +96,9 @@ function Detail({ signal, evidence, confirmed, asOf }: {
 
       {!news && <Stages signal={signal} news={false} />}
 
+      {news && signal.result === '추가 확인' && signal.similar_cases !== undefined &&
+        <PastCases cases={signal.similar_cases} />}
+
       <section className="card">
         <h2>{reference ? (news ? '원문에서 확인한 사실' : '공고에서 확인한 사실') : '판단 근거: 원문에서 확인한 사실'} {confirmed.length}개</h2>
         {reference && !news && <p className="muted">체성분 장비 구매 근거가 확인되지 않은 공고입니다.</p>}
@@ -124,8 +127,7 @@ function Detail({ signal, evidence, confirmed, asOf }: {
 
       <Products signal={signal} confirmed={confirmed} news={news} />
 
-      <div className="half-grid">
-        <section className="card">
+      <section className="card">
           <h2>기관별 구매 이력</h2>
           {signal.purchase_history.length ? <div className="table-region"><table className="responsive-table">
             <thead><tr><th scope="col">제목</th><th scope="col">날짜</th><th scope="col">금액</th><th scope="col">출처</th></tr></thead>
@@ -134,20 +136,68 @@ function Detail({ signal, evidence, confirmed, asOf }: {
               <td data-label="금액">{money(entry.amount)}</td><td data-label="출처"><Original url={entry.url} /></td>
             </tr>)}</tbody>
           </table></div> : <p className="muted">수집한 자료에서 찾은 구매 이력이 없습니다</p>}
-        </section>
-        <section className="card">
-          <h2>비슷한 사례</h2>
-          {signal.similar_cases.length ? <ul className="case-list">{signal.similar_cases.map(entry => <li key={entry.event_id}>
-            <h3>{showValue(entry.org)} · {showDate(entry.date)}</h3>
-            <Facts items={[
-              ['구분', showValue(entry.kind)], ['금액', money(entry.amount)], ['결과', showValue(entry.outcome)],
-              ['공통점', showValue(entry.common)], ['차이점', showValue(entry.difference)], ['출처', <Original url={entry.url} />],
-            ]} />
-          </li>)}</ul> : <p className="muted">비슷한 사례 없음</p>}
-        </section>
-      </div>
+      </section>
     </div>
   </>
+}
+
+function PastCases({ cases }: { cases: PastCase[] | null }) {
+  const ordered = cases && [
+    ...cases.filter(entry => entry.has_composition_equipment),
+    ...cases.filter(entry => !entry.has_composition_equipment),
+  ]
+  return <section className="card past-cases" aria-labelledby="past-cases-title">
+    <h2 id="past-cases-title">{ordered === null ? '검색된 과거 사례'
+      : ordered.length ? '검색된 과거 사례 ' + ordered.length + '건' : '검색된 과거 사례 없음'}</h2>
+    {ordered === null ? <p className="muted">과거 사례를 아직 검색하지 않았습니다.</p> :
+      ordered.length === 0 ? <p className="muted">수요가 없다는 뜻은 아닙니다.</p> : <>
+        <p className="muted">목적이 비슷한지 아직 비교하지 않은 검색 결과입니다. 판정에는 반영하지 않습니다.</p>
+        <ul className="case-list">{ordered.slice(0, 3).map(entry => <PastCaseItem key={entry.case_id} entry={entry} />)}</ul>
+        {ordered.length > 3 && <details>
+          <summary>나머지 사례 {ordered.length - 3}건 보기</summary>
+          <ul className="case-list">{ordered.slice(3).map(entry => <PastCaseItem key={entry.case_id} entry={entry} />)}</ul>
+        </details>}
+      </>}
+  </section>
+}
+
+function PastCaseItem({ entry }: { entry: PastCase }) {
+  const stage = entry.stage === '구매·계약' ? '구매 확인' : entry.stage === '설치·도입' ? '도입 확인' : entry.stage
+  const group = entry.purchase_group
+  const heading = (group && entry.summary['정책·사업']) || entry.org || entry.title || entry.case_id
+  const facts: [string, string][] = (['정책·사업', '목적', '대상'] as const).flatMap(label => {
+    const value = entry.summary[label]
+    return value ? [[label, value]] : []
+  })
+  if (entry.equipment) facts.push([entry.equipment.label, entry.equipment.value])
+  return <li className="past-case">
+    <div className="past-case-header">
+      <h3>{heading}</h3>
+      <span className={'badge ' + (stage === '구매 확인' ? 'dark' : 'line')}>{stage}</span>
+      {entry.reference && <span className="badge reference">참고 사례</span>}
+      {entry.date && <time dateTime={entry.date}>{showDate(entry.date)}</time>}
+      {entry.url && <Original url={entry.url} />}
+    </div>
+    {entry.title && entry.title !== heading && <p className="muted">{entry.title}</p>}
+    {entry.amount !== null && <p><span className="muted">{entry.amount_label || '금액'}</span> {money(entry.amount)}</p>}
+    {(facts.length > 0 || entry.summary.설명) && <div className="past-case-summary">
+      <small>원문을 줄여 쓴 내용</small>
+      {facts.length > 0 && <Facts items={facts} />}
+      {entry.summary.설명 && <p>{entry.summary.설명}</p>}
+    </div>}
+    {entry.quote && <div className="past-case-original"><small>원문</small><blockquote>{entry.quote}</blockquote></div>}
+    {group && group.count > 0 && <details>
+      <summary>개별 구매 {group.count}건 보기</summary>
+      <p className="muted">{showDate(group.from)}{group.from !== group.through && ' ~ ' + showDate(group.through)}</p>
+      <table className="responsive-table"><thead><tr>
+        <th scope="col">기관</th><th scope="col">날짜</th><th scope="col">금액</th><th scope="col">원문</th>
+      </tr></thead><tbody>{group.purchases.map((purchase, index) => <tr key={index}>
+        <td data-label="기관">{purchase.org}</td><td data-label="날짜">{showDate(purchase.date)}</td>
+        <td data-label="금액">{purchase.amount !== null && money(purchase.amount)}</td>
+        <td data-label="원문">{purchase.url && <Original url={purchase.url} />}</td>
+      </tr>)}</tbody></table>
+    </details>}
+  </li>
 }
 
 const standardStages = ['발주계획', '사전규격', '입찰공고', '계약']
