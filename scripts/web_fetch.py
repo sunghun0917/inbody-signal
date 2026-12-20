@@ -3,6 +3,8 @@
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 from html.parser import HTMLParser
 from io import BytesIO
@@ -322,6 +324,16 @@ def clean_sentences(paragraph):
 
 
 def date_from(value):
+    value = value.strip()
+    try:
+        instant = datetime.fromisoformat(value[:-1] + "Z" if value.endswith("z") else value)
+    except ValueError:
+        try:
+            instant = parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            instant = None
+    if instant is not None and instant.utcoffset() is not None:
+        return instant.astimezone(timezone(timedelta(hours=9))).date().isoformat()
     match = DATE.search(value)
     if match:
         year, month, day = map(int, match.groups())
@@ -385,8 +397,10 @@ def extract(body, headers, url, refs, *, publication_only=False):
         if paragraphs and (minimum == 0 or (sum(value in candidate for value in evidence) == expected_matches
                                            and (expected_matches or len(candidate) >= 200))):
             break
-    date = next((parsed for key in ("article:published_time", "datepublished", "pubdate", "date")
-                 if (parsed := date_from(page.meta.get(key, "")))), None)
+    # 메타 태그에 한국 시각을 UTC(Z)로 잘못 적는 사이트가 있어 +09:00이 명시된 구조화 데이터를 먼저 쓴다.
+    korean = re.search(r'"datePublished"\s*:\s*"([^"]+\+09:?00)"', html)
+    date = next((parsed for value in (korean[1] if korean else "", *(page.meta.get(key, "") for key in (
+        "article:published_time", "datepublished", "pubdate", "date"))) if (parsed := date_from(value))), None)
     if not date:
         for index, (text, _) in enumerate(page.paragraphs):
             marker = DATE_LABEL.match(text.lstrip("-· "))
